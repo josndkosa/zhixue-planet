@@ -146,12 +146,12 @@ export default function DashboardPage() {
   const activePaths = paths.filter(p => p.status === 'active')
 
   const statCards = [
-    { icon: Clock, label: '总学习时长', value: formatLearningTime(totalTime), color: '#5645d4', tint: 'var(--color-tint-lavender)' },
-    { icon: GraduationCap, label: '已学课程', value: `${coursesCount} 节`, color: '#cc785c', tint: 'var(--color-tint-peach)' },
-    { icon: Calendar, label: '学习天数', value: `${learningDays} 天`, color: '#2a9d99', tint: 'var(--color-tint-sky)' },
-    { icon: ClipboardCheck, label: '考试次数', value: `${examHistory.length} 次`, color: '#1aae39', tint: 'var(--color-tint-mint)' },
-    { icon: BookOpen, label: '学习资源', value: String(report?.total_resources || 0), color: '#dd5b00', tint: 'var(--color-tint-peach)' },
-    { icon: Trophy, label: '最新成绩', value: examHistory.length > 0 ? `${examHistory[0].compositeScore} 分` : '—', color: '#e03131', tint: 'var(--color-tint-rose)' },
+    { icon: Clock, label: '总学习时长', value: formatLearningTime(totalTime), color: 'var(--color-chart-1)', tint: 'var(--color-tint-lavender)' },
+    { icon: GraduationCap, label: '已学课程', value: `${coursesCount} 节`, color: 'var(--color-chart-5)', tint: 'var(--color-tint-peach)' },
+    { icon: Calendar, label: '学习天数', value: `${learningDays} 天`, color: 'var(--color-chart-2)', tint: 'var(--color-tint-sky)' },
+    { icon: ClipboardCheck, label: '考试次数', value: `${examHistory.length} 次`, color: 'var(--color-success)', tint: 'var(--color-tint-mint)' },
+    { icon: BookOpen, label: '学习资源', value: String(report?.total_resources || 0), color: 'var(--color-warning)', tint: 'var(--color-tint-peach)' },
+    { icon: Trophy, label: '最新成绩', value: examHistory.length > 0 ? `${examHistory[0].compositeScore} 分` : '—', color: 'var(--color-danger)', tint: 'var(--color-tint-rose)' },
   ]
 
   if (loading) {
@@ -182,7 +182,7 @@ export default function DashboardPage() {
               <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: stat.tint }}>
                 <Icon size={18} style={{ color: stat.color }} />
               </div>
-              <p className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>{stat.value}</p>
+              <p className="text-lg font-bold tabular" style={{ color: 'var(--color-text)' }}>{stat.value}</p>
               <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{stat.label}</p>
             </div>
           )
@@ -202,8 +202,8 @@ export default function DashboardPage() {
                 <AreaChart data={examTrend}>
                   <defs>
                     <linearGradient id="gradScore" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="var(--color-primary)" stopOpacity={0.2} />
-                      <stop offset="95%" stopColor="var(--color-primary)" stopOpacity={0} />
+                      <stop offset="0%" stopColor="var(--color-primary)" stopOpacity={0.25} />
+                      <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
@@ -214,7 +214,7 @@ export default function DashboardPage() {
                     labelStyle={{ color: 'var(--color-text)' }}
                   />
                   <Area type="monotone" dataKey="score" name="综合分" stroke="var(--color-primary)" fill="url(#gradScore)" strokeWidth={2} />
-                  <Area type="monotone" dataKey="exam" name="考试分" stroke="#1aae39" fill="none" strokeWidth={1.5} strokeDasharray="4 4" />
+                  <Area type="monotone" dataKey="exam" name="考试分" stroke="var(--color-success)" fill="none" strokeWidth={1.5} strokeDasharray="4 4" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -229,7 +229,7 @@ export default function DashboardPage() {
         {/* Profile radar */}
         <div className="card">
           <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
-            <Brain size={18} style={{ color: '#5645d4' }} />
+            <Brain size={18} style={{ color: 'var(--color-chart-1)' }} />
             学习画像
           </h3>
           {profileDimensions.length > 0 ? (
@@ -244,7 +244,7 @@ export default function DashboardPage() {
                   <PolarGrid stroke="var(--color-border)" />
                   <PolarAngleAxis dataKey="dimension" tick={{ fill: 'var(--color-text-secondary)', fontSize: 10 }} />
                   <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} />
-                  <Radar dataKey="score" stroke="#5645d4" fill="#5645d4" fillOpacity={0.15} />
+                  <Radar dataKey="score" stroke="var(--color-chart-1)" fill="var(--color-chart-1)" fillOpacity={0.15} />
                 </RadarChart>
               </ResponsiveContainer>
             </div>
@@ -264,7 +264,7 @@ export default function DashboardPage() {
         {/* Weekly activity */}
         <div className="card">
           <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
-            <Calendar size={18} style={{ color: '#2a9d99' }} />
+            <Calendar size={18} style={{ color: 'var(--color-chart-2)' }} />
             近 7 天学习活动
           </h3>
           <div className="flex items-end justify-between gap-2 h-32">
@@ -276,7 +276,7 @@ export default function DashboardPage() {
                   <span className="text-xs font-medium" style={{ color: 'var(--color-text)' }}>{day.count}</span>
                   <div
                     className="w-full rounded-t-md transition-all duration-500"
-                    style={{ height: `${h}%`, background: day.count > 0 ? '#2a9d99' : 'var(--color-border)', minHeight: 4 }}
+                    style={{ height: `${h}%`, background: day.count > 0 ? 'var(--color-chart-2)' : 'var(--color-border)', minHeight: 4 }}
                   />
                   <span className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>{day.label}</span>
                 </div>
@@ -288,7 +288,7 @@ export default function DashboardPage() {
         {/* Recent activity + active paths */}
         <div className="card">
           <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
-            <BookOpen size={18} style={{ color: '#cc785c' }} />
+            <BookOpen size={18} style={{ color: 'var(--color-chart-5)' }} />
             最近动态
           </h3>
           <div className="space-y-2 max-h-48 overflow-y-auto">
@@ -323,7 +323,7 @@ export default function DashboardPage() {
       <div className="card mt-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
-            <ClipboardCheck size={18} style={{ color: '#1aae39' }} />
+            <ClipboardCheck size={18} style={{ color: 'var(--color-success)' }} />
             学习效果评估
           </h3>
           <button className="btn-primary text-xs px-3 py-1.5" onClick={runEvaluation} disabled={evaluating}>
@@ -373,7 +373,7 @@ export default function DashboardPage() {
                         <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--color-border)' }}>
                           <div
                             className="h-full rounded-full transition-all duration-700"
-                            style={{ width: `${pct}%`, background: pct >= 60 ? '#1aae39' : '#e03131' }}
+                            style={{ width: `${pct}%`, background: pct >= 60 ? 'var(--color-success)' : 'var(--color-danger)' }}
                           />
                         </div>
                       </div>
@@ -385,9 +385,9 @@ export default function DashboardPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {([
-                ['优势', evaluation.strengths, '#1aae39'],
-                ['薄弱点', evaluation.weaknesses, '#e03131'],
-                ['改进建议', evaluation.recommendations, '#5645d4'],
+                ['优势', evaluation.strengths, 'var(--color-success-text)'],
+                ['薄弱点', evaluation.weaknesses, 'var(--color-danger-text)'],
+                ['改进建议', evaluation.recommendations, 'var(--color-info-text)'],
               ] as const).map(([label, items, color]) => (
                 (items && items.length > 0) ? (
                   <div key={label}>

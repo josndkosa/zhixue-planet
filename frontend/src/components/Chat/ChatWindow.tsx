@@ -194,9 +194,9 @@ export default function ChatWindow() {
             </div>
             <div className="rounded-xl px-4 py-3 border border-[var(--color-border)]" style={{ background: 'var(--color-bg-secondary)' }}>
               <div className="flex gap-1.5">
-                <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: '#c8c4be' }} />
-                <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: '#c8c4be', animationDelay: '150ms' }} />
-                <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: '#c8c4be', animationDelay: '300ms' }} />
+                <span className="w-2 h-2 rounded-full animate-pulse agent-node" />
+                <span className="w-2 h-2 rounded-full animate-pulse agent-node" style={{ animationDelay: '150ms' }} />
+                <span className="w-2 h-2 rounded-full animate-pulse agent-node" style={{ animationDelay: '300ms' }} />
               </div>
             </div>
           </div>

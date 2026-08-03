@@ -221,22 +221,16 @@ export default function HomePage() {
         style={{ background: 'var(--color-bg)' }}
       >
         {/* Subtle gradient backdrop */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background: 'radial-gradient(ellipse 80% 50% at 70% -20%, rgba(86, 69, 212, 0.08), transparent)',
-          }}
-        />
+        <div className="absolute inset-0 pointer-events-none brand-glow" />
 
         <div className="section-inner w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center relative">
           {/* Left: Text */}
           <div>
             <h1
               ref={heroTitleRef}
-              className="font-bold mb-4"
+              className="font-bold mb-4 brand-gradient-text"
               style={{
                 fontSize: 'clamp(2.5rem, 6vw, 4.5rem)',
-                color: 'var(--color-text)',
                 letterSpacing: '-0.04em',
                 lineHeight: 1.05,
                 textWrap: 'balance',

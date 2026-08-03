@@ -33,13 +33,32 @@ const agentNames: Record<string, string> = {
   evaluate: '评估分析师',
 }
 
+// 身份色，用于实底填充
 const agentColors: Record<string, string> = {
-  orchestrator: '#5645d4',
-  profile: '#cc785c',
-  resource: '#2a9d99',
-  path: '#1aae39',
-  tutor: '#e03131',
-  evaluate: '#dd5b00',
+  orchestrator: 'var(--agent-orchestrator)',
+  profile: 'var(--agent-profile)',
+  resource: 'var(--agent-resource)',
+  path: 'var(--agent-path)',
+  tutor: 'var(--agent-tutor)',
+  evaluate: 'var(--agent-evaluate)',
+}
+
+// 头像内是白色图标而非文字，按 WCAG 1.4.11 取 3:1。
+// 六色中仅 path 绿的白色图标为 2.9:1，换深档；其余五色原色已达标，保持不变。
+const avatarColors: Record<string, string> = {
+  ...agentColors,
+  path: 'var(--agent-path-deep)',
+}
+
+// 智能体名称是 12px 文字，阈值 4.5:1。原色中蜜桃/青/绿/橙四色仅 2.9~3.8:1，
+// 一律走 ink 档：浅色主题用深档、深色主题用亮档，两侧均达标。
+const agentTextColors: Record<string, string> = {
+  orchestrator: 'var(--agent-orchestrator-ink)',
+  profile: 'var(--agent-profile-ink)',
+  resource: 'var(--agent-resource-ink)',
+  path: 'var(--agent-path-ink)',
+  tutor: 'var(--agent-tutor-ink)',
+  evaluate: 'var(--agent-evaluate-ink)',
 }
 
 export default function MessageBubble({ message }: MessageBubbleProps) {
@@ -96,14 +115,16 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
     })
   }
 
-  const agentColor = agentColors[message.agent || 'orchestrator']
+  const agentKey = message.agent || 'orchestrator'
+  const avatarColor = avatarColors[agentKey]
+  const agentTextColor = agentTextColors[agentKey]
 
   return (
     <div className={`flex items-start gap-3 ${isUser ? 'flex-row-reverse' : ''}`}>
       {/* Avatar */}
       <div
         className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold text-white"
-        style={{ background: isUser ? 'var(--color-text)' : agentColor }}
+        style={{ background: isUser ? 'var(--color-text)' : avatarColor }}
       >
         {isUser ? <User size={16} /> : <Bot size={16} />}
       </div>
@@ -112,7 +133,7 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
       <div className={`flex-1 max-w-[80%] ${isUser ? 'text-right' : ''}`}>
         {!isUser && (
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-medium" style={{ color: agentColor }}>
+            <span className="text-xs font-medium" style={{ color: agentTextColor }}>
               {agentNames[message.agent || 'orchestrator']}
             </span>
             <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
@@ -126,7 +147,7 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
             isUser ? 'inline-block text-left' : ''
           }`}
           style={{
-            background: isUser ? 'var(--color-tint-lavender)' : 'var(--color-bg-secondary)',
+            background: isUser ? 'var(--agent-orchestrator-tint)' : 'var(--color-bg-secondary)',
             color: 'var(--color-text)',
             border: isUser ? 'none' : '1px solid var(--color-border)',
           }}
@@ -184,7 +205,7 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
               disabled={hintLoading}
               className="flex items-center gap-1 text-xs px-2 py-1 rounded-md transition-colors"
               style={{
-                color: hints.length > 0 ? '#dd5b00' : 'var(--color-text-muted)',
+                color: hints.length > 0 ? 'var(--agent-evaluate-ink)' : 'var(--color-text-muted)',
                 background: hints.length > 0 ? 'var(--color-tint-peach)' : 'transparent',
               }}
               onMouseEnter={e => { if (!hints.length) e.currentTarget.style.background = 'var(--color-tint-peach)' }}
@@ -205,10 +226,10 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
                 style={{
                   background: 'var(--color-tint-peach)',
                   color: 'var(--color-text)',
-                  border: '1px solid #dd5b0020',
+                  border: '1px solid var(--color-border-light)',
                 }}
               >
-                <Lightbulb size={14} className="shrink-0 mt-0.5" style={{ color: '#dd5b00' }} />
+                <Lightbulb size={14} className="shrink-0 mt-0.5" style={{ color: 'var(--agent-evaluate-ink)' }} />
                 <span>{hint}</span>
               </div>
             ))}
@@ -216,7 +237,7 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
               <button
                 onClick={() => setRevealedCount(prev => Math.min(prev + 1, hints.length))}
                 className="flex items-center gap-1 text-xs px-2 py-1 rounded-md"
-                style={{ color: '#dd5b00' }}
+                style={{ color: 'var(--agent-evaluate-ink)' }}
               >
                 <ChevronDown size={12} />
                 查看下一层提示

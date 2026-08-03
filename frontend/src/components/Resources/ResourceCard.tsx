@@ -28,14 +28,17 @@ const resourceIcons: Record<string, any> = {
   html_animation: Video,
 }
 
+// 色相与改造前逐类一致，仅从写死 hex 换成 token：
+// color 走 ink 档（浅色主题深字、深色主题亮字），tint 随主题切换，
+// 因此图标方块在暗色下不再是黑底上的浅色块。
 const resourceColors: Record<string, { color: string; tint: string }> = {
-  document: { color: '#2a9d99', tint: '#dcecfa' },
-  mind_map: { color: '#5645d4', tint: '#e6e0f5' },
-  exercises: { color: '#1aae39', tint: '#d9f3e1' },
-  reading_material: { color: '#dd5b00', tint: '#ffe8d4' },
-  video_script: { color: '#e03131', tint: '#fde0ec' },
-  code_case: { color: '#5d5b54', tint: '#f0eeec' },
-  html_animation: { color: '#e05090', tint: '#fde8f4' },
+  document: { color: 'var(--agent-resource-ink)', tint: 'var(--agent-resource-tint)' },
+  mind_map: { color: 'var(--agent-orchestrator-ink)', tint: 'var(--agent-orchestrator-tint)' },
+  exercises: { color: 'var(--agent-path-ink)', tint: 'var(--agent-path-tint)' },
+  reading_material: { color: 'var(--agent-evaluate-ink)', tint: 'var(--color-tint-peach)' },
+  video_script: { color: 'var(--agent-tutor-ink)', tint: 'var(--agent-tutor-tint)' },
+  code_case: { color: 'var(--color-text-secondary)', tint: 'var(--color-tint-gray)' },
+  html_animation: { color: 'var(--resource-html-ink)', tint: 'var(--resource-html-tint)' },
 }
 
 const resourceTypeNames: Record<string, string> = {
@@ -190,6 +193,7 @@ export default function ResourceCard({ resource, compact = false, initialExpande
 
   return (
     <div className="card overflow-hidden p-0">
+      <div className="resource-cover-bar" />
       <div
         className="flex items-center justify-between p-4 cursor-pointer select-none"
         onClick={() => setExpanded(!expanded)}
