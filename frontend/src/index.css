@@ -41,6 +41,61 @@
   --color-tint-cream: #f8f5e8;
   --color-tint-gray: #f0eeec;
 
+  /* ===== Brand Strengthening ===== */
+  --gradient-brand: linear-gradient(135deg, #5645d4 0%, #7c6ce0 55%, #8b5cf6 100%);
+  --glow-brand: radial-gradient(ellipse 80% 50% at 70% -20%, rgba(86, 69, 212, 0.08), transparent);
+  --shadow-brand: 0 4px 20px rgba(86, 69, 212, 0.08);
+  --shadow-brand-lg: 0 8px 32px rgba(86, 69, 212, 0.12);
+  --ring-brand: rgba(86, 69, 212, 0.22);
+  --tint-brand-hover: rgba(86, 69, 212, 0.06);
+
+  /* ===== Agent Identity Palette ===== */
+  --agent-orchestrator: #5645d4;
+  --agent-profile: #cc785c;
+  --agent-resource: #2a9d99;
+  --agent-path: #1aae39;
+  --agent-tutor: #e03131;
+  --agent-evaluate: #dd5b00;
+
+  --agent-orchestrator-tint: #e6e0f5;
+  --agent-profile-tint: #ffe8d4;
+  --agent-resource-tint: #d9efed;
+  --agent-path-tint: #d9f3e1;
+  --agent-tutor-tint: #fde0ec;
+  --agent-evaluate-tint: #fef7d6;
+
+  /* Deep: 白色前景画在实底上时用（对比度与主题无关，dark 段不覆盖） */
+  --agent-profile-deep: #a04a24;
+  --agent-resource-deep: #1a6b68;
+  --agent-path-deep: #137525;
+  --agent-evaluate-deep: #b54a00;
+  --agent-tutor-deep: #c21f1f;
+
+  /* Ink: 画在自身 tint 底上的前景色，随主题反向切换 */
+  --agent-orchestrator-ink: var(--color-info-text);
+  --agent-profile-ink: var(--agent-profile-deep);
+  --agent-resource-ink: var(--agent-resource-deep);
+  --agent-path-ink: var(--agent-path-deep);
+  --agent-tutor-ink: var(--agent-tutor-deep);
+  --agent-evaluate-ink: var(--agent-evaluate-deep);
+
+  /* 资源类型专属色（html_animation 无 Agent 对应色） */
+  --resource-html-tint: #fbe3f0;
+  --resource-html-ink: #a33c67;
+
+  /* ===== Chart Palette（相邻序位不同色系） ===== */
+  --color-chart-1: #5645d4;
+  --color-chart-2: #2a9d99;
+  --color-chart-3: #d97c2f;
+  --color-chart-4: #c2507f;
+  --color-chart-5: #cc785c;
+
+  /* ===== Text-on-Tint（浅色底前景，过 AA 4.5:1） ===== */
+  --color-success-text: #0d6b1f;
+  --color-warning-text: #9a4300;
+  --color-danger-text: #c21f1f;
+  --color-info-text: #5645d4;
+
   /* Dark-section text (for dark bg sections in light mode) */
   --color-text-inverse: #f5f5f7;
   --color-text-inverse-secondary: #86868b;
@@ -85,6 +140,55 @@
   --color-tint-cream: #2d2a1a;
   --color-tint-gray: #2a2a2a;
 
+  /* ===== Brand Strengthening (dark) ===== */
+  --gradient-brand: linear-gradient(135deg, #7c6ce0 0%, #8e82e8 55%, #9d8cf8 100%);
+  --glow-brand: radial-gradient(ellipse 80% 50% at 70% -20%, rgba(124, 108, 224, 0.10), transparent);
+  --shadow-brand: 0 4px 20px rgba(124, 108, 224, 0.14);
+  --shadow-brand-lg: 0 8px 32px rgba(124, 108, 224, 0.2);
+  --ring-brand: rgba(124, 108, 224, 0.35);
+  --tint-brand-hover: rgba(124, 108, 224, 0.12);
+
+  /* ===== Agent Identity Palette (dark) ===== */
+  --agent-orchestrator: #7c6ce0;
+  --agent-profile: #d9937c;
+  --agent-resource: #4db8b3;
+  --agent-path: #30d158;
+  --agent-tutor: #ff453a;
+  --agent-evaluate: #ff9f0a;
+
+  --agent-orchestrator-tint: #2a2540;
+  --agent-profile-tint: #3d2a1a;
+  --agent-resource-tint: #1f3434;
+  --agent-path-tint: #1a3d22;
+  --agent-tutor-tint: #3d1a2a;
+  --agent-evaluate-tint: #3d3a1a;
+
+  /* --agent-*-deep 不在 dark 覆盖：白色前景的对比度与页面主题无关 */
+
+  /* Ink 在 dark 翻转为原色档（亮字画在深 tint 上）；
+     orchestrator-ink 已指向 --color-info-text，随其自动切换，不需重复定义 */
+  --agent-profile-ink: var(--agent-profile);
+  --agent-resource-ink: var(--agent-resource);
+  --agent-path-ink: var(--agent-path);
+  --agent-tutor-ink: var(--agent-tutor);
+  --agent-evaluate-ink: var(--agent-evaluate);
+
+  --resource-html-tint: #3a1f30;
+  --resource-html-ink: #d06a97;
+
+  /* ===== Chart Palette (dark) ===== */
+  --color-chart-1: #7c6ce0;
+  --color-chart-2: #4db8b3;
+  --color-chart-3: #e0a64e;
+  --color-chart-4: #d06a97;
+  --color-chart-5: #d9937c;
+
+  /* ===== Text-on-Tint (dark)：深底浅字 ===== */
+  --color-success-text: #30d158;
+  --color-warning-text: #ff9f0a;
+  --color-danger-text: #ff453a;
+  --color-info-text: #9d8cf8;
+
   /* In dark mode, dark sections blend with bg, use regular text colors */
   --color-text-inverse: #f5f5f7;
   --color-text-inverse-secondary: #a1a1a6;
@@ -118,7 +222,7 @@
   }
 
   ::selection {
-    background-color: rgba(86, 69, 212, 0.2);
+    background-color: rgba(86, 69, 212, 0.25);
     color: var(--color-text);
   }
 
@@ -144,6 +248,11 @@
 }
 [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
   background: #636366;
+}
+
+[data-theme="dark"] ::selection {
+  background-color: rgba(124, 108, 224, 0.35);
+  color: var(--color-text);
 }
 
 /* ===== Components ===== */
@@ -195,15 +304,17 @@
     border-radius: 980px;
     border: none;
     cursor: pointer;
-    transition: background 200ms ease, transform 100ms ease;
+    transition: background 200ms ease, transform 100ms ease, box-shadow 200ms ease;
     text-decoration: none;
     line-height: 1.2;
   }
   .btn-primary:hover {
     background: var(--color-primary-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-brand);
   }
   .btn-primary:active {
-    transform: scale(0.98);
+    transform: translateY(0) scale(0.98);
   }
 
   /* Button ghost nav */
@@ -244,7 +355,7 @@
     line-height: 1.2;
   }
   .btn-secondary:hover {
-    background: rgba(86, 69, 212, 0.06);
+    background: var(--tint-brand-hover);
   }
   .btn-secondary:active {
     transform: scale(0.98);
@@ -268,7 +379,16 @@
   }
   .input-primary:focus {
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(86, 69, 212, 0.1);
+    box-shadow: 0 0 0 3px var(--ring-brand);
+  }
+
+  /* 键盘焦点态：用 outline 而非 box-shadow，高对比度模式下不会被系统抹掉 */
+  .btn-primary:focus-visible,
+  .btn-secondary:focus-visible,
+  .btn-ghost-nav:focus-visible,
+  .btn-inverse:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 
   /* Badge */
@@ -311,15 +431,20 @@
     transform: scale(0.98);
   }
 
+  /* Card container（此前 19 处 className="card" 无对应定义，属既有缺陷）
+     不含 padding：各调用点自带 p-4 / p-0 */
+  .card {
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border-light);
+    border-radius: 16px;
+  }
+
   /* Card hoverable */
   .card-hoverable {
     transition: box-shadow 200ms ease, transform 200ms ease;
   }
   .card-hoverable:hover {
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-  }
-  [data-theme="dark"] .card-hoverable:hover {
-    box-shadow: 0 4px 20px rgba(255, 255, 255, 0.06);
+    box-shadow: var(--shadow-brand);
   }
 
   /* Skeleton loading */
@@ -332,6 +457,96 @@
   [data-theme="dark"] .skeleton {
     background: linear-gradient(90deg, #1d1d1f 25%, #2c2c2e 50%, #1d1d1f 75%);
     background-size: 200% 100%;
+  }
+
+  /* ===== Brand utilities ===== */
+
+  /* 渐变末端 #8b5cf6 白底 4.2:1，只达大字标准：仅用于 ≥24px 或 ≥18.66px/700 的文字 */
+  .brand-gradient-text {
+    background: var(--gradient-brand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* 只用于绝对定位的纯装饰层，会覆盖元素自身 background */
+  .brand-glow {
+    background: var(--glow-brand);
+  }
+
+  /* 靠父级 overflow-hidden 裁切圆角，自身不设圆角 */
+  .resource-cover-bar {
+    height: 4px;
+    background: var(--gradient-brand);
+    border-radius: 0;
+  }
+
+  /* 骨架类，颜色由调用方按 agent 注入 */
+  .agent-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  /* 明暗切换由 --color-*-text 变量完成，不需要 [data-theme="dark"] 规则 */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 9999px;
+  }
+  .status-ok {
+    background: var(--color-tint-mint);
+    color: var(--color-success-text);
+  }
+  .status-warn {
+    background: var(--color-tint-yellow);
+    color: var(--color-warning-text);
+  }
+  .status-danger {
+    background: var(--color-danger-tint);
+    color: var(--color-danger-text);
+  }
+  .status-info {
+    background: var(--color-tint-lavender);
+    color: var(--color-info-text);
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* 一屏一个的核心大数字专用 */
+  .stat-number {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-primary);
+    letter-spacing: -0.02em;
+  }
+
+  .agent-node {
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background: var(--color-border);
+    transition: background 300ms ease, box-shadow 300ms ease;
+  }
+  .agent-node.active {
+    background: var(--color-primary);
+    box-shadow: 0 0 0 4px var(--ring-brand);
+  }
+}
+
+/* 高对比度模式下背景会被系统抹掉，不回退则渐变文字彻底消失 */
+@media (forced-colors: active) {
+  .brand-gradient-text {
+    background: none;
+    color: CanvasText;
+    -webkit-text-fill-color: currentColor;
   }
 }
 
