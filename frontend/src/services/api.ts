@@ -1,0 +1,261 @@
+import axios from 'axios'
+
+const api = axios.create({
+  baseURL: '/api',
+  timeout: 30000,
+  headers: {
+    'Content-Type': 'application/json'
+  }
+})
+
+// 请求拦截器 - 自动添加token
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token')
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
+
+// 认证API
+export const authAPI = {
+  login: (username: string, password: string) =>
+    api.post('/auth/login', { username, password }),
+
+  register: (username: string, password: string, email?: string, major?: string, grade?: string) =>
+    api.post('/auth/register', { username, password, email, major, grade }),
+
+  forgotPassword: (username: string, newPassword: string) =>
+    api.post('/auth/forgot-password', { username, new_password: newPassword }),
+
+  getMe: () => api.get('/auth/me'),
+
+  changePassword: (oldPassword: string, newPassword: string) =>
+    api.post('/auth/change-password', { old_password: oldPassword, new_password: newPassword }),
+}
+
+// 对话API
+export const chatAPI = {
+  sendMessage: (userId: number, message: string, context?: any) =>
+    api.post('/chat/send', { user_id: userId, message, context }),
+
+  sendMessageStream: async function*(message: string, sessionId?: number, context?: any) {
+    const token = localStorage.getItem('token')
+    const response = await fetch('/api/chat/send', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ message, session_id: sessionId, context }),
+    })
+
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    if (!response.body) throw new Error('No response body')
+
+    const reader = response.body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ''
+
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+
+      buffer += decoder.decode(value, { stream: true })
+      const lines = buffer.split('\n')
+      buffer = lines.pop() || ''
+
+      for (const line of lines) {
+        const trimmed = line.trim()
+        if (trimmed.startsWith('data: ')) {
+          const data = trimmed.slice(6)
+          if (data === '[DONE]') return
+          try {
+            yield JSON.parse(data)
+          } catch { /* ignore parse errors */ }
+        }
+      }
+    }
+  },
+
+  getHistory: (userId: number, sessionId?: number, limit?: number) =>
+    api.get(`/chat/history/${userId}`, { params: { session_id: sessionId, limit } }),
+
+  getSessions: (userId: number) =>
+    api.get(`/chat/sessions/${userId}`),
+
+  deleteSession: (sessionId: number) =>
+    api.delete(`/chat/sessions/${sessionId}`),
+
+  getHint: (question: string) =>
+    api.post('/chat/hint', { question }),
+
+  getInitialQuestions: () =>
+    api.get('/chat/initial-questions'),
+}
+
+// 画像API
+export const profileAPI = {
+  getProfile: (userId: number) =>
+    api.get(`/profile/${userId}`),
+
+  updateProfile: (userId: number, dimensionType: string, value: string, evidence?: string) =>
+    api.put(`/profile/${userId}`, { dimension_type: dimensionType, value, evidence }),
+
+  getDimensions: (userId: number) =>
+    api.get(`/profile/${userId}/dimensions`),
+
+  uploadAvatar: (file: File) => {
+    const form = new FormData()
+    form.append('file', file)
+    return api.post('/profile/avatar', form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+  },
+
+  removeAvatar: () =>
+    api.delete('/profile/avatar'),
+}
+
+// 资源API
+export const resourceAPI = {
+  generateResource: (userId: number, resourceType: string, topic: string, options?: any) =>
+    api.post('/resources/generate', {
+      user_id: userId,
+      resource_type: resourceType,
+      topic,
+      ...options
+    }),
+
+  getResources: (userId: number, resourceType?: string) =>
+    api.get(`/resources/${userId}`, { params: { resource_type: resourceType } }),
+
+  getResourceDetail: (resourceId: number) =>
+    api.get(`/resources/detail/${resourceId}`),
+
+  deleteResource: (resourceId: number) =>
+    api.delete(`/resources/${resourceId}`)
+}
+
+// 学习路径API
+export const learningAPI = {
+  getPath: (userId: number) =>
+    api.get(`/learning/path/${userId}`),
+
+  generatePath: (userId: number, goal: string, currentLevel?: string) =>
+    api.post('/learning/path/generate', {
+      user_id: userId,
+      goal,
+      current_level: currentLevel
+    }),
+
+  updateProgress: (pathId: number, stepId: string, completed: boolean) =>
+    api.put('/learning/progress', {
+      path_id: pathId,
+      step_id: stepId,
+      completed
+    }),
+
+  savePath: (data: { title: string; description?: string; steps: any[] }) =>
+    api.post('/learning/path/save', data),
+
+  deletePath: (pathId: number) =>
+    api.delete(`/learning/path/${pathId}`),
+
+  getReport: (userId: number) =>
+    api.get(`/learning/report/${userId}`),
+
+  evaluate: () =>
+    api.post('/learning/report/evaluate')
+}
+
+// 考试记录API
+export const examAPI = {
+  saveRecord: (record: {
+    id: string; timestamp: number; difficulty: string; courses: string[]
+    total_questions: number; correct_count: number; exam_score: number
+    posture_score: number; composite_score: number
+    dimension_scores: Record<string, { correct: number; total: number }>
+  }) => api.post('/admin/exam-records', record),
+}
+
+// 管理后台API
+export const adminAPI = {
+  // 用户管理
+  getUsers: (params?: { search?: string; page?: number; page_size?: number }) =>
+    api.get('/admin/users', { params }),
+  getUserDetail: (userId: number) =>
+    api.get(`/admin/users/${userId}`),
+  updateUser: (userId: number, data: { email?: string; major?: string; grade?: string }) =>
+    api.put(`/admin/users/${userId}`, data),
+  resetUserPassword: (userId: number, newPassword: string) =>
+    api.post(`/admin/users/${userId}/reset-password`, { new_password: newPassword }),
+  toggleUserActive: (userId: number) =>
+    api.post(`/admin/users/${userId}/toggle-active`),
+
+  // 题库管理
+  getQuestions: (params?: { course_id?: string; type?: string; difficulty?: string; page?: number; page_size?: number }) =>
+    api.get('/admin/questions', { params }),
+  createQuestion: (data: any) =>
+    api.post('/admin/questions', data),
+  updateQuestion: (questionId: string, data: any) =>
+    api.put(`/admin/questions/${questionId}`, data),
+  deleteQuestion: (questionId: string) =>
+    api.delete(`/admin/questions/${questionId}`),
+
+  // 课程管理
+  getCourses: () =>
+    api.get('/admin/courses'),
+  getCourse: (courseId: string) =>
+    api.get(`/admin/courses/${courseId}`),
+  createCourse: (data: any) =>
+    api.post('/admin/courses', data),
+  updateCourse: (courseId: string, data: any) =>
+    api.put(`/admin/courses/${courseId}`, data),
+  deleteCourse: (courseId: string) =>
+    api.delete(`/admin/courses/${courseId}`),
+  createLesson: (courseId: string, data: any) =>
+    api.post(`/admin/courses/${courseId}/lessons`, data),
+  updateLesson: (lessonId: string, data: any) =>
+    api.put(`/admin/courses/lessons/${lessonId}`, data),
+  deleteLesson: (lessonId: string) =>
+    api.delete(`/admin/courses/lessons/${lessonId}`),
+
+  // 数据统计
+  getOverviewStats: () =>
+    api.get('/admin/stats/overview'),
+  getExamStats: () =>
+    api.get('/admin/stats/exam'),
+  getLearningStats: () =>
+    api.get('/admin/stats/learning'),
+
+  // 考试记录
+  getUserExamRecords: (userId: number) =>
+    api.get(`/admin/exam-records/${userId}`),
+
+  // 统计趋势
+  getStatsTrends: () =>
+    api.get('/admin/stats/trends'),
+  getStatsExamDetail: () =>
+    api.get('/admin/stats/exam-detail'),
+
+  // 资源管理
+  getResources: (params?: { resource_type?: string; page?: number; page_size?: number }) =>
+    api.get('/admin/resources', { params }),
+  getResourceDetail: (resourceId: number) =>
+    api.get(`/resources/detail/${resourceId}`),
+  deleteResource: (resourceId: number) =>
+    api.delete(`/admin/resources/${resourceId}`),
+
+  // AI对话管理
+  getChatSessions: (params?: { user_id?: number; page?: number; page_size?: number }) =>
+    api.get('/admin/chat-sessions', { params }),
+  getChatSessionMessages: (sessionId: number) =>
+    api.get(`/admin/chat-sessions/${sessionId}/messages`),
+
+  // 学习画像管理
+  getProfiles: () =>
+    api.get('/admin/profiles'),
+}
+
+export default api

@@ -1,0 +1,55 @@
+{
+  "course_name": "人工智能导论",
+  "description": "本课程介绍人工智能的基本概念、原理和方法，涵盖搜索算法、知识表示、机器学习、深度学习、自然语言处理、计算机视觉和强化学习等内容。",
+  "chapters": [
+    {
+      "id": "chapter_1",
+      "title": "人工智能概述",
+      "file": "chapters/chapter_1.md",
+      "topics": ["人工智能定义", "发展历史", "研究领域", "应用前景"]
+    },
+    {
+      "id": "chapter_2",
+      "title": "搜索算法",
+      "file": "chapters/chapter_2.md",
+      "topics": ["状态空间搜索", "盲目搜索", "启发式搜索", "博弈搜索"]
+    },
+    {
+      "id": "chapter_3",
+      "title": "知识表示",
+      "file": "chapters/chapter_3.md",
+      "topics": ["谓词逻辑", "产生式系统", "语义网络", "框架表示"]
+    },
+    {
+      "id": "chapter_4",
+      "title": "机器学习基础",
+      "file": "chapters/chapter_4.md",
+      "topics": ["监督学习", "无监督学习", "模型评估", "特征工程"]
+    },
+    {
+      "id": "chapter_5",
+      "title": "深度学习",
+      "file": "chapters/chapter_5.md",
+      "topics": ["神经网络", "CNN", "RNN", "Transformer"]
+    },
+    {
+      "id": "chapter_6",
+      "title": "自然语言处理",
+      "file": "chapters/chapter_6.md",
+      "topics": ["文本处理", "语言模型", "机器翻译", "情感分析"]
+    },
+    {
+      "id": "chapter_7",
+      "title": "计算机视觉",
+      "file": "chapters/chapter_7.md",
+      "topics": ["图像处理", "目标检测", "图像分割", "生成模型"]
+    },
+    {
+      "id": "chapter_8",
+      "title": "强化学习",
+      "file": "chapters/chapter_8.md",
+      "topics": ["马尔可夫决策过程", "Q-learning", "策略梯度", "深度强化学习"]
+    }
+  ],
+  "total_chapters": 8
+}

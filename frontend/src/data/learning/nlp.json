@@ -1,0 +1,95 @@
+{
+  "id": "nlp",
+  "title": "自然语言处理 & 大模型",
+  "description": "掌握文本处理、词向量、Transformer、LLM、RAG、Agent 等 NLP 与前沿大模型技术。",
+  "lessons": [
+    {
+      "id": "nlp-book",
+      "title": "NLP Tutorial — 从零实现 Transformer、BERT、GPT",
+      "description": "用 PyTorch 从零实现 NLP 经典模型的教程。",
+      "source": "GitHub",
+      "url": "https://github.com/graykode/nlp-tutorial",
+      "duration": "在线教程",
+      "level": "中级",
+      "type": "document",
+      "content": "## 课程概览\n\n`nlp-tutorial` 由 Tae Hwan Jung（@graykode）编写，是一份用 **PyTorch 从零实现 NLP 经典模型** 的教程。所有模型的核心实现均控制在 100 行代码以内（不含注释和空行），非常适合想要深入理解模型内部机制的学习者。\n\n## 核心知识点\n\n### 1. 基础词嵌入模型\n\n**NNLM（Neural Network Language Model）**\n\nNNLM 是 Bengio 在 2003 年提出的开创性工作。其核心思想是将离散的词映射为连续的向量空间表示，并通过神经网络预测下一个词。模型由三层组成：\n\n- **投影层**：将输入词的 one-hot 编码通过矩阵乘法映射为稠密向量\n- **隐藏层**：使用 tanh 激活函数的全连接层\n- **输出层**：softmax 计算词表中每个词的概率\n\n损失函数为交叉熵：$$L = -\\sum_{i} y_i \\log(\\hat{y}_i)$$\n\n**Word2Vec（Skip-gram）**\n\nWord2Vec 通过预测上下文词来学习词向量。Skip-gram 模型的目标是给定中心词 $w_t$，最大化上下文词 $w_{t+j}$ 的条件概率：$$\\max \\sum_{t=1}^{T} \\sum_{-c \\leq j \\leq c, j \\neq 0} \\log P(w_{t+j} | w_t)$$\n\n由于完整 softmax 计算代价高昂，实际中常采用负采样（Negative Sampling）近似优化。\n\n**FastText**\n\nFastText 在 Word2Vec 基础上引入子词（subword）信息，将每个词表示为其字符 n-gram 的集合。这使得模型能够处理未登录词（OOV），并捕获词内部的形态学特征。FastText 的句子分类通过平均池化所有子词向量后接线性分类器实现。\n\n### 2. 卷积神经网络（TextCNN）\n\nTextCNN 将 CNN 应用于文本分类。核心思想是使用不同大小的卷积核（如 3、4、5）在词向量矩阵上滑动，捕获不同长度的 n-gram 特征：\n\n- 卷积操作：$h_i = f(W \\cdot x_{i:i+k-1} + b)$\n- 池化操作：对每个卷积核的输出取最大值（Max Pooling）\n- 拼接所有特征后通过全连接层分类\n\nTextCNN 的优势在于并行计算效率高，且能自动提取局部特征模式。\n\n### 3. 循环神经网络（TextRNN / TextLSTM / Bi-LSTM）\n\n**TextRNN** 通过隐状态 $h_t = f(W_h h_{t-1} + W_x x_t)$ 逐步处理序列，但存在梯度消失问题。\n\n**TextLSTM** 引入门控机制解决长程依赖：\n- 遗忘门：$f_t = \\sigma(W_f \\cdot [h_{t-1}, x_t] + b_f)$\n- 输入门：$i_t = \\sigma(W_i \\cdot [h_{t-1}, x_t] + b_i)$\n- 输出门：$o_t = \\sigma(W_o \\cdot [h_{t-1}, x_t] + b_o)$\n\n**Bi-LSTM** 同时从左到右和从右到左编码，能够捕获双向上下文信息。\n\n### 4. 注意力机制与 Seq2Seq\n\nSeq2Seq 模型由编码器和解码器组成。注意力机制允许解码器在每一步动态关注编码器的不同位置：\n\n$$\\alpha_{ij} = \\frac{\\exp(e_{ij})}{\\sum_k \\exp(e_{ik})}, \\quad e_{ij} = a(s_{i-1}, h_j)$$\n\n其中 $\\alpha_{ij}$ 是注意力权重，$h_j$ 是编码器隐状态，$s_{i-1}$ 是解码器上一步的隐状态。\n\n### 5. Transformer\n\nTransformer 完全基于注意力机制，摒弃了循环结构。核心组件包括：\n\n- **多头自注意力**：$\\text{Attention}(Q,K,V) = \\text{softmax}(\\frac{QK^T}{\\sqrt{d_k}})V$\n- **位置编码**：使用正弦/余弦函数编码位置信息\n- **前馈网络**：两层全连接网络，中间使用 ReLU 激活\n- **残差连接与层归一化**\n\n### 6. BERT\n\nBERT 通过两个预训练任务学习双向表示：\n- **遮蔽语言模型（MLM）**：随机遮蔽 15% 的词，预测被遮蔽的词\n- **下一句预测（NSP）**：判断两个句子是否连续\n\n## 实践应用\n\n本教程适合希望深入理解 NLP 模型原理的开发者。通过亲手实现每个模型，你将掌握 PyTorch 编程技巧、模型调试方法，并为阅读和复现前沿论文打下坚实基础。"
+    },
+    {
+      "id": "nlp-cs224n",
+      "title": "斯坦福 CS224N — NLP with Deep Learning",
+      "description": "斯坦福大学自然语言处理经典课程。",
+      "source": "Stanford",
+      "url": "https://web.stanford.edu/class/cs224n/",
+      "duration": "完整学期",
+      "level": "高级",
+      "type": "document",
+      "content": "## 课程概览\n\nCS224N 是斯坦福大学由 Christopher Manning 教授主讲的经典 NLP 课程，被公认为自然语言处理领域最权威的入门课程之一。课程从基础的词向量讲起，逐步深入到 Transformer、预训练语言模型、大语言模型（LLM）等前沿主题。\n\n## 核心知识点\n\n### 1. 词向量与词义\n\n课程从 Word2Vec 的 Skip-gram 和 CBOW 模型出发，讲解词向量的基本原理。核心思想是通过优化以下目标函数学习词的分布式表示：\n\n$$J(\\theta) = -\\frac{1}{T} \\sum_{t=1}^{T} \\sum_{-m \\leq j \\leq m, j \\neq 0} \\log P(w_{t+j} | w_t)$$\n\n课程还介绍了 GloVe 模型，它结合了全局矩阵分解和局部上下文窗口的优点，通过最小化加权最小二乘目标来学习词向量。\n\n### 2. 神经网络基础与反向传播\n\n课程系统讲解了神经网络的前向传播和反向传播算法。对于损失函数 $J(\\theta)$，参数更新使用梯度下降：\n\n$$\\theta \\leftarrow \\theta - \\alpha \\nabla_\\theta J(\\theta)$$\n\n反向传播的核心是链式法则的逐层应用，课程通过计算图（Computational Graph）的方式直观展示梯度的流动过程。\n\n### 3. 句法分析与依存解析\n\n课程讲解了两种主要的句法分析方法：\n\n- **转移式解析（Transition-based Parsing）**：使用栈和缓冲区，通过一系列动作（SHIFT、LEFT-ARC、RIGHT-ARC）构建依存树\n- **神经网络依存解析器**：将传统特征工程替换为神经网络自动学习特征表示\n\n### 4. 语言模型与 RNN\n\n课程深入讲解了 RNN、LSTM、GRU 等循环神经网络在语言建模中的应用。语言模型的目标是最大化序列的对数似似然：\n\n$$L = \\sum_{t=1}^{T} \\log P(w_t | w_1, ..., w_{t-1})$$\n\n课程还讲解了梯度消失/爆炸问题及其解决方案，包括梯度裁剪（Gradient Clipping）和门控机制。\n\n### 5. Seq2Seq 与注意力机制\n\n课程详细讲解了机器翻译中的 Seq2Seq 模型和注意力机制。Bahdanau 注意力通过以下方式计算上下文向量：\n\n$$c_i = \\sum_{j=1}^{T_x} \\alpha_{ij} h_j, \\quad \\alpha_{ij} = \\frac{\\exp(e_{ij})}{\\sum_{k=1}^{T_x} \\exp(e_{ik})}$$\n\n### 6. Transformer 架构\n\n课程深入解析了 \"Attention Is All You Need\" 论文，讲解了多头注意力、位置编码、编码器-解码器架构等核心组件。多头注意力的计算过程为：\n\n$$\\text{MultiHead}(Q,K,V) = \\text{Concat}(\\text{head}_1, ..., \\text{head}_h)W^O$$\n\n每个头独立计算：$\\text{head}_i = \\text{Attention}(QW_i^Q, KW_i^K, VW_i^V)$\n\n### 7. 预训练语言模型\n\n课程系统讲解了 BERT、GPT 等预训练模型的原理与应用：\n\n- **BERT**：双向 Transformer 编码器，通过 MLM 和 NSP 任务预训练\n- **GPT**：单向 Transformer 解码器，通过自回归语言建模预训练\n- **Prompting 与 In-Context Learning**：大语言模型的新范式\n\n### 8. 大语言模型（LLM）\n\n课程最新内容涵盖了 LLM 的核心主题：\n- 指令微调（Instruction Tuning）与 RLHF\n- 大模型的能力涌现（Emergent Abilities）\n- 大模型的安全性与对齐问题\n\n## 前置要求\n\n- Python 编程能力（NumPy 和 PyTorch）\n- 多变量微积分与线性代数\n- 概率论与统计基础\n- 机器学习基础（推荐 CS229 或 CS221）\n\n## 学习建议\n\n建议结合课程的编程作业一起学习，作业涵盖了从词向量训练到依存解析器实现的完整实践。课程视频可在 YouTube 或 B站找到，配合课程讲义效果更佳。"
+    },
+    {
+      "id": "nlp-llm-ms",
+      "title": "微软 Generative AI for Beginners",
+      "description": "微软官方的生成式 AI 入门课程。",
+      "source": "Microsoft GitHub",
+      "url": "https://github.com/microsoft/generative-ai-for-beginners",
+      "duration": "21节课",
+      "level": "入门",
+      "type": "document",
+      "content": "## 课程概览\n\n微软官方推出的《Generative AI for Beginners》是一门面向开发者的生成式 AI 入门课程，共 21 节课，覆盖从基础概念到实际应用开发的完整知识体系。课程支持 40+ 种语言翻译，提供 Python 和 TypeScript 两种语言的代码示例。\n\n## 核心知识点\n\n### 第一部分：基础概念（第 1-5 课）\n\n**第 1 课：生成式 AI 与 LLM 入门**\n\n大语言模型（LLM）是基于 Transformer 架构的深度神经网络，通过在海量文本数据上进行预训练学习语言规律。LLM 的核心是自回归语言建模，即给定前文预测下一个词：\n\n$$P(w_t | w_1, w_2, ..., w_{t-1})$$\n\n常见的 LLM 包括 GPT 系列、Claude、Llama、Gemini 等。生成式 AI 的应用场景包括文本生成、代码编写、图像生成、音频合成等。\n\n**第 2 课：探索和比较不同 LLM**\n\n选择合适的 LLM 需要考虑以下因素：\n- **模型大小**：参数量从数十亿到数千亿不等\n- **推理成本**：API 调用费用、延迟、吞吐量\n- **能力侧重**：代码生成、多语言、长上下文等\n- **部署方式**：云端 API、本地部署、边缘设备\n\n**第 3 课：负责任地使用生成式 AI**\n\n负责任的 AI 开发需要关注：偏见检测与缓解、输出内容的安全过滤、用户隐私保护、透明度与可解释性。\n\n**第 4-5 课：Prompt Engineering 基础与进阶**\n\n提示工程是与 LLM 交互的核心技能。基本技术包括：\n- **角色设定**：为模型指定特定身份和行为规范\n- **Few-shot 学习**：在提示中提供示例引导模型输出\n- **思维链（CoT）**：引导模型逐步推理\n- **输出格式控制**：指定 JSON、Markdown 等结构化输出\n\n### 第二部分：应用开发（第 6-12 课）\n\n**第 6-7 课：文本生成与聊天应用**\n\n构建聊天应用的关键技术：\n- 消息历史管理与上下文窗口控制\n- 系统提示（System Prompt）设计\n- 流式响应（Streaming）实现\n- 多轮对话的状态管理\n\n**第 8 课：向量数据库与语义搜索**\n\n语义搜索通过将文本转换为向量嵌入，再计算向量相似度来实现语义级别的检索。核心流程：\n1. 使用嵌入模型（如 text-embedding-ada-002）将文档转为向量\n2. 存入向量数据库（如 Pinecone、Weaviate、ChromaDB）\n3. 查询时计算余弦相似度：$\\cos(\\theta) = \\frac{A \\cdot B}{||A|| \\cdot ||B||}$\n\n**第 9 课：图像生成应用**\n\n介绍 DALL-E、Stable Diffusion 等图像生成模型的 API 调用方法。\n\n**第 11 课：Function Calling**\n\n函数调用允许 LLM 与外部系统交互。模型根据用户请求决定是否调用函数、传入什么参数，执行后将结果返回给模型进行总结。\n\n### 第三部分：进阶主题（第 13-21 课）\n\n**第 15 课：RAG（检索增强生成）**\n\nRAG 架构将外部知识库与 LLM 结合，解决模型知识过时和幻觉问题：\n1. 文档分块（Chunking）与嵌入\n2. 相似度检索 Top-K 文档片段\n3. 将检索结果注入提示，让模型基于真实数据回答\n\n**第 17 课：AI Agent**\n\nAI Agent 是能够自主规划和执行任务的智能体。核心组件：\n- 规划能力：将复杂任务分解为子任务\n- 工具使用：调用 API、数据库、代码执行器等外部工具\n- 记忆系统：短期（对话历史）和长期（向量数据库）记忆\n\n**第 18 课：微调 LLM**\n\n微调（Fine-tuning）通过在特定领域数据上继续训练来定制模型。常用技术包括全参数微调和参数高效微调（LoRA、QLoRA）。\n\n## 学习建议\n\n课程每节课都包含视频介绍、详细的文字教程和可运行的代码示例。建议从第 1 课开始按顺序学习，先掌握基础概念，再动手实践应用开发。代码示例支持 Azure OpenAI、GitHub Models 和 OpenAI API 三种运行环境。"
+    },
+    {
+      "id": "nlp-cookbook",
+      "title": "OpenAI Cookbook — LLM 实战指南",
+      "description": "OpenAI 官方的大模型应用开发最佳实践。",
+      "source": "OpenAI",
+      "url": "https://cookbook.openai.com/",
+      "duration": "在线文档",
+      "level": "中级",
+      "type": "document",
+      "content": "## 课程概览\n\nOpenAI Cookbook 是 OpenAI 官方维护的大模型应用开发实战指南，汇集了大量关于如何有效使用 OpenAI API 的示例代码、最佳实践和解决方案。它是从理论走向生产的重要桥梁，帮助开发者将 LLM 的强大能力转化为可靠的商业应用。\n\n## 核心知识点\n\n### 1. API 使用基础\n\n**Chat Completions API**\n\nOpenAI 的核心 API 基于消息列表的对话格式：\n\n```python\nresponse = client.chat.completions.create(\n    model=\"gpt-4\",\n    messages=[\n        {\"role\": \"system\", \"content\": \"你是一个专业的翻译助手。\"},\n        {\"role\": \"user\", \"content\": \"请将以下英文翻译为中文...\"}\n    ],\n    temperature=0.7,\n    max_tokens=1000\n)\n```\n\n关键参数说明：\n- **temperature**：控制输出的随机性，0 表示确定性输出，1 表示更随机\n- **top_p**：核采样参数，与 temperature 配合使用\n- **max_tokens**：限制生成的最大 token 数\n\n### 2. Prompt Engineering 最佳实践\n\n**系统提示设计**\n\n系统提示（System Prompt）定义模型的角色和行为边界：\n- 明确角色定位和专业领域\n- 设定输出格式和约束条件\n- 提供判断准则和处理边界情况的策略\n\n**Few-shot 学习策略**\n\n在提示中提供高质量的示例对模型输出质量有显著提升：\n- 选择具有代表性的示例\n- 覆盖不同难度和边界情况\n- 保持示例格式的一致性\n\n### 3. 嵌入（Embeddings）与语义搜索\n\nOpenAI 的嵌入 API 将文本转换为高维向量表示。使用场景包括：\n\n**语义搜索流程**：\n1. 将文档切分为合适大小的片段（推荐 200-1000 tokens）\n2. 调用 `text-embedding-3-small` 或 `text-embedding-3-large` 生成向量\n3. 存储到向量数据库并建立索引\n4. 查询时计算余弦相似度排序结果\n\n**嵌入向量的数学基础**：\n\n余弦相似度：$\\text{sim}(A, B) = \\frac{A \\cdot B}{||A|| \\times ||B||}$\n\n向量维度越高，表达能力越强，但计算和存储成本也更高。text-embedding-3-small 输出 1536 维向量，text-embedding-3-large 输出 3072 维向量。\n\n### 4. RAG（检索增强生成）\n\nRAG 是构建知识密集型应用的核心架构：\n\n**文档预处理**：\n- 分块策略：固定大小分块、语义分块、递归分块\n- 元数据附加：为每个块添加来源、标题、时间戳等信息\n- 重叠窗口：相邻块之间保持 10-20% 的重叠以保持上下文连续性\n\n**检索优化**：\n- 混合检索：结合关键词搜索（BM25）和语义搜索\n- 重排序（Re-ranking）：使用交叉编码器对初始检索结果重新排序\n- 查询改写：将用户原始查询改写为更适合检索的形式\n\n### 5. Function Calling 与工具使用\n\nFunction Calling 让模型能够调用外部函数：\n\n```python\nfunctions = [{\n    \"name\": \"get_weather\",\n    \"description\": \"获取指定城市的天气信息\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"city\": {\"type\": \"string\", \"description\": \"城市名称\"}\n        },\n        \"required\": [\"city\"]\n    }\n}]\n```\n\n模型会根据用户请求自动决定是否调用函数，并生成符合 schema 的参数。这使得 LLM 能够与数据库、API、文件系统等外部工具交互。\n\n### 6. 微调与模型定制\n\n当提示工程无法满足需求时，可以考虑微调：\n\n- **准备训练数据**：JSONL 格式，每条包含 system/user/assistant 消息\n- **数据质量检查**：确保数据一致性、覆盖边界情况、去除低质量样本\n- **超参数调优**：学习率（推荐 0.1-2x 基础值）、批大小、训练轮数\n- **评估指标**：验证集损失、任务特定指标（准确率、F1 等）\n\n### 7. 生产环境最佳实践\n\n- **速率限制与重试**：实现指数退避重试策略\n- **缓存策略**：对相同输入缓存结果，降低成本和延迟\n- **安全防护**：输入过滤、输出审查、防止提示注入\n- **监控与可观测性**：记录请求日志、监控延迟和错误率\n\n## 实践建议\n\n建议从 OpenAI Cookbook 的基础示例开始，逐步尝试 RAG、Function Calling 等高级功能。每个示例都提供了可直接运行的代码，是快速上手 LLM 应用开发的最佳资源。"
+    },
+    {
+      "id": "nlp-prompt-ng",
+      "title": "吴恩达 Prompt Engineering 课程",
+      "description": "吴恩达与 OpenAI 合作的 Prompt 工程课程。",
+      "source": "DeepLearning.AI",
+      "url": "https://www.deeplearning.ai/short-courses/chatgpt-prompt-engineering-for-developers/",
+      "duration": "1小时",
+      "level": "入门",
+      "type": "document",
+      "content": "## 课程概览\n\n这门由吴恩达（Andrew Ng）和 OpenAI 技术团队成员 Isa Fulford 联合授课的短课程，是 Prompt Engineering 领域最经典的入门教程。课程时长约 1.5 小时，通过 9 个视频和 7 个代码示例，系统讲解了面向开发者的提示工程核心原则和实用技巧。\n\n## 核心知识点\n\n### 1. LLM 的两种类型\n\n课程首先区分了两种 LLM 类型：\n\n- **基础语言模型（Base LLM）**：通过预测下一个词进行训练，输出是训练数据中统计规律的反映\n- **指令微调模型（Instruction-Tuned LLM）**：在基础模型上通过 RLHF 等技术进一步训练，使其能够遵循指令并生成更有用的输出\n\n对于应用开发，推荐使用指令微调模型，因为它们更可控、更安全。\n\n### 2. 提示工程的两大原则\n\n**原则一：写出清晰明确的指令**\n\n- 使用分隔符清晰标注输入内容（如三引号、XML 标签、反引号）\n- 要求结构化输出（如 JSON、HTML、Markdown 表格）\n- 检查条件是否满足后再执行任务\n- 提供少量示例（Few-shot）引导模型行为\n\n**原则二：给模型思考时间**\n\n- 将复杂任务分解为多个步骤\n- 先让模型自己完成解决方案，再评判对错\n- 使用思维链（Chain of Thought）引导逐步推理\n\n### 3. 四大应用场景\n\n**总结（Summarizing）**\n\n将长文本压缩为简短摘要。可以通过提示词控制摘要的重点和长度：\n- \"用一句话总结以下评论的核心观点\"\n- \"提取以下产品评论中与价格相关的要点\"\n\n**推断（Inferring）**\n\n从文本中提取情感、主题等信息。传统方法需要训练分类模型，现在只需一个提示：\n- 情感分析：判断评论是正面还是负面\n- 主题提取：识别文本讨论的核心主题\n- 信息抽取：从非结构化文本中提取结构化数据\n\n**转换（Transforming）**\n\n将文本从一种格式转换为另一种：\n- 语言翻译\n- 拼写和语法纠正\n- 语气和风格调整\n- 格式转换（如 HTML 到 JSON）\n\n**扩展（Expanding）**\n\n将简短输入扩展为完整内容，如自动生成邮件回复、产品描述等。关键技巧是使用 temperature 参数控制创造性——对于需要稳定输出的任务使用低 temperature，对于创意任务使用较高 temperature。\n\n### 4. 迭代式提示开发\n\n课程强调提示工程是一个迭代过程：\n\n1. **初版提示**：基于对任务的理解编写第一版提示\n2. **分析结果**：检查输出是否符合预期\n3. **诊断问题**：找出输出不理想的原因（指令不够清晰？缺少示例？需要更多上下文？）\n4. **优化提示**：根据诊断结果修改提示\n5. **重复迭代**：直到输出质量满足需求\n\n### 5. 聊天机器人构建\n\n课程最后讲解了如何构建自定义聊天机器人：\n\n- **系统消息（System Message）**：设定机器人的角色、行为规范和知识范围\n- **多轮对话管理**：维护消息历史，实现上下文感知的对话\n- **个性化助手**：通过系统消息定义特定领域的专业助手\n\n```python\nmessages = [\n    {\"role\": \"system\", \"content\": \"你是一个专业的美食顾问，擅长推荐中式菜肴...\"},\n    {\"role\": \"user\", \"content\": \"我想做一道简单的家常菜\"},\n]\n```\n\n## 学习建议\n\n课程提供免费的 Jupyter Notebook 环境，可以直接运行代码示例。建议边学边练，尝试修改提示词观察输出变化。这门课虽然简短，但涵盖的原则和技巧是所有 LLM 应用开发的基础，值得反复学习和实践。"
+    },
+    {
+      "id": "nlp-v1",
+      "title": "NLP 零基础教程：Transformer、BERT、大模型",
+      "description": "面向零基础的 NLP 自然语言处理完整教程，涵盖 Transformer、LSTM、BERT、大模型训练等核心内容。",
+      "source": "B站",
+      "url": "https://www.bilibili.com/video/BV1k44LzPEhU/",
+      "duration": "38小时53分",
+      "level": "入门",
+      "type": "video",
+      "content": "## 课程概述\n\n这是一套面向零基础学习者的 NLP 自然语言处理完整教程，共 187 集，B 站播放量近 70 万。课程从 NLP 的基础概念出发，系统讲解 Transformer、LSTM、BERT、大模型训练等核心内容，是中文世界最全面的 NLP 入门教程之一。\n\n## 核心知识模块\n\n### NLP 基础\n\n讲解 NLP 的基本概念、文本预处理、词向量（Word2Vec、GloVe）等基础知识。帮助学习者建立对自然语言处理的整体认知。\n\n### 序列模型\n\n系统讲解 RNN、LSTM、GRU 等序列模型的原理和实现。通过文本分类、情感分析等任务理解序列数据的处理方法。\n\n### Transformer 架构\n\n深入讲解自注意力机制、多头注意力、位置编码等 Transformer 的核心组件。从零实现 Transformer 模型，理解其设计思想。\n\n### 预训练模型\n\n涵盖 BERT、GPT 等预训练模型的原理和微调方法。学习如何利用预训练模型解决下游 NLP 任务。\n\n### 大模型训练\n\n介绍大语言模型的训练方法、分布式训练、模型并行等技术。了解 LLM 时代的 NLP 技术栈。\n\n## 学习建议\n\n- 课程从零基础开始，适合所有想学习 NLP 的学习者\n- 每个知识点都配有代码实现，建议动手实践\n- 建议有一定的 Python 和深度学习基础\n- 课程较长，建议制定学习计划\n\n## 适合人群\n\n适合所有想系统学习自然语言处理的学习者。课程内容全面，从基础到进阶，是入门 NLP 领域的优质选择。"
+    },
+    {
+      "id": "nlp-v2",
+      "title": "李宏毅 2024 LLM 大模型教程",
+      "description": "台大李宏毅教授 2024 年 LLM 大模型入门到进阶课程，附带课件代码。",
+      "source": "B站",
+      "url": "https://www.bilibili.com/video/BV1XS411w7qr/",
+      "duration": "26小时4分",
+      "level": "中级",
+      "type": "video",
+      "content": "## 课程概述\n\n这是台湾大学李宏毅教授 2024 年推出的 LLM 大模型教程，共 41 集，B 站播放量超过 31 万。课程从大语言模型的基础原理出发，系统讲解 LLM 的核心技术，是 2024 年公认的最好的大模型入门教程之一。\n\n## 核心知识模块\n\n### 大语言模型基础\n\n讲解 Transformer 架构、自注意力机制、位置编码等大模型的基础组件。从 GPT 到 LLaMA，帮助学习者理解现代大模型的架构演进。\n\n### 预训练与微调技术\n\n系统讲解大模型的预训练方法、监督微调（SFT）、参数高效微调（LoRA、QLoRA）等技术。学习如何在有限资源下训练和优化大模型。\n\n### RLHF 与对齐\n\n深入讲解基于人类反馈的强化学习（RLHF）、DPO 等对齐技术。帮助学习者理解如何让大模型的输出更符合人类偏好。\n\n### Prompt 工程与应用\n\n涵盖提示词工程、思维链（Chain-of-Thought）、检索增强生成（RAG）等实用技术。学习如何有效地与大模型交互，发挥其最大能力。\n\n### Agent 与多模态\n\n介绍 AI Agent 系统的设计、工具调用、多模态大模型等前沿话题。了解 LLM 的最新发展方向。\n\n## 学习建议\n\n- 课程配有课件和代码，建议配合实践\n- 李宏毅教授的讲解风格通俗易懂，适合各层次学习者\n- 建议有一定的深度学习基础\n- 课程内容前沿，学完后能跟上 LLM 领域的最新进展\n\n## 适合人群\n\n适合所有想了解大语言模型的学习者。课程从基础到前沿，循序渐进，是入门 LLM 领域的最佳选择之一。"
+    },
+    {
+      "id": "nlp-v3",
+      "title": "从零开始用 Python 搭建 LLM",
+      "description": "中英双语字幕教程，从零用 Python 实现一个大语言模型，深入理解 LLM 内部机制。",
+      "source": "B站",
+      "url": "https://www.bilibili.com/video/BV1vp421o7Ys/",
+      "duration": "5小时44分",
+      "level": "中级",
+      "type": "video",
+      "content": "## 课程概述\n\n这是一套中英双语字幕的教程，从零开始用 Python 实现一个大语言模型（LLM）。课程基于 Sebastian Raschka 的《Build a Large Language Model (From Scratch)》一书，完整展示了从数据处理、模型架构设计、预训练到微调的全过程。B 站播放量超过 5.5 万。\n\n## 核心知识模块\n\n### 数据处理与 Tokenization\n\n讲解 LLM 训练数据的准备流程，包括文本清洗、分词器（Tokenizer）的实现、词表构建等。理解数据如何被模型\"理解\"。\n\n### Transformer 架构实现\n\n从零实现 Transformer 的核心组件：自注意力机制、多头注意力、前馈网络、位置编码、层归一化等。每一步都有详细的代码和解释。\n\n### 预训练过程\n\n展示如何在文本数据上预训练 LLM，包括训练循环、损失函数、优化器配置、学习率调度等。理解模型如何从数据中学习语言规律。\n\n### 指令微调\n\n讲解如何用指令数据对预训练模型进行微调，使其能够遵循用户指令。这是从\"基础模型\"到\"助手模型\"的关键步骤。\n\n## 学习建议\n\n- 课程配有中英双语字幕，方便不同语言背景的学习者\n- 建议有 Python 和 PyTorch 基础\n- 每个代码模块都要亲手实现，不要只看不练\n- 可以配合原书一起学习，加深理解\n\n## 适合人群\n\n适合有 Python 和深度学习基础、想深入理解 LLM 内部机制的开发者。课程从零实现 LLM，是理解所有现代大语言模型的绝佳教程。"
+    }
+  ]
+}

@@ -1,0 +1,466 @@
+"""智能体协调器"""
+import logging
+from typing import AsyncGenerator
+from app.agents.base import BaseAgent
+from app.agents.profile_agent import ProfileAgent
+from app.agents.resource_agent import ResourceAgent
+from app.agents.path_agent import PathAgent
+from app.agents.tutor_agent import TutorAgent
+from app.agents.evaluate_agent import EvaluateAgent
+from app.services.xinghuo import xinghuo_service, Message
+from app.services.knowledge_base import kb
+
+
+class AgentOrchestrator:
+    """智能体协调器 - 负责协调各个智能体的工作"""
+
+    def __init__(self):
+        # 初始化所有智能体
+        self.profile_agent = ProfileAgent(xinghuo_service)
+        self.resource_agent = ResourceAgent(xinghuo_service)
+        self.path_agent = PathAgent(xinghuo_service)
+        self.tutor_agent = TutorAgent(xinghuo_service)
+        self.evaluate_agent = EvaluateAgent(xinghuo_service)
+
+        # 智能体映射
+        self.agents = {
+            "profile": self.profile_agent,
+            "resource": self.resource_agent,
+            "path": self.path_agent,
+            "tutor": self.tutor_agent,
+            "evaluate": self.evaluate_agent
+        }
+
+    async def handle_message(
+        self,
+        user_id: int,
+        message: str,
+        context: dict | None = None
+    ) -> dict:
+        """处理用户消息"""
+        context = context or {}
+
+        # 分析消息意图
+        intent = await self._analyze_intent(message, context)
+
+        # 根据意图路由到相应的智能体
+        if intent["type"] == "profile_build":
+            return await self._handle_profile_build(user_id, message, context)
+        elif intent["type"] == "resource_request":
+            return await self._handle_resource_request(user_id, message, context, intent)
+        elif intent["type"] == "learning_question":
+            return await self._handle_learning_question(user_id, message, context)
+        elif intent["type"] == "path_planning":
+            return await self._handle_path_planning(user_id, message, context)
+        elif intent["type"] == "evaluation":
+            return await self._handle_evaluation(user_id, message, context)
+        else:
+            return await self._handle_general(user_id, message, context)
+
+    async def handle_message_stream(
+        self,
+        user_id: int,
+        message: str,
+        context: dict | None = None
+    ) -> AsyncGenerator[str, None]:
+        """流式处理用户消息"""
+        context = context or {}
+
+        # 分析消息意图
+        intent = await self._analyze_intent(message, context)
+
+        # 根据意图路由到相应的智能体
+        if intent["type"] == "learning_question":
+            # 从知识库检索相关内容
+            search_results = kb.search(message, top_k=3)
+            kb_context = ""
+            if search_results:
+                kb_context = "\n\n".join(
+                    f"【参考：{r['source']} / {r['section_title']}】\n{r['content']}"
+                    for r in search_results
+                )
+            # 流式返回辅导回答
+            async for chunk in self.tutor_agent._call_llm_stream(
+                self._build_tutor_prompt(message, context, kb_context)
+            ):
+                yield chunk
+        else:
+            # 非流式处理，然后返回结果
+            result = await self.handle_message(user_id, message, context)
+            yield result.get("response", "处理完成")
+
+    async def _analyze_intent(self, message: str, context: dict) -> dict:
+        """分析消息意图"""
+        # 关键词预检查：资源请求特征明显时直接判定，避免LLM误分类
+        resource_keywords = ["文档", "思维导图", "脑图", "练习", "题目", "试题",
+                            "阅读", "资料", "视频", "代码", "案例", "脚本"]
+        action_keywords = ["生成", "创建", "帮我", "写一份", "做一个", "出一份", "给一份"]
+        if any(rk in message for rk in resource_keywords) and any(ak in message for ak in action_keywords):
+            return {"type": "resource_request", "confidence": 0.95, "details": "关键词匹配：包含资源类型词+动作词"}
+
+        prompt = f"""请分析以下消息的意图。
+
+消息：{message}
+
+可能的意图类型：
+- profile_build: 构建或更新学习画像（如"生成学习画像"、"分析我的学习特征"、"了解我的学习情况"、谈论学习背景、偏好等）
+- resource_request: 请求生成学习资源（如"帮我生成思维导图"、"写一份文档"、"出几道练习题"、"生成代码案例"等，用户想要一个具体的学习材料）
+- learning_question: 学习问题（如"什么是梯度下降"、"解释一下神经网络"、"这道题怎么做"，用户在问一个知识点或概念）
+- path_planning: 学习路径规划（如"帮我规划学习路径"、"制定学习计划"）
+- evaluation: 学习效果评估（询问学习报告、掌握程度等）
+- general: 一般对话
+
+注意区分：
+- "帮我生成XX文档/思维导图/练习题" → resource_request（用户要生成资源）
+- "什么是XX"、"解释XX" → learning_question（用户在问问题）
+
+请以JSON格式返回：
+{{
+    "type": "意图类型",
+    "confidence": 0.9,
+    "details": "详细说明"
+}}"""
+
+        response = await xinghuo_service.chat_completion([
+            Message(role="system", content="你是一个意图分析专家。"),
+            Message(role="user", content=prompt)
+        ], temperature=0.3)
+
+        result = BaseAgent._extract_json(response)
+        if result is not None:
+            return result
+
+        import logging
+        logging.warning("意图分析未解析出 JSON，原始响应: %s", response[:200])
+        return {"type": "general", "confidence": 0.5, "details": "无法确定意图"}
+
+    async def _handle_profile_build(self, user_id: int, message: str, context: dict) -> dict:
+        """处理画像构建请求 - 先问引导问题，再分析生成画像"""
+        conversation = context.get("conversation", [])
+        current_profile = context.get("profile", {})
+
+        # 统计用户消息数量（不含当前这条）
+        user_msg_count = sum(1 for m in conversation if m.get("role") == "user")
+
+        # 用户消息少于 3 条 → 先问引导问题
+        if user_msg_count < 3:
+            questions = await self.profile_agent.generate_initial_questions()
+            questions_text = "\n".join(f"{i+1}. {q}" for i, q in enumerate(questions))
+            return {
+                "type": "profile_questions",
+                "agent": "profile",
+                "response": f"好的，为了更好地了解你的学习情况，请回答以下问题：\n\n{questions_text}\n\n你可以逐一回答，也可以一次性回答所有问题。",
+            }
+
+        # 有足够对话 → 分析生成画像
+        result = await self.profile_agent.process({
+            "conversation": conversation + [{"role": "user", "content": message}],
+            "current_profile": current_profile
+        })
+
+        return {
+            "type": "profile_update",
+            "agent": "profile",
+            "response": "我已经根据你的回答更新了学习画像！你可以在「个人中心」查看完整的画像分析。",
+            "data": result
+        }
+
+    async def _handle_resource_request(
+        self,
+        user_id: int,
+        message: str,
+        context: dict,
+        intent: dict
+    ) -> dict:
+        """处理资源生成请求 - 注入画像 + 知识库检索"""
+        profile = context.get("profile", {})
+
+        # 如果上下文中没有画像，先获取
+        if not profile:
+            try:
+                profile_result = await self.profile_agent.process({
+                    "conversation": context.get("conversation", []),
+                    "current_profile": {},
+                })
+                if profile_result.get("status") == "success":
+                    profile = profile_result.get("profile_data", {})
+            except Exception as e:
+                logging.debug("best-effort 跳过: %s", e)
+
+        # 确定资源类型
+        resource_type = self._detect_resource_type(message)
+
+        # 从知识库检索相关内容
+        search_results = kb.search(message, top_k=3)
+        kb_context = ""
+        if search_results:
+            kb_context = "\n\n".join(
+                f"【参考：{r['source']} / {r['section_title']}】\n{r['content']}"
+                for r in search_results
+            )
+
+        result = await self.resource_agent.process({
+            "resource_type": resource_type,
+            "topic": message,
+            "profile": profile,
+            "chapter": context.get("chapter", ""),
+            "difficulty": context.get("difficulty", "medium"),
+            "kb_context": kb_context,
+        })
+
+        return {
+            "type": "resource_generated",
+            "agent": "resource",
+            "response": f"我已经为你生成了{self._get_resource_type_name(resource_type)}。",
+            "data": result
+        }
+
+    async def _handle_learning_question(
+        self,
+        user_id: int,
+        message: str,
+        context: dict
+    ) -> dict:
+        """处理学习问题 - 注入知识库检索"""
+        profile = context.get("profile", {})
+
+        # 从知识库检索相关内容
+        search_results = kb.search(message, top_k=3)
+        kb_context = ""
+        if search_results:
+            kb_context = "\n\n".join(
+                f"【参考：{r['source']} / {r['section_title']}】\n{r['content']}"
+                for r in search_results
+            )
+
+        result = await self.tutor_agent.process({
+            "question": message,
+            "profile": profile,
+            "context": context,
+            "kb_context": kb_context,
+        })
+
+        return {
+            "type": "answer",
+            "agent": "tutor",
+            "response": result.get("answer", ""),
+            "data": result
+        }
+
+    async def _handle_path_planning(
+        self,
+        user_id: int,
+        message: str,
+        context: dict
+    ) -> dict:
+        """处理路径规划请求 - 多智能体协作：画像→路径→资源预览"""
+        # Step 1: 获取学生画像（如果上下文中没有）
+        profile = context.get("profile", {})
+        if not profile:
+            try:
+                profile_result = await self.profile_agent.process({
+                    "conversation": context.get("conversation", []),
+                    "current_profile": {},
+                })
+                if profile_result.get("status") == "success":
+                    profile = profile_result.get("profile_data", {})
+            except Exception as e:
+                logging.debug("best-effort 跳过: %s", e)
+
+        # Step 2: 生成学习路径
+        path_result = await self.path_agent.process({
+            "profile": profile,
+            "goal": message,
+            "current_progress": context.get("progress", {})
+        })
+
+        # Step 3: 为路径第一步生成资源预览
+        preview_resource = None
+        steps = path_result.get("steps", [])
+        if steps:
+            first_step = steps[0]
+            step_title = first_step.get("title", "")
+            resource_types = first_step.get("resource_types", ["document"])
+            resource_type = resource_types[0] if resource_types else "document"
+
+            # 从知识库检索相关内容
+            search_results = kb.search(message + " " + step_title, top_k=2)
+            kb_context = ""
+            if search_results:
+                kb_context = "\n\n".join(
+                    f"【参考：{r['source']} / {r['section_title']}】\n{r['content']}"
+                    for r in search_results
+                )
+
+            try:
+                preview_resource = await self.resource_agent.process({
+                    "resource_type": resource_type,
+                    "topic": step_title,
+                    "profile": profile,
+                    "kb_context": kb_context,
+                })
+            except Exception as e:
+                logging.debug("best-effort 跳过: %s", e)
+
+        # 构建可读的路径摘要
+        title = path_result.get("title", "学习路径")
+        summary_lines = [f"**{title}**\n"]
+        for i, step in enumerate(steps, 1):
+            step_title = step.get("title", f"步骤{i}")
+            step_desc = step.get("description", "")
+            est = step.get("estimated_time", "")
+            line = f"{i}. {step_title}"
+            if step_desc:
+                line += f" - {step_desc}"
+            if est:
+                line += f" ({est})"
+            summary_lines.append(line)
+
+        summary_lines.append(f"\n共 {len(steps)} 个步骤，你可以在「学习规划」页面查看和管理进度。")
+
+        # 如果有资源预览，附加到响应中
+        if preview_resource and preview_resource.get("status") == "success":
+            summary_lines.append(f"\n---\n**第一步学习资源预览：**\n")
+            content = preview_resource.get("content", "")
+            # 截取前 500 字符作为预览
+            if len(content) > 500:
+                content = content[:500] + "...\n\n（完整资源请在资源页面查看）"
+            summary_lines.append(content)
+
+        return {
+            "type": "path_generated",
+            "agent": "path",
+            "response": "\n".join(summary_lines),
+            "data": path_result
+        }
+
+    async def _handle_evaluation(
+        self,
+        user_id: int,
+        message: str,
+        context: dict
+    ) -> dict:
+        """处理评估请求 - 基于真实学习记录与测验成绩"""
+        records = context.get("records", [])
+        quiz_results = context.get("quiz_results", [])
+
+        # 无真实数据时明确说明，不让模型凭空编造评分
+        if not records and not quiz_results:
+            return {
+                "type": "evaluation",
+                "agent": "evaluate",
+                "response": "目前还没有你的学习记录和测验成绩，我无法给出可靠的评估。"
+                            "先去「学习中心」学完一节内容，或在「智能考试」完成一次测验，之后我就能基于真实数据分析了。",
+            }
+
+        result = await self.evaluate_agent.process({
+            "action": "evaluate",
+            "learning_records": records,
+            "quiz_results": quiz_results,
+            "profile": context.get("profile", {})
+        })
+
+        return {
+            "type": "evaluation",
+            "agent": "evaluate",
+            "response": self._format_evaluation_summary(result, len(records), len(quiz_results)),
+            "data": result
+        }
+
+    def _format_evaluation_summary(self, result: dict, record_count: int, quiz_count: int) -> str:
+        """把评估结果整理成可读的 Markdown"""
+        evaluation = result.get("evaluation", {})
+        if not evaluation:
+            return result.get("raw_response") or "评估结果解析失败，请稍后重试。"
+
+        lines = []
+        if evaluation.get("overall_score") is not None:
+            lines.append(f"**综合评分：{evaluation['overall_score']}**")
+
+        mastery = evaluation.get("knowledge_mastery") or {}
+        if mastery:
+            lines.append("\n**知识掌握度**")
+            lines += [f"- {topic}：{score}" for topic, score in mastery.items()]
+
+        for key, label in (("strengths", "优势"), ("weaknesses", "薄弱点"), ("recommendations", "改进建议")):
+            items = evaluation.get(key) or []
+            if items:
+                lines.append(f"\n**{label}**")
+                lines += [f"- {item}" for item in items]
+
+        lines.append(f"\n*分析依据：{record_count} 条学习记录、{quiz_count} 项测验数据*")
+        return "\n".join(lines)
+
+    async def _handle_general(self, user_id: int, message: str, context: dict) -> dict:
+        """处理一般对话"""
+        # 默认使用辅导智能体
+        result = await self.tutor_agent.process({
+            "question": message,
+            "profile": context.get("profile", {}),
+            "context": context
+        })
+
+        return {
+            "type": "general",
+            "agent": "tutor",
+            "response": result.get("answer", ""),
+            "data": result
+        }
+
+    def _detect_resource_type(self, message: str) -> str:
+        """检测资源类型"""
+        message = message.lower()
+
+        if any(word in message for word in ["文档", "讲解", "说明", "教程"]):
+            return "document"
+        elif any(word in message for word in ["思维导图", "脑图", "关系图"]):
+            return "mind_map"
+        elif any(word in message for word in ["题目", "练习", "试题", "测试"]):
+            return "exercises"
+        elif any(word in message for word in ["阅读", "资料", "文献", "参考"]):
+            return "reading_material"
+        elif any(word in message for word in ["动画", "演示动画", "教学动画", "可视化", "交互演示"]):
+            return "html_animation"
+        elif any(word in message for word in ["视频"]):
+            return "video_script"
+        elif any(word in message for word in ["代码", "编程", "案例", "实践"]):
+            return "code_case"
+        else:
+            return "document"  # 默认生成文档
+
+    def _get_resource_type_name(self, resource_type: str) -> str:
+        """获取资源类型名称"""
+        names = {
+            "document": "学习文档",
+            "mind_map": "思维导图",
+            "exercises": "练习题目",
+            "reading_material": "拓展阅读材料",
+            "video_script": "教学视频脚本",
+            "code_case": "代码实操案例",
+            "html_animation": "HTML5 教学动画"
+        }
+        return names.get(resource_type, "学习资源")
+
+    def _build_tutor_prompt(self, message: str, context: dict, kb_context: str = "") -> str:
+        """构建辅导提示词"""
+        profile = context.get("profile", {})
+        profile_str = ", ".join([f"{k}: {v}" for k, v in profile.items()]) if profile else "暂无画像"
+
+        prompt = f"""学生问题：{message}
+
+学生画像：{profile_str}"""
+
+        if kb_context:
+            prompt += f"""
+
+以下是课程知识库中的相关内容，请优先基于这些内容回答：
+{kb_context}
+
+如果知识库内容不足以回答问题，可以适当扩展，但不要与知识库矛盾。在回答末尾标注参考来源。"""
+
+        prompt += "\n\n请提供详细的解答，使用Markdown格式。"
+        return prompt
+
+
+# 创建全局实例
+orchestrator = AgentOrchestrator()

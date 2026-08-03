@@ -1,0 +1,233 @@
+import { useState, useEffect, useRef, useId } from 'react'
+import mermaid from 'mermaid'
+import { FileText, GitBranch, BookOpen, Video, Code, Lightbulb, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react'
+
+mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'loose' })
+
+interface Resource {
+  id?: string
+  type: 'document' | 'mind_map' | 'exercises' | 'reading_material' | 'video_script' | 'code_case' | 'html_animation'
+  title: string
+  content: string
+  metadata?: Record<string, any>
+}
+
+interface ResourceCardProps {
+  resource: Resource
+  compact?: boolean
+  initialExpanded?: boolean
+}
+
+const resourceIcons: Record<string, any> = {
+  document: FileText,
+  mind_map: GitBranch,
+  exercises: BookOpen,
+  reading_material: Lightbulb,
+  video_script: Video,
+  code_case: Code,
+  html_animation: Video,
+}
+
+const resourceColors: Record<string, { color: string; tint: string }> = {
+  document: { color: '#2a9d99', tint: '#dcecfa' },
+  mind_map: { color: '#5645d4', tint: '#e6e0f5' },
+  exercises: { color: '#1aae39', tint: '#d9f3e1' },
+  reading_material: { color: '#dd5b00', tint: '#ffe8d4' },
+  video_script: { color: '#e03131', tint: '#fde0ec' },
+  code_case: { color: '#5d5b54', tint: '#f0eeec' },
+  html_animation: { color: '#e05090', tint: '#fde8f4' },
+}
+
+const resourceTypeNames: Record<string, string> = {
+  document: '学习文档',
+  mind_map: '思维导图',
+  exercises: '练习题目',
+  reading_material: '拓展阅读',
+  video_script: '视频脚本',
+  code_case: '代码案例',
+  html_animation: '教学动画',
+}
+
+function MermaidDiagram({ code }: { code: string }) {
+  const id = useId().replace(/:/g, 'm')
+  const ref = useRef<HTMLDivElement>(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (!ref.current) return
+    let cancelled = false
+    mermaid.render(id, code).then(({ svg }) => {
+      if (!cancelled && ref.current) {
+        ref.current.innerHTML = svg
+        setError('')
+      }
+    }).catch((e) => {
+      if (!cancelled) setError(e?.message || '渲染失败')
+    })
+    return () => { cancelled = true }
+  }, [code, id])
+
+  if (error) {
+    return <pre className="text-xs p-3 rounded-lg" style={{ color: 'var(--color-danger)', background: 'var(--color-danger-tint)' }}>{error}</pre>
+  }
+  return <div ref={ref} className="flex justify-center overflow-x-auto py-2" />
+}
+
+function extractMermaidBlocks(content: string): string[] {
+  const regex = /```mermaid\s*\n([\s\S]*?)```/g
+  const blocks: string[] = []
+  let match
+  while ((match = regex.exec(content)) !== null) {
+    blocks.push(match[1].trim())
+  }
+  return blocks
+}
+
+function extractHtmlContent(raw: string): string {
+  // 大模型可能包裹 ```html ... ``` 围栏，取实际 HTML
+  const doctypeIdx = raw.indexOf('<!DOCTYPE')
+  if (doctypeIdx !== -1) {
+    const htmlCloseIdx = raw.lastIndexOf('</html>')
+    if (htmlCloseIdx !== -1) return raw.slice(doctypeIdx, htmlCloseIdx + 7)
+    return raw.slice(doctypeIdx)
+  }
+  // 无 <!DOCTYPE：尝试剥开 markdown 围栏
+  const stripped = raw.replace(/^```html?\s*\n?/i, '').replace(/\n?```\s*$/, '')
+  if (stripped !== raw) return stripped
+  return raw
+}
+
+function resourceBlob(resource: Resource): { blob: Blob; ext: string } {
+  const isHtml = resource.type === 'html_animation'
+  const body = isHtml ? extractHtmlContent(resource.content) : resource.content
+  return {
+    blob: new Blob([body], { type: isHtml ? 'text/html;charset=utf-8' : 'text/markdown;charset=utf-8' }),
+    ext: isHtml ? 'html' : 'md',
+  }
+}
+
+function openInNewWindow(resource: Resource) {
+  const { blob } = resourceBlob(resource)
+  const url = URL.createObjectURL(blob)
+  window.open(url, '_blank')
+  // 新窗口加载完才能回收，延迟释放
+  setTimeout(() => URL.revokeObjectURL(url), 60000)
+}
+
+function downloadResource(resource: Resource) {
+  const { blob, ext } = resourceBlob(resource)
+  const url = URL.createObjectURL(blob)
+  const name = (resource.title || resourceTypeNames[resource.type] || 'resource').replace(/[\\/:*?"<>|]/g, '_')
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `${name}.${ext}`
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+function renderContent(resource: Resource) {
+  if (resource.type === 'html_animation') {
+    return (
+      <iframe
+        sandbox="allow-scripts"
+        srcDoc={extractHtmlContent(resource.content)}
+        className="w-full rounded-lg border border-[var(--color-border)]"
+        style={{ minHeight: 420, background: '#fff' }}
+      />
+    )
+  }
+
+  const mermaidBlocks = extractMermaidBlocks(resource.content)
+
+  if (mermaidBlocks.length > 0) {
+    // 提取 mermaid 块之外的文本
+    const textParts = resource.content.split(/```mermaid\s*\n[\s\S]*?```/).filter(s => s.trim())
+    return (
+      <div className="space-y-4">
+        {mermaidBlocks.map((code, i) => (
+          <MermaidDiagram key={i} code={code} />
+        ))}
+        {textParts.length > 0 && (
+          <pre className="max-h-60 overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+            {textParts.join('\n').trim()}
+          </pre>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <pre className="max-h-80 overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+      {resource.content}
+    </pre>
+  )
+}
+
+export default function ResourceCard({ resource, compact = false, initialExpanded = false }: ResourceCardProps) {
+  const [expanded, setExpanded] = useState(initialExpanded)
+  const Icon = resourceIcons[resource.type] || FileText
+  const { color, tint } = resourceColors[resource.type] || resourceColors.document
+
+  if (compact) {
+    return (
+      <div
+        className="flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-colors"
+        style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}
+      >
+        <div
+          className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+          style={{ background: tint }}
+        >
+          <Icon size={16} style={{ color }} />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-medium truncate" style={{ color: 'var(--color-text)' }}>{resource.title}</p>
+          <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{resourceTypeNames[resource.type]}</p>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="card overflow-hidden p-0">
+      <div
+        className="flex items-center justify-between p-4 cursor-pointer select-none"
+        onClick={() => setExpanded(!expanded)}
+      >
+        <div className="flex items-center gap-3">
+          <div
+            className="w-10 h-10 rounded-lg flex items-center justify-center"
+            style={{ background: tint }}
+          >
+            <Icon size={20} style={{ color }} />
+          </div>
+          <div>
+            <h4 className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>{resource.title}</h4>
+            <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{resourceTypeNames[resource.type]}</p>
+          </div>
+        </div>
+        <div className="p-2 rounded-lg transition-colors" style={{ color: 'var(--color-text-muted)' }}>
+          {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+        </div>
+      </div>
+
+      {expanded && (
+        <div className="px-4 pb-4 border-t border-[var(--color-border)]">
+          <div className="mt-4">
+            {renderContent(resource)}
+          </div>
+          <div className="mt-4 flex items-center gap-2">
+            <button className="btn-ghost text-xs" onClick={() => openInNewWindow(resource)}>
+              <ExternalLink size={14} />
+              新窗口打开
+            </button>
+            <button className="btn-ghost text-xs" onClick={() => downloadResource(resource)}>
+              <FileText size={14} />
+              下载
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

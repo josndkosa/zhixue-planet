@@ -1,0 +1,730 @@
+import { useState, useEffect, useRef } from 'react'
+import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, Tooltip } from 'recharts'
+import { User, Settings, Bell, Shield, BookOpen, HelpCircle, Zap, LogOut, Loader2, Clock, Calendar, GraduationCap, History, Eye, ChevronRight, Lock, Save, X, ClipboardCheck, Trophy, Brain, Camera } from 'lucide-react'
+import { useStore } from '../store/useStore'
+import { learningAPI, authAPI, profileAPI } from '../services/api'
+import { useNavigate, Link } from 'react-router-dom'
+import { getTotalLearningTime, formatLearningTime, getLearnedCoursesCount, getLearningDays, getLearningHistory, type LearningRecord } from '../utils/learningTime'
+import { getExamHistory, type ExamRecord } from '../utils/examHistory'
+import { formatRelativeTime } from '../utils/time'
+
+async function cropToSquare(file: File, size: number): Promise<File> {
+  const bitmap = await createImageBitmap(file)
+  const side = Math.min(bitmap.width, bitmap.height)
+  const sx = (bitmap.width - side) / 2
+  const sy = (bitmap.height - side) / 2
+  const canvas = document.createElement('canvas')
+  canvas.width = size
+  canvas.height = size
+  const ctx = canvas.getContext('2d')!
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(bitmap, sx, sy, side, side, 0, 0, size, size)
+  bitmap.close()
+
+  const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg'
+  const blob: Blob = await new Promise((resolve, reject) =>
+    canvas.toBlob(b => (b ? resolve(b) : reject(new Error('toBlob failed'))), mime, mime === 'image/jpeg' ? 0.92 : undefined)
+  )
+  const ext = mime === 'image/png' ? 'png' : 'jpg'
+  return new File([blob], `avatar.${ext}`, { type: mime })
+}
+
+const profileDimensionLabels: Record<string, string> = {
+  knowledge_level: '知识水平',
+  cognitive_style: '认知风格',
+  learning_preference: '学习偏好',
+  error_patterns: '错误模式',
+  learning_pace: '学习节奏',
+  interest_areas: '兴趣领域',
+  strength_weakness: '优劣势',
+  motivation_type: '动机类型',
+}
+
+const tabs = [
+  { id: 'profile', label: '学习画像', icon: User },
+  { id: 'history', label: '学习记录', icon: History },
+  { id: 'settings', label: '设置', icon: Settings },
+  { id: 'help', label: '帮助', icon: HelpCircle },
+]
+
+export default function ProfilePage() {
+  const [activeTab, setActiveTab] = useState<'profile' | 'history' | 'settings' | 'help'>('profile')
+  const [loading, setLoading] = useState(true)
+  const [report, setReport] = useState<{ total_resources?: number; total_records?: number } | null>(null)
+  const { username, userId, logout, darkMode, toggleDarkMode, avatarByUser, setAvatarUrl } = useStore()
+  const navigate = useNavigate()
+  const avatarUrl = userId ? avatarByUser[userId] : undefined
+  const avatarInputRef = useRef<HTMLInputElement>(null)
+  const [avatarUploading, setAvatarUploading] = useState(false)
+  const [avatarError, setAvatarError] = useState('')
+
+  // 学习统计
+  const [totalTime, setTotalTime] = useState(0)
+  const [coursesCount, setCoursesCount] = useState(0)
+  const [learningDays, setLearningDays] = useState(0)
+  const [history, setHistory] = useState<LearningRecord[]>([])
+  const [examHistory, setExamHistory] = useState<ExamRecord[]>([])
+
+  // 画像维度
+  const [profileDimensions, setProfileDimensions] = useState<Array<{ dimension_type: string; value: string; confidence: number; evidence?: string }>>([])
+
+  // 设置状态（localStorage 持久化）
+  const [notifications, setNotifications] = useState(() => localStorage.getItem('notif_push') !== 'false')
+  const [emailNotif, setEmailNotif] = useState(() => localStorage.getItem('notif_email') === 'true')
+
+  // 修改密码状态
+  const [showPasswordForm, setShowPasswordForm] = useState(false)
+  const [oldPassword, setOldPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [passwordMsg, setPasswordMsg] = useState('')
+  const [passwordLoading, setPasswordLoading] = useState(false)
+
+  useEffect(() => {
+    if (!userId) { setLoading(false); return }
+    const loadData = async () => {
+      try {
+        const reportRes = await learningAPI.getReport(userId)
+        setReport(reportRes.data?.report)
+      } catch (e) {
+        console.warn('加载学习报告失败:', e)
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadData()
+
+    setTotalTime(getTotalLearningTime(userId))
+    setCoursesCount(getLearnedCoursesCount(userId))
+    setLearningDays(getLearningDays(userId))
+    setHistory(getLearningHistory(userId))
+    setExamHistory(getExamHistory(userId))
+
+    profileAPI.getDimensions(userId).then(res => {
+      setProfileDimensions(res.data?.dimensions || [])
+    }).catch(() => {})
+  }, [userId])
+
+  const handleLogout = () => {
+    logout()
+    navigate('/login', { replace: true })
+  }
+
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file || !userId) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setAvatarError('仅支持 JPG / PNG / WebP 格式')
+      return
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setAvatarError('图片不能超过 2MB')
+      return
+    }
+    setAvatarError('')
+    setAvatarUploading(true)
+    try {
+      const processed = await cropToSquare(file, 256)
+      const { data } = await profileAPI.uploadAvatar(processed)
+      setAvatarUrl(userId, data.avatar_url)
+    } catch (err: unknown) {
+      const e = err as { response?: { data?: { detail?: string } } }
+      setAvatarError(e.response?.data?.detail || '上传失败，请重试')
+    } finally {
+      setAvatarUploading(false)
+    }
+  }
+
+  const handleAvatarRemove = async () => {
+    if (!userId) return
+    setAvatarError('')
+    try {
+      await profileAPI.removeAvatar()
+      setAvatarUrl(userId, null)
+    } catch (err: unknown) {
+      const e = err as { response?: { data?: { detail?: string } } }
+      setAvatarError(e.response?.data?.detail || '移除失败，请重试')
+    }
+  }
+
+  const handleChangePassword = async () => {
+    setPasswordMsg('')
+    if (!oldPassword || !newPassword) {
+      setPasswordMsg('请填写完整信息')
+      return
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordMsg('两次输入的新密码不一致')
+      return
+    }
+    if (newPassword.length < 6) {
+      setPasswordMsg('新密码至少 6 位')
+      return
+    }
+    setPasswordLoading(true)
+    try {
+      await authAPI.changePassword(oldPassword, newPassword)
+      setPasswordMsg('密码修改成功')
+      setOldPassword('')
+      setNewPassword('')
+      setConfirmPassword('')
+    } catch (e: unknown) {
+      const err = e as { response?: { data?: { detail?: string } } }
+      setPasswordMsg(err.response?.data?.detail || '修改失败，请重试')
+    } finally {
+      setPasswordLoading(false)
+    }
+  }
+
+  const statCards = [
+    { icon: Clock, label: '总学习时长', value: formatLearningTime(totalTime), color: '#5645d4', tint: 'var(--color-tint-lavender)' },
+    { icon: GraduationCap, label: '已学课程', value: `${coursesCount} 节`, color: '#cc785c', tint: 'var(--color-tint-peach)' },
+    { icon: Calendar, label: '学习天数', value: `${learningDays} 天`, color: '#2a9d99', tint: 'var(--color-tint-sky)' },
+    { icon: BookOpen, label: '学习资源', value: String(report?.total_resources || 0), color: '#1aae39', tint: 'var(--color-tint-mint)' },
+  ]
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 size={24} className="animate-spin" style={{ color: 'var(--color-primary)' }} />
+      </div>
+    )
+  }
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* User info card */}
+      <div className="card mb-8">
+        <div className="flex items-center gap-6">
+          <div className="relative group shrink-0">
+            <button
+              type="button"
+              onClick={() => avatarInputRef.current?.click()}
+              disabled={avatarUploading}
+              aria-label={avatarUrl ? '更换头像' : '上传头像'}
+              className="w-20 h-20 rounded-2xl overflow-hidden flex items-center justify-center transition-opacity hover:opacity-90 disabled:opacity-60"
+              style={{ background: 'var(--color-tint-lavender)' }}
+            >
+              {avatarUrl ? (
+                <img src={avatarUrl} alt="头像" className="w-full h-full object-cover" />
+              ) : (
+                <User size={36} style={{ color: 'var(--color-primary)' }} />
+              )}
+              {avatarUploading && (
+                <span className="absolute inset-0 flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.4)' }}>
+                  <Loader2 size={20} className="animate-spin" style={{ color: '#fff' }} />
+                </span>
+              )}
+              {!avatarUploading && (
+                <span
+                  className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                  style={{ background: 'rgba(0,0,0,0.4)' }}
+                >
+                  <Camera size={22} style={{ color: '#fff' }} />
+                </span>
+              )}
+            </button>
+            <input
+              ref={avatarInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={handleAvatarChange}
+            />
+          </div>
+          <div className="flex-1 min-w-0">
+            <h1 className="text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>{username || '同学'}</h1>
+            <p className="text-sm mt-1" style={{ color: 'var(--color-text-secondary)' }}>
+              智学星球 · AI 学习助手
+            </p>
+            {avatarError ? (
+              <p className="text-xs mt-1" style={{ color: 'var(--color-danger)' }}>{avatarError}</p>
+            ) : avatarUrl ? (
+              <button
+                onClick={handleAvatarRemove}
+                className="text-xs mt-1 underline-offset-2 hover:underline"
+                style={{ color: 'var(--color-text-muted)' }}
+              >
+                移除头像
+              </button>
+            ) : (
+              <button
+                onClick={() => avatarInputRef.current?.click()}
+                className="text-xs mt-1 underline-offset-2 hover:underline"
+                style={{ color: 'var(--color-text-muted)' }}
+              >
+                点击上传头像
+              </button>
+            )}
+          </div>
+          <button
+            onClick={handleLogout}
+            className="btn-ghost text-sm shrink-0"
+            style={{ color: 'var(--color-text-muted)' }}
+          >
+            <LogOut size={16} />
+            退出
+          </button>
+        </div>
+
+        {/* Stats row */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+          {statCards.map((stat, i) => {
+            const Icon = stat.icon
+            return (
+              <div
+                key={i}
+                className="flex items-center gap-3 p-3 rounded-xl"
+                style={{ background: stat.tint }}
+              >
+                <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: `${stat.color}20` }}>
+                  <Icon size={18} style={{ color: stat.color }} />
+                </div>
+                <div>
+                  <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>{stat.label}</p>
+                  <p className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>{stat.value}</p>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-2 mb-6 overflow-x-auto">
+        {tabs.map((tab) => {
+          const Icon = tab.icon
+          const isActive = activeTab === tab.id
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
+              className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 whitespace-nowrap"
+              style={{
+                background: isActive ? 'var(--color-text)' : 'transparent',
+                color: isActive ? 'var(--color-bg)' : 'var(--color-text-secondary)',
+                border: isActive ? '1px solid var(--color-text)' : '1px solid var(--color-border)',
+              }}
+            >
+              <Icon size={16} />
+              <span>{tab.label}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Content */}
+      {activeTab === 'profile' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* 考试雷达图 */}
+          <div className="card">
+            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
+              <Trophy size={18} style={{ color: 'var(--color-primary)' }} />
+              能力画像
+            </h3>
+            {examHistory.length > 0 ? (() => {
+              const latest = examHistory[0]
+              const radarData = Object.entries(latest.dimensionScores).map(([dim, { correct, total }]) => ({
+                dimension: dim,
+                score: total > 0 ? Math.round((correct / total) * 100) : 0,
+                fullMark: 100,
+              }))
+              return (
+                <>
+                  <div className="h-64 mb-4">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <RadarChart cx="50%" cy="50%" outerRadius="75%" data={radarData}>
+                        <PolarGrid stroke="var(--color-border)" />
+                        <PolarAngleAxis dataKey="dimension" tick={{ fill: 'var(--color-text-secondary)', fontSize: 11 }} />
+                        <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} />
+                        <Radar name="得分" dataKey="score" stroke="var(--color-primary)" fill="var(--color-primary)" fillOpacity={0.15} />
+                      </RadarChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <div className="space-y-2">
+                    {radarData.map(item => (
+                      <div key={item.dimension} className="flex items-center gap-3">
+                        <span className="text-xs w-20 shrink-0" style={{ color: 'var(--color-text-secondary)' }}>{item.dimension}</span>
+                        <div className="flex-1 h-1.5 rounded-full" style={{ background: 'var(--color-border)' }}>
+                          <div className="h-full rounded-full transition-all duration-500" style={{ width: `${item.score}%`, background: item.score >= 60 ? 'var(--color-success)' : 'var(--color-danger)' }} />
+                        </div>
+                        <span className="text-xs font-medium w-8 text-right" style={{ color: 'var(--color-text)' }}>{item.score}%</span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )
+            })() : (
+              <div className="text-center py-12">
+                <ClipboardCheck size={40} className="mx-auto mb-3 opacity-20" style={{ color: 'var(--color-text-muted)' }} />
+                <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>暂无考试记录</p>
+                <p className="text-xs mt-1" style={{ color: 'var(--color-text-muted)' }}>去考试中心参加考试后会生成能力画像</p>
+              </div>
+            )}
+          </div>
+
+          {/* 学习画像雷达图 */}
+          <div className="card">
+            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
+              <Brain size={18} style={{ color: '#5645d4' }} />
+              学习画像
+            </h3>
+            {profileDimensions.length > 0 ? (() => {
+              const radarData = Object.entries(profileDimensionLabels).map(([key, label]) => {
+                const dim = profileDimensions.find(d => d.dimension_type === key)
+                return {
+                  dimension: label,
+                  score: dim ? Math.round(dim.confidence * 100) : 0,
+                  value: dim?.value || '未评估',
+                  fullMark: 100,
+                }
+              })
+              return (
+                <>
+                  <div className="h-64 mb-4">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <RadarChart cx="50%" cy="50%" outerRadius="75%" data={radarData}>
+                        <PolarGrid stroke="var(--color-border)" />
+                        <PolarAngleAxis dataKey="dimension" tick={{ fill: 'var(--color-text-secondary)', fontSize: 11 }} />
+                        <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} />
+                        <Radar name="置信度" dataKey="score" stroke="#5645d4" fill="#5645d4" fillOpacity={0.15} />
+                        <Tooltip
+                          content={({ payload }) => {
+                            if (!payload?.length) return null
+                            const d = payload[0].payload
+                            return (
+                              <div className="rounded-lg px-3 py-2 text-xs shadow-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
+                                <p className="font-medium mb-1" style={{ color: 'var(--color-text)' }}>{d.dimension}</p>
+                                <p style={{ color: 'var(--color-text-secondary)' }}>{d.value}</p>
+                                <p style={{ color: '#5645d4' }}>置信度: {d.score}%</p>
+                              </div>
+                            )
+                          }}
+                        />
+                      </RadarChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <div className="space-y-2">
+                    {radarData.map(item => (
+                      <div key={item.dimension} className="flex items-center gap-3">
+                        <span className="text-xs w-16 shrink-0" style={{ color: 'var(--color-text-secondary)' }}>{item.dimension}</span>
+                        <div className="flex-1 h-1.5 rounded-full" style={{ background: 'var(--color-border)' }}>
+                          <div className="h-full rounded-full transition-all duration-500" style={{ width: `${item.score}%`, background: '#5645d4' }} />
+                        </div>
+                        <span className="text-xs truncate max-w-[120px]" style={{ color: 'var(--color-text-muted)' }} title={item.value}>{item.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )
+            })() : (
+              <div className="text-center py-12">
+                <Brain size={40} className="mx-auto mb-3 opacity-20" style={{ color: 'var(--color-text-muted)' }} />
+                <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>暂无学习画像数据</p>
+                <p className="text-xs mt-1" style={{ color: 'var(--color-text-muted)' }}>在对话学习中与AI交流后会自动生成学习画像</p>
+              </div>
+            )}
+          </div>
+
+          {/* 学习统计 */}
+          <div className="card">
+            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
+              <Zap size={18} style={{ color: 'var(--color-primary)' }} />
+              学习统计
+            </h3>
+            <div className="space-y-3">
+              {[
+                { label: '总学习时长', value: formatLearningTime(totalTime) },
+                { label: '已学课程数', value: `${coursesCount} 节` },
+                { label: '学习天数', value: `${learningDays} 天` },
+                { label: '考试次数', value: `${examHistory.length} 次` },
+                { label: '对话记录数', value: String(report?.total_records || 0) },
+                { label: '生成资源数', value: String(report?.total_resources || 0) },
+              ].map((stat, i) => (
+                <div
+                  key={i}
+                  className="flex justify-between items-center p-3 rounded-lg"
+                  style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}
+                >
+                  <span className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>{stat.label}</span>
+                  <span className="font-semibold text-sm" style={{ color: 'var(--color-text)' }}>{stat.value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'history' && (
+        <div className="space-y-6">
+          {/* 考试记录 */}
+          <div className="card">
+            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
+              <ClipboardCheck size={18} style={{ color: 'var(--color-primary)' }} />
+              考试记录
+            </h3>
+            {examHistory.length > 0 ? (
+              <div className="space-y-2">
+                {examHistory.map((record) => (
+                  <div
+                    key={record.id}
+                    className="flex items-center justify-between p-3 rounded-lg"
+                    style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{
+                        background: record.compositeScore >= 60 ? 'var(--color-tint-mint)' : 'var(--color-tint-rose)',
+                      }}>
+                        <Trophy size={14} style={{ color: record.compositeScore >= 60 ? 'var(--color-success)' : 'var(--color-danger)' }} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>
+                          {record.difficulty === 'easy' ? '简单' : record.difficulty === 'medium' ? '中等' : '困难'}难度 · {record.courses.length} 门课程
+                        </p>
+                        <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+                          考试 {record.examScore} 分 · 坐姿 {record.postureScore} 分 · 综合 {record.compositeScore} 分
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-lg font-bold" style={{ color: record.compositeScore >= 60 ? 'var(--color-success)' : 'var(--color-danger)' }}>
+                        {record.compositeScore}
+                      </span>
+                      <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{formatRelativeTime(record.timestamp)}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-8">
+                <ClipboardCheck size={32} className="mx-auto mb-2 opacity-20" style={{ color: 'var(--color-text-muted)' }} />
+                <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>暂无考试记录</p>
+              </div>
+            )}
+          </div>
+
+          {/* 学习记录 */}
+          <div className="card">
+            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
+              <History size={18} style={{ color: 'var(--color-primary)' }} />
+              学习记录
+            </h3>
+            {history.length > 0 ? (
+              <div className="space-y-2">
+                {history.map((record, i) => (
+                  <Link
+                    key={i}
+                    to={`/learning/${record.courseId}/${record.lessonId}`}
+                    className="flex items-center justify-between p-3 rounded-lg transition-colors hover:bg-[var(--color-tint-lavender)] group"
+                    style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: 'var(--color-tint-lavender)' }}>
+                        <Eye size={14} style={{ color: 'var(--color-primary)' }} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium truncate" style={{ color: 'var(--color-text)' }}>{record.title}</p>
+                        <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{record.courseName}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{formatRelativeTime(record.timestamp)}</span>
+                      <ChevronRight size={14} className="opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: 'var(--color-text-muted)' }} />
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-8">
+                <History size={32} className="mx-auto mb-2 opacity-20" style={{ color: 'var(--color-text-muted)' }} />
+                <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>暂无学习记录</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'settings' && (
+        <div className="space-y-6">
+          {/* 通知设置 */}
+          <div className="card">
+            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
+              <Bell size={18} style={{ color: 'var(--color-primary)' }} />
+              通知设置
+            </h3>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-3 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
+                <div>
+                  <p className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>推送通知</p>
+                  <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>接收学习提醒和系统通知</p>
+                </div>
+                <button
+                  onClick={() => { const next = !notifications; setNotifications(next); localStorage.setItem('notif_push', String(next)) }}
+                  className="relative w-11 h-6 rounded-full transition-colors duration-200"
+                  style={{ background: notifications ? 'var(--color-primary)' : 'var(--color-border)' }}
+                >
+                  <span
+                    className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200"
+                    style={{ transform: notifications ? 'translateX(20px)' : 'translateX(0)' }}
+                  />
+                </button>
+              </div>
+              <div className="flex items-center justify-between p-3 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
+                <div>
+                  <p className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>邮件通知</p>
+                  <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>接收学习报告和课程更新邮件</p>
+                </div>
+                <button
+                  onClick={() => { const next = !emailNotif; setEmailNotif(next); localStorage.setItem('notif_email', String(next)) }}
+                  className="relative w-11 h-6 rounded-full transition-colors duration-200"
+                  style={{ background: emailNotif ? 'var(--color-primary)' : 'var(--color-border)' }}
+                >
+                  <span
+                    className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200"
+                    style={{ transform: emailNotif ? 'translateX(20px)' : 'translateX(0)' }}
+                  />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* 外观设置 */}
+          <div className="card">
+            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
+              <Shield size={18} style={{ color: 'var(--color-primary)' }} />
+              外观设置
+            </h3>
+            <div className="flex items-center justify-between p-3 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
+              <div>
+                <p className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>深色模式</p>
+                <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>切换深色/浅色主题</p>
+              </div>
+              <button
+                onClick={toggleDarkMode}
+                className="relative w-11 h-6 rounded-full transition-colors duration-200"
+                style={{ background: darkMode ? 'var(--color-primary)' : 'var(--color-border)' }}
+              >
+                <span
+                  className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200"
+                  style={{ transform: darkMode ? 'translateX(20px)' : 'translateX(0)' }}
+                />
+              </button>
+            </div>
+          </div>
+
+          {/* 账号安全 */}
+          <div className="card">
+            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
+              <Lock size={18} style={{ color: 'var(--color-primary)' }} />
+              账号安全
+            </h3>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-3 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
+                <div className="flex items-center gap-3">
+                  <Lock size={16} style={{ color: 'var(--color-text-muted)' }} />
+                  <div>
+                    <p className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>修改密码</p>
+                    <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>定期修改密码以保护账号安全</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowPasswordForm(!showPasswordForm)}
+                  className="text-sm font-medium transition-colors"
+                  style={{ color: 'var(--color-primary)' }}
+                >
+                  {showPasswordForm ? '收起' : '修改'}
+                </button>
+              </div>
+
+              {showPasswordForm && (
+                <div className="p-4 rounded-lg space-y-3" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
+                  <div>
+                    <label className="text-xs font-medium mb-1 block" style={{ color: 'var(--color-text-secondary)' }}>当前密码</label>
+                    <input
+                      type="password"
+                      value={oldPassword}
+                      onChange={e => setOldPassword(e.target.value)}
+                      className="input-primary"
+                      style={{ fontSize: '14px' }}
+                      placeholder="请输入当前密码"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium mb-1 block" style={{ color: 'var(--color-text-secondary)' }}>新密码</label>
+                    <input
+                      type="password"
+                      value={newPassword}
+                      onChange={e => setNewPassword(e.target.value)}
+                      className="input-primary"
+                      style={{ fontSize: '14px' }}
+                      placeholder="请输入新密码（至少 6 位）"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium mb-1 block" style={{ color: 'var(--color-text-secondary)' }}>确认新密码</label>
+                    <input
+                      type="password"
+                      value={confirmPassword}
+                      onChange={e => setConfirmPassword(e.target.value)}
+                      className="input-primary"
+                      style={{ fontSize: '14px' }}
+                      placeholder="请再次输入新密码"
+                    />
+                  </div>
+                  {passwordMsg && (
+                    <p className="text-xs" style={{ color: passwordMsg.includes('成功') ? '#2e7d32' : '#c62828' }}>
+                      {passwordMsg}
+                    </p>
+                  )}
+                  <div className="flex gap-2 pt-1">
+                    <button
+                      onClick={handleChangePassword}
+                      disabled={passwordLoading}
+                      className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium text-white transition-colors"
+                      style={{ background: 'var(--color-primary)', opacity: passwordLoading ? 0.7 : 1 }}
+                    >
+                      {passwordLoading ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+                      确认修改
+                    </button>
+                    <button
+                      onClick={() => { setShowPasswordForm(false); setPasswordMsg(''); setOldPassword(''); setNewPassword(''); setConfirmPassword('') }}
+                      className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                      style={{ color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' }}
+                    >
+                      <X size={14} />
+                      取消
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'help' && (
+        <div className="card">
+          <h3 className="text-lg font-semibold mb-6 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
+            <HelpCircle size={18} style={{ color: 'var(--color-primary)' }} />
+            帮助中心
+          </h3>
+          <div className="space-y-3">
+            {[
+              { q: '如何开始学习？', a: '点击"对话学习"标签，与AI助手对话，告诉它你想学什么。助手会为你构建学习画像并生成个性化学习资源。' },
+              { q: '如何获取学习资源？', a: '在对话中直接请求，例如"帮我生成一份机器学习的学习文档"或"给我出几道练习题"。' },
+              { q: '学习路径如何规划？', a: '系统会根据你的学习画像自动规划路径。你也可以在"学习中心"查看和调整学习计划。' },
+              { q: '学习时长如何统计？', a: '系统会自动记录你在每个课程页面的停留时间。进入课程详情页后开始计时，切换页面或离开时停止。数据保存在本地，刷新页面不会丢失。' },
+              { q: '学习记录在哪里查看？', a: '在个人中心的"学习记录"标签页可以查看所有浏览过的课程，按时间排序，点击可直接跳转到课程详情。' },
+            ].map((item, i) => (
+              <div key={i} className="p-4 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
+                <h4 className="text-sm font-medium mb-2" style={{ color: 'var(--color-text)' }}>{item.q}</h4>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>{item.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

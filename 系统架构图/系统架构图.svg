@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 880" font-family="'PingFang SC','Microsoft YaHei',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <defs>
+
+    <marker id="arrowN" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path fill="#7A7A85" d="M1 1 L7 4 L1 7 Z" />
+    </marker>
+    <marker id="arrowB" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path fill="#4B3FE3" d="M1 1 L7 4 L1 7 Z" />
+    </marker>
+    <marker id="arrowG" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path fill="#1AAE39" d="M1 1 L7 4 L1 7 Z" />
+    </marker>
+    <marker id="arrowO" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path fill="#CC785C" d="M1 1 L7 4 L1 7 Z" />
+    </marker>
+    <style>
+  .boundary { fill: #EFEFF2; stroke: rgba(23,23,23,0.12); stroke-width: 1; stroke-dasharray: 6 5; }
+  .boundary-brand { fill: rgba(75,63,227,0.05); stroke: #4B3FE3; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .boundary-accent { fill: rgba(204,120,92,0.06); stroke: #CC785C; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .module { fill: #FFFFFF; stroke: rgba(23,23,23,0.12); stroke-width: 1; }
+  .module-brand { fill: rgba(75,63,227,0.07); stroke: #4B3FE3; stroke-width: 1.2; }
+  .module-accent { fill: rgba(204,120,92,0.07); stroke: #CC785C; stroke-width: 1.2; }
+  .module-success { fill: rgba(26,174,57,0.06); stroke: #1AAE39; stroke-width: 1.2; }
+  .external { fill: #FFFFFF; stroke: rgba(82,82,91,0.45); stroke-width: 1; }
+  .t-boundary { fill: #52525B; font-size: 12px; font-weight: 500; }
+  .t-boundary-brand { fill: #4B3FE3; font-size: 14px; font-weight: 600; }
+  .t-boundary-accent { fill: #CC785C; font-size: 14px; font-weight: 600; }
+  .t-node { fill: #171717; font-size: 14px; font-weight: 500; }
+  .t-node-brand { fill: #1A1759; font-size: 14px; font-weight: 500; }
+  .t-node-title { fill: #171717; font-size: 15px; font-weight: 500; }
+  .t-cap { fill: #52525B; font-size: 12px; }
+  .t-cap-brand { fill: #4B3FE3; font-size: 12px; }
+  .t-cap-accent { fill: #CC785C; font-size: 12px; }
+  .connector { fill: none; stroke: rgba(82,82,91,0.6); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .connector-primary { fill: none; stroke: #4B3FE3; stroke-width: 1.8; stroke-dasharray: 8 7; stroke-linecap: round; stroke-linejoin: round; }
+  .connector-success { fill: none; stroke: #1AAE39; stroke-width: 1.5; stroke-dasharray: 4 4; stroke-linecap: round; stroke-linejoin: round; }
+  .edge-label-bg { fill: #FFFFFF; stroke: rgba(23,23,23,0.12); }
+  .edge-label { fill: #171717; font-size: 12px; font-weight: 500; }
+  .t-title { fill: #171717; font-size: 18px; font-weight: 600; }
+  .t-subtitle { fill: #52525B; font-size: 12px; }
+  .t-legend { fill: #52525B; font-size: 12px; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="100%" height="100%" fill="#F7F7F8"/>
+  <text class="t-title" x="40" y="28">智学星球 · 系统整体架构图</text>
+  <text class="t-subtitle" x="40" y="46">基于大模型的个性化资源生成与学习多智能体系统</text>
+
+<rect class="external" x="290" y="60" width="140" height="50" rx="8"/>
+<text class="t-node" x="360" y="90" text-anchor="middle">学生 / 管理员</text>
+<rect class="boundary" x="40" y="130" width="640" height="160" rx="12"/>
+<text class="t-boundary" x="60" y="150">前端 (React 18 + Vite + TypeScript)</text>
+<rect class="module" x="60" y="170" width="120" height="50" rx="6"/>
+<text class="t-node" x="120" y="200" text-anchor="middle">对话学习</text>
+<rect class="module" x="180" y="170" width="120" height="50" rx="6"/>
+<text class="t-node" x="240" y="200" text-anchor="middle">学习中心</text>
+<rect class="module" x="300" y="170" width="120" height="50" rx="6"/>
+<text class="t-node" x="360" y="200" text-anchor="middle">考试中心</text>
+<rect class="module" x="420" y="170" width="120" height="50" rx="6"/>
+<text class="t-node" x="480" y="200" text-anchor="middle">个人中心</text>
+<rect class="module" x="540" y="170" width="120" height="50" rx="6"/>
+<text class="t-node" x="600" y="200" text-anchor="middle">管理后台</text>
+<rect class="module-accent" x="60" y="240" width="280" height="36" rx="6"/>
+<text class="t-node" x="200" y="262" text-anchor="middle">Canvas 头像裁剪 / 上传</text>
+<rect class="module" x="360" y="240" width="280" height="36" rx="6"/>
+<text class="t-node" x="500" y="262" text-anchor="middle">学习仪表盘 + 评估报告</text>
+<path class="connector" d="M360 110 V130" marker-end="url(#arrowN)"/>
+<rect class="boundary" x="40" y="320" width="640" height="80" rx="12"/>
+<text class="t-boundary" x="60" y="340">FastAPI 网关层 — REST + SSE + WebSocket (Token 鉴权)</text>
+<rect class="module" x="60" y="355" width="100" height="32" rx="6"/>
+<text class="t-cap" x="110" y="375" text-anchor="middle">/auth</text>
+<rect class="module" x="170" y="355" width="100" height="32" rx="6"/>
+<text class="t-cap" x="220" y="375" text-anchor="middle">/chat</text>
+<rect class="module" x="280" y="355" width="100" height="32" rx="6"/>
+<text class="t-cap" x="330" y="375" text-anchor="middle">/resources</text>
+<rect class="module" x="390" y="355" width="100" height="32" rx="6"/>
+<text class="t-cap" x="440" y="375" text-anchor="middle">/learning</text>
+<rect class="module" x="500" y="355" width="100" height="32" rx="6"/>
+<text class="t-cap" x="550" y="375" text-anchor="middle">/profile</text>
+<rect class="module-brand" x="600" y="355" width="60" height="32" rx="6"/>
+<text class="t-cap-brand" x="630" y="375" text-anchor="middle">/admin</text>
+<path class="connector" d="M360 290 V320" marker-end="url(#arrowN)"/>
+<rect class="boundary-brand" x="40" y="430" width="640" height="170" rx="12"/>
+<text class="t-boundary-brand" x="60" y="450">多智能体协调层 (AgentOrchestrator + 5 智能体)</text>
+<rect class="module-brand" x="60" y="465" width="120" height="60" rx="8"/>
+<text class="t-node-brand" x="120" y="488" text-anchor="middle">画像分析师</text>
+<text class="t-cap-brand" x="120" y="510" text-anchor="middle">ProfileAgent</text>
+<rect class="module-brand" x="180" y="465" width="120" height="60" rx="8"/>
+<text class="t-node-brand" x="240" y="488" text-anchor="middle">资源生成师</text>
+<text class="t-cap-brand" x="240" y="510" text-anchor="middle">ResourceAgent</text>
+<rect class="module-brand" x="300" y="465" width="120" height="60" rx="8"/>
+<text class="t-node-brand" x="360" y="488" text-anchor="middle">路径规划师</text>
+<text class="t-cap-brand" x="360" y="510" text-anchor="middle">PathAgent</text>
+<rect class="module-brand" x="420" y="465" width="120" height="60" rx="8"/>
+<text class="t-node-brand" x="480" y="488" text-anchor="middle">智能导师</text>
+<text class="t-cap-brand" x="480" y="510" text-anchor="middle">TutorAgent</text>
+<rect class="module-brand" x="540" y="465" width="120" height="60" rx="8"/>
+<text class="t-node-brand" x="600" y="488" text-anchor="middle">评估分析师</text>
+<text class="t-cap-brand" x="600" y="510" text-anchor="middle">EvaluateAgent</text>
+<rect class="module-brand" x="290" y="540" width="140" height="44" rx="8" stroke-width="2"/>
+<text class="t-node-brand" x="360" y="566" text-anchor="middle">协调器</text>
+<path class="connector-primary" d="M120 525 V540" marker-end="url(#arrowB)"/>
+<path class="connector-primary" d="M120 540 V525" marker-end="url(#arrowB)"/>
+<path class="connector-primary" d="M240 525 V540" marker-end="url(#arrowB)"/>
+<path class="connector-primary" d="M240 540 V525" marker-end="url(#arrowB)"/>
+<path class="connector-primary" d="M360 525 V540" marker-end="url(#arrowB)"/>
+<path class="connector-primary" d="M360 540 V525" marker-end="url(#arrowB)"/>
+<path class="connector-primary" d="M480 525 V540" marker-end="url(#arrowB)"/>
+<path class="connector-primary" d="M480 540 V525" marker-end="url(#arrowB)"/>
+<path class="connector-primary" d="M600 525 V540" marker-end="url(#arrowB)"/>
+<path class="connector-primary" d="M600 540 V525" marker-end="url(#arrowB)"/>
+<path class="connector" d="M360 400 V430" marker-end="url(#arrowN)"/>
+<rect class="boundary" x="40" y="630" width="640" height="100" rx="12"/>
+<text class="t-boundary" x="60" y="650">服务层 — RAG / 内容安全 / LLM</text>
+<rect class="module" x="60" y="665" width="160" height="50" rx="8"/>
+<text class="t-node" x="140" y="688" text-anchor="middle">BM25 检索</text>
+<text class="t-cap" x="140" y="704" text-anchor="middle">8 章知识库</text>
+<rect class="module-accent" x="240" y="665" width="160" height="50" rx="8"/>
+<text class="t-node" x="320" y="688" text-anchor="middle">内容安全过滤</text>
+<text class="t-cap" x="320" y="704" text-anchor="middle">输入/输出双向</text>
+<rect class="module" x="420" y="665" width="240" height="50" rx="8"/>
+<text class="t-node" x="540" y="688" text-anchor="middle">DeepSeek Chat (OpenAI 兼容)</text>
+<text class="t-cap" x="540" y="704" text-anchor="middle">30s 超时 + 降级回复</text>
+<path class="connector" d="M360 584 V630" marker-end="url(#arrowN)"/>
+<rect class="boundary-accent" x="40" y="760" width="320" height="100" rx="12"/>
+<text class="t-boundary-accent" x="60" y="780">数据持久层</text>
+<rect class="module-accent" x="60" y="795" width="280" height="50" rx="8"/>
+<text class="t-node" x="200" y="818" text-anchor="middle">SQLite + SQLAlchemy 2.0 (异步)</text>
+<text class="t-cap" x="200" y="834" text-anchor="middle">9 张表 / bcrypt / JWT</text>
+<rect class="external" x="380" y="760" width="300" height="100" rx="12"/>
+<text class="t-boundary" x="400" y="780">外部服务 / 文件存储</text>
+<rect class="external" x="400" y="795" width="120" height="50" rx="6"/>
+<text class="t-node" x="460" y="820" text-anchor="middle">后端</text>
+<text class="t-cap" x="460" y="836" text-anchor="middle">/uploads</text>
+<rect class="external" x="540" y="795" width="120" height="50" rx="6"/>
+<text class="t-node" x="600" y="820" text-anchor="middle">姿态检测</text>
+<text class="t-cap" x="600" y="836" text-anchor="middle">:5050 / MediaPipe</text>
+<path class="connector" d="M540 715 L540 760" marker-end="url(#arrowN)"/>
+<path class="connector" d="M180 715 L180 760" marker-end="url(#arrowN)"/>
+<line x1="40" y1="870" x2="80" y2="870" stroke="#4B3FE3" stroke-width="1.8" stroke-dasharray="8 7"/>
+<text class="t-legend" x="86" y="874">智能体调度</text>
+<line x1="180" y1="870" x2="220" y2="870" stroke="rgba(82,82,91,0.6)" stroke-width="1.5"/>
+<text class="t-legend" x="226" y="874">数据/调用</text>
+<line x1="320" y1="870" x2="360" y2="870" stroke="#1AAE39" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text class="t-legend" x="366" y="874">评估反馈</text>
+<rect x="450" y="864" width="14" height="12" rx="3" fill="rgba(75,63,227,0.07)" stroke="#4B3FE3"/>
+<text class="t-legend" x="470" y="874">核心层</text>
+<rect x="540" y="864" width="14" height="12" rx="3" fill="rgba(204,120,92,0.06)" stroke="#CC785C"/>
+<text class="t-legend" x="560" y="874">数据/外部</text>
+</svg>

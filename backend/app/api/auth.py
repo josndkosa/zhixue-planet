@@ -1,0 +1,112 @@
+"""认证API - 登录、注册、找回密码"""
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db import get_db
+from app.models.user import User
+from app.core.security import hash_password, verify_password, create_access_token, get_current_user
+
+router = APIRouter()
+
+
+# ===== Schemas =====
+
+class LoginRequest(BaseModel):
+    username: str = Field(..., min_length=1, max_length=50)
+    password: str = Field(..., min_length=1, max_length=128)
+
+
+class RegisterRequest(BaseModel):
+    username: str = Field(..., min_length=2, max_length=50)
+    password: str = Field(..., min_length=3, max_length=128)
+    email: str | None = None
+    major: str | None = None
+    grade: str | None = None
+
+
+class ForgotPasswordRequest(BaseModel):
+    username: str = Field(..., min_length=1, max_length=50)
+    new_password: str = Field(..., min_length=3, max_length=128)
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user_id: int
+    username: str
+    is_admin: bool = False
+
+
+# ===== Endpoints =====
+
+@router.post("/login", response_model=TokenResponse)
+async def login(req: LoginRequest, db: AsyncSession = Depends(get_db)):
+    """用户登录"""
+    result = await db.execute(select(User).where(User.username == req.username))
+    user = result.scalar_one_or_none()
+
+    if not user or not verify_password(req.password, user.hashed_password):
+        raise HTTPException(status_code=401, detail="用户名或密码错误")
+
+    token = create_access_token({"sub": str(user.id), "username": user.username})
+    return TokenResponse(access_token=token, user_id=user.id, username=user.username, is_admin=user.is_admin)
+
+
+@router.post("/register", response_model=TokenResponse)
+async def register(req: RegisterRequest, db: AsyncSession = Depends(get_db)):
+    """用户注册"""
+    # 检查用户名是否已存在
+    result = await db.execute(select(User).where(User.username == req.username))
+    if result.scalar_one_or_none():
+        raise HTTPException(status_code=400, detail="用户名已存在")
+
+    # 检查邮箱是否已存在
+    if req.email:
+        result = await db.execute(select(User).where(User.email == req.email))
+        if result.scalar_one_or_none():
+            raise HTTPException(status_code=400, detail="邮箱已被注册")
+
+    user = User(
+        username=req.username,
+        hashed_password=hash_password(req.password),
+        email=req.email,
+        major=req.major,
+        grade=req.grade,
+    )
+    db.add(user)
+    await db.flush()
+    await db.refresh(user)
+
+    token = create_access_token({"sub": str(user.id), "username": user.username})
+    return TokenResponse(access_token=token, user_id=user.id, username=user.username)
+
+
+@router.post("/forgot-password")
+async def forgot_password(req: ForgotPasswordRequest, db: AsyncSession = Depends(get_db)):
+    """找回密码 - 重置密码"""
+    result = await db.execute(select(User).where(User.username == req.username))
+    user = result.scalar_one_or_none()
+
+    if not user:
+        raise HTTPException(status_code=404, detail="用户不存在")
+
+    user.hashed_password = hash_password(req.new_password)
+    await db.flush()
+
+    return {"message": "密码重置成功", "username": user.username}
+
+
+@router.get("/me")
+async def get_me(current_user: User = Depends(get_current_user)):
+    """获取当前登录用户信息"""
+    return {
+        "user_id": current_user.id,
+        "username": current_user.username,
+        "email": current_user.email,
+        "major": current_user.major,
+        "grade": current_user.grade,
+        "avatar_url": current_user.avatar_url,
+        "is_admin": current_user.is_admin,
+    }

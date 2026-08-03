@@ -1,0 +1,45 @@
+"""应用配置"""
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+# DeepSeek 大模型配置
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
+DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
+
+# 数据库配置
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./zhixue_planet.db")
+
+# JWT配置
+SECRET_KEY = os.getenv("SECRET_KEY", "zhixue-planet-secret-key-2024")
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7天
+
+# 应用配置
+APP_HOST = os.getenv("APP_HOST", "0.0.0.0")
+APP_PORT = int(os.getenv("APP_PORT", "8000"))
+DEBUG = os.getenv("DEBUG", "true").lower() == "true"
+
+# 智能体配置
+AGENT_CONFIG = {
+    "profile_dimensions": [
+        "knowledge_level",      # 知识基础：入门/中级/高级
+        "cognitive_style",      # 认知风格：视觉型/听觉型/动觉型
+        "learning_preference",  # 学习偏好：理论/实践/案例
+        "error_patterns",       # 易错点分析
+        "learning_pace",        # 学习节奏：快速/适中/慢速
+        "interest_areas",       # 兴趣方向
+        "strength_weakness",    # 优势与薄弱点
+        "motivation_type"       # 动机类型
+    ],
+    "resource_types": [
+        "document",         # 专业课程讲解文档
+        "mind_map",         # 知识点思维导图
+        "exercises",        # 练习题目
+        "reading_material", # 拓展阅读材料
+        "video_script",     # 多模态教学视频脚本
+        "code_case",        # 代码类实操案例
+        "html_animation"    # HTML5 教学动画
+    ]
+}

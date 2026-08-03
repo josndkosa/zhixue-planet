@@ -1,0 +1,90 @@
+"""智能体基类"""
+import json
+from abc import ABC, abstractmethod
+from typing import Any, Optional
+from app.services.xinghuo import XinghuoService, Message
+
+
+class BaseAgent(ABC):
+    """智能体基类"""
+
+    def __init__(self, name: str, role: str, xinghuo_service: XinghuoService):
+        self.name = name
+        self.role = role
+        self.xinghuo = xinghuo_service
+
+    @abstractmethod
+    async def process(self, input_data: dict) -> dict:
+        """处理输入数据，返回结果"""
+        pass
+
+    def _build_system_prompt(self) -> str:
+        """构建系统提示词"""
+        return f"""你是{self.name}，角色是{self.role}。
+请根据你的角色和专业知识来回答问题和处理任务。"""
+
+    async def _call_llm(self, user_message: str, system_prompt: Optional[str] = None) -> str:
+        """调用大模型"""
+        messages = []
+        if system_prompt:
+            messages.append(Message(role="system", content=system_prompt))
+        else:
+            messages.append(Message(role="system", content=self._build_system_prompt()))
+        messages.append(Message(role="user", content=user_message))
+
+        return await self.xinghuo.chat_completion(messages)
+
+    async def _call_llm_stream(self, user_message: str, system_prompt: Optional[str] = None):
+        """流式调用大模型"""
+        messages = []
+        if system_prompt:
+            messages.append(Message(role="system", content=system_prompt))
+        else:
+            messages.append(Message(role="system", content=self._build_system_prompt()))
+        messages.append(Message(role="user", content=user_message))
+
+        async for chunk in self.xinghuo.chat_stream(messages):
+            yield chunk
+
+    # ---------- 共享格式化与解析 ----------
+
+    @staticmethod
+    def _format_profile(profile: dict) -> str:
+        """格式化学生画像为多行文本"""
+        if not profile:
+            return "暂无学生画像"
+        return "\n".join(f"- {k}: {v}" for k, v in profile.items())
+
+    @staticmethod
+    def _format_path(path: dict) -> str:
+        """格式化学习路径为编号列表"""
+        if not path:
+            return "暂无学习路径"
+        steps = path.get("steps", []) if isinstance(path, dict) else []
+        return "\n".join(f"{i+1}. {step.get('title', '')}" for i, step in enumerate(steps))
+
+    @staticmethod
+    def _extract_json(response: str) -> Optional[Any]:
+        """从 LLM 响应中提取首个 JSON 对象；失败返回 None"""
+        try:
+            start = response.find("{")
+            end = response.rfind("}") + 1
+            if start != -1 and end > start:
+                return json.loads(response[start:end])
+        except (ValueError, json.JSONDecodeError) as e:
+            import logging
+            logging.warning("提取 JSON 对象失败: %s", e)
+        return None
+
+    @staticmethod
+    def _extract_json_array(response: str) -> Optional[list]:
+        """从 LLM 响应中提取首个 JSON 数组；失败返回 None"""
+        try:
+            start = response.find("[")
+            end = response.rfind("]") + 1
+            if start != -1 and end > start:
+                return json.loads(response[start:end])
+        except (ValueError, json.JSONDecodeError) as e:
+            import logging
+            logging.warning("提取 JSON 数组失败: %s", e)
+        return None

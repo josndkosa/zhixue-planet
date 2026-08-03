@@ -1,0 +1,95 @@
+{
+  "id": "deep-learning",
+  "title": "深度学习",
+  "description": "深入学习神经网络、CNN、RNN、Transformer 等深度学习架构与训练技巧。",
+  "lessons": [
+    {
+      "id": "dl-book",
+      "title": "Deep Learning — Goodfellow 经典深度学习教材",
+      "description": "Ian Goodfellow 等人编写的深度学习权威教材，被称为\"花书\"。",
+      "source": "MIT Press",
+      "url": "https://www.deeplearningbook.org/",
+      "duration": "在线书籍",
+      "level": "中级",
+      "type": "document",
+      "content": "# Deep Learning — Goodfellow 经典深度学习教材（\"花书\"）\n\n## 本书定位\n\n《Deep Learning》由 Ian Goodfellow、Yoshua Bengio 和 Aaron Courville 三位深度学习领域的奠基人合著，被全球 AI 从业者称为\"花书\"（因封面花卉图案得名）。本书是深度学习领域最权威的理论教材之一，覆盖了从数学基础到前沿研究的完整知识体系。MIT Press 于 2016 年出版，至今仍是许多顶尖大学深度学习课程的指定教材。\n\n## 全书结构概览\n\n全书分为三大部分，共 20 章，层层递进：\n\n**第一部分：应用数学与机器学习基础（第 2-5 章）**\n\n为深度学习打下坚实的数学根基：\n\n- **线性代数**：矩阵运算、特征分解、奇异值分解（SVD）。理解这些是掌握神经网络前向传播和反向传播的前提。\n- **概率与信息论**：贝叶斯概率、最大似然估计、KL 散度、信息熵。深度学习的损失函数设计、变分推断都建立在此之上。\n- **数值计算**：上溢/下溢问题、病态条件数、梯度下降法的基础。实际工程中数值稳定性问题常被忽视，但它是模型能否训练成功的关键。\n- **机器学习基础**：过拟合、欠拟合、偏差-方差权衡、最大似然估计、正则化。这些概念贯穿整个深度学习实践。\n\n**第二部分：现代实用深度网络（第 6-12 章）**\n\n本书的核心部分，涵盖主流深度学习架构：\n\n- **深度前馈网络（第 6 章）**：从线性模型到多层感知机，讲解激活函数（ReLU、sigmoid、tanh）的选择原理，以及万能近似定理。\n- **正则化（第 7 章）**：L1/L2 正则化、Dropout、数据增强、早停法。书中对 Dropout 的贝叶斯解释尤为精彩。\n- **优化（第 8 章）**：SGD、动量法、Adam、学习率调度。深入讨论了鞍点问题、梯度消失/爆炸等实际训练难题。\n- **卷积网络（第 9 章）**：卷积运算、池化、经典架构（LeNet、AlexNet）。数学推导清晰，是理解 CNN 的最佳理论参考。\n- **循环网络（第 10 章）**：RNN、LSTM、GRU、Seq2Seq。从梯度消失问题出发解释为何需要门控机制。\n\n**第三部分：深度学习研究前沿（第 13-20 章）**\n\n面向研究者的进阶内容：\n\n- **自编码器（第 14 章）**：欠完备自编码器、稀疏自编码器、去噪自编码器、变分自编码器（VAE）。\n- **表示学习（第 15 章）**：迁移学习、分布式表示、多任务学习。\n- **生成模型（第 20 章）**：玻尔兹曼机、生成对抗网络（GAN）、自回归模型。GAN 正是 Goodfellow 本人提出的。\n\n## 核心数学公式\n\n深度学习的数学本质可以浓缩为几个核心公式：\n\n**前向传播**：\n```\ny = f(W · x + b)\n```\n其中 W 为权重矩阵，b 为偏置向量，f 为非线性激活函数。\n\n**交叉熵损失函数**：\n```\nL = -∑ y_i · log(ŷ_i)\n```\n分类任务中最常用的损失函数，衡量预测分布与真实分布的距离。\n\n**反向传播链式法则**：\n```\n∂L/∂W = ∂L/∂y · ∂y/∂z · ∂z/∂W\n```\n这是训练神经网络的核心算法——通过链式法则计算损失函数对每个参数的梯度。\n\n## 代码实践建议\n\n虽然花书本身不附带代码，但建议配合以下实践：\n\n```python\n# 用 PyTorch 实现一个简单的两层网络\nimport torch\nimport torch.nn as nn\n\nclass SimpleNet(nn.Module):\n    def __init__(self, input_dim, hidden_dim, output_dim):\n        super().__init__()\n        self.fc1 = nn.Linear(input_dim, hidden_dim)\n        self.relu = nn.ReLU()\n        self.fc2 = nn.Linear(hidden_dim, output_dim)\n    \n    def forward(self, x):\n        return self.fc2(self.relu(self.fc1(x)))\n```\n\n每学完一章，建议用代码实现其中的核心算法，理论与实践结合才能真正掌握。\n\n## 适用场景与学习建议\n\n本书适合有一定数学基础（线性代数、概率论、微积分）的读者。建议的学习路径：\n\n1. 先通读第一部分，夯实数学基础\n2. 第二部分是重点，结合代码实践逐章学习\n3. 第三部分可根据兴趣选择性阅读\n4. 每章末尾的习题值得认真完成\n\n花书的价值在于它提供了一个完整的知识框架——即使日后阅读论文、学习新架构，你都可以在这个框架中找到对应的位置。"
+    },
+    {
+      "id": "dl-d2l",
+      "title": "李沐《动手学深度学习》PyTorch 版",
+      "description": "李沐老师的深度学习实战教程，代码与理论结合。",
+      "source": "d2l.ai",
+      "url": "https://d2l.ai/",
+      "duration": "在线书籍",
+      "level": "入门",
+      "type": "document",
+      "content": "# 李沐《动手学深度学习》PyTorch 版\n\n## 本书简介\n\n《动手学深度学习》（Dive into Deep Learning，简称 d2l）由亚马逊资深首席科学家李沐及其团队编写，是面向中文读者的深度学习实战教材。本书最大的特色是\"可运行的教科书\"——每一节都是一个 Jupyter Notebook，读者可以直接运行代码、修改参数、观察结果，真正做到边学边练。\n\n本书已被全球 70 多个国家、500 多所大学用作教材，包括斯坦福、MIT、清华、北大等顶尖院校。\n\n## 核心内容概览\n\n### 第一部分：预备知识与基础模型（第 1-5 章）\n\n- **引言**：机器学习的基本概念，深度学习的发展历程与成功案例\n- **预备知识**：数据操作（张量）、数据预处理、线性代数、微积分、概率论、自动微分\n- **线性神经网络**：线性回归（从零实现 + 简洁实现）、Softmax 回归、Fashion-MNIST 图像分类\n- **多层感知机（MLP）**：隐藏层、激活函数、过拟合与欠拟合、权重衰减、Dropout、数值稳定性、模型初始化\n- **深度学习计算**：层与块、参数管理、自定义层、GPU 训练\n\n### 第二部分：现代深度学习架构（第 6-10 章）\n\n- **卷积神经网络（CNN）**：从全连接到卷积的思想转变、卷积运算、填充与步幅、多输入多输出通道、池化层、LeNet\n- **现代卷积网络**：AlexNet、VGG、NiN、GoogLeNet、批量归一化（BatchNorm）、ResNet、DenseNet\n- **循环神经网络（RNN）**：序列模型、文本预处理、语言模型、RNN 从零实现、GRU、LSTM、双向 RNN\n- **注意力机制**：注意力提示、Nadaraya-Watson 核回归、注意力评分函数、多头注意力、自注意力、Transformer\n\n### 第三部分：优化与应用（第 11-16 章）\n\n- **优化算法**：SGD、动量法、AdaGrad、RMSProp、Adam、学习率调度\n- **计算机视觉**：图像增强、微调、目标检测（SSD、R-CNN）、语义分割、风格迁移\n- **自然语言处理**：Word2Vec、GloVe、BERT 预训练与微调\n\n## 代码实战示例\n\n本书的每一节都提供两种实现风格：\n\n**从零实现**（理解原理）：\n```python\n# 手动实现线性回归\nimport torch\n\n# 生成数据\ntrue_w = torch.tensor([2, -3.4])\ntrue_b = 4.2\nX = torch.randn(1000, 2)\ny = torch.mv(X, true_w) + true_b\ny += torch.randn(y.shape) * 0.01\n\n# 初始化参数\nw = torch.zeros(2, requires_grad=True)\nb = torch.zeros(1, requires_grad=True)\n\n# 训练循环\nlr = 0.03\nfor epoch in range(10):\n    y_hat = torch.mv(X, w) + b\n    loss = ((y_hat - y) ** 2).mean() / 2\n    loss.backward()\n    with torch.no_grad():\n        w -= lr * w.grad\n        b -= lr * b.grad\n        w.grad.zero_()\n        b.grad.zero_()\n```\n\n**简洁实现**（使用框架）：\n```python\nfrom torch import nn\nfrom d2l import torch as d2l\n\nmodel = nn.Sequential(nn.Linear(2, 1))\ntrainer = torch.optim.SGD(model.parameters(), lr=0.03)\n```\n\n## 学习建议\n\n1. **配合视频**：李沐在 B 站有 100+ 集配套精讲视频，建议先看视频再读书\n2. **动手运行**：每节代码都要亲自运行，修改超参数观察变化\n3. **做练习**：每节末尾的练习题是巩固知识的关键\n4. **组队学习**：Datawhale 社区定期组织 d2l 组队学习，可以找到学习伙伴\n\n## 为什么选择本书\n\n与花书相比，d2l 更加注重实践：花书偏理论推导，d2l 偏代码实现。如果你的目标是\"能用深度学习解决实际问题\"，d2l 是更好的入门选择。两本书互补使用效果最佳。"
+    },
+    {
+      "id": "dl-nndl",
+      "title": "Michael Nielsen《神经网络与深度学习》",
+      "description": "经典神经网络入门教材，从零推导反向传播。",
+      "source": "neuralnetworksanddeeplearning.com",
+      "url": "http://neuralnetworksanddeeplearning.com/",
+      "duration": "在线书籍",
+      "level": "入门",
+      "type": "document",
+      "content": "# Michael Nielsen《神经网络与深度学习》\n\n## 本书简介\n\n《Neural Networks and Deep Learning》由 Michael Nielsen 编写，是一本免费在线教材，以极其清晰的笔触讲解神经网络的核心原理。本书最大的特点是\"从零推导\"——不依赖任何深度学习框架，用纯 Python 和数学公式从头构建神经网络，让读者真正理解每个组件的工作原理。\n\n对于初学者而言，本书是理解\"神经网络到底在做什么\"的最佳入门读物。它不像现代教材那样一上来就介绍 PyTorch/TensorFlow，而是先让你用最原始的方式理解本质。\n\n## 全书内容结构\n\n### 第一章：用神经网络识别手写数字\n\n从一个具体的任务出发：识别 MNIST 手写数字。引入感知机、Sigmoid 神经元的概念，展示神经网络如何通过调整权重和偏置来\"学习\"。\n\n核心概念：\n- **感知机**：输出 = step(w·x + b)，简单但无法学习复杂模式\n- **Sigmoid 神经元**：输出 = σ(w·x + b)，其中 σ(z) = 1/(1+e^(-z))，输出连续可微\n- **为什么选择 Sigmoid**：微小的权重变化导致微小的输出变化，这是梯度下降的基础\n\n### 第二章：反向传播算法\n\n本书最精华的一章，从数学上完整推导反向传播算法的四个基本方程：\n\n**方程 1 — 输出层误差**：\n```\nδ^L = ∇_a C ⊙ σ'(z^L)\n```\n\n**方程 2 — 误差的传播**：\n```\nδ^l = ((w^{l+1})^T δ^{l+1}) ⊙ σ'(z^l)\n```\n\n**方程 3 — 偏置的梯度**：\n```\n∂C/∂b^l_j = δ^l_j\n```\n\n**方程 4 — 权重的梯度**：\n```\n∂C/∂w^l_{jk} = a^{l-1}_k · δ^l_j\n```\n\n这四个方程构成了神经网络训练的完整数学基础。Nielsen 的推导过程极其清晰，每一步都有直观的解释。\n\n### 第三章：改进神经网络的学习方法\n\n- **交叉熵代价函数**：解决 Sigmoid 配合二次代价函数时学习速度慢的问题\n- **Softmax 输出层**：将输出转化为概率分布\n- **过拟合与正则化**：L2 正则化、Dropout 的直观解释\n- **权重初始化**：为什么不能全部初始化为 0，如何用正态分布初始化\n\n### 第四章：神经网络可以计算任何函数\n\n万能近似定理的直观解释——只要隐藏层神经元足够多，两层网络可以近似任何连续函数。这一章用大量可视化帮助理解。\n\n### 第五章：为什么深度网络比浅层网络更有效\n\n讨论深度网络的层次化特征学习：低层学习边缘、纹理，中层学习部件，高层学习语义。这是深度学习之所以\"深度\"的核心原因。\n\n### 第六章：深度学习的理论前沿\n\n讨论深层网络训练中的实际问题：梯度消失、梯度爆炸，以及批量归一化等解决方案。\n\n## 配套代码\n\n本书配套代码使用纯 Python 实现（基于 Python 2.6/2.7），核心代码仅约 70 行：\n\n```python\n# 核心训练循环（简化版）\ndef SGD(self, training_data, epochs, mini_batch_size, eta):\n    n = len(training_data)\n    for j in range(epochs):\n        random.shuffle(training_data)\n        mini_batches = [\n            training_data[k:k+mini_batch_size]\n            for k in range(0, n, mini_batch_size)]\n        for mini_batch in mini_batches:\n            self.update_mini_batch(mini_batch, eta)\n\ndef update_mini_batch(self, mini_batch, eta):\n    nabla_b = [np.zeros(b.shape) for b in self.biases]\n    nabla_w = [np.zeros(w.shape) for w in self.weights]\n    for x, y in mini_batch:\n        delta_nabla_b, delta_nabla_w = self.backprop(x, y)\n        nabla_b = [nb+dnb for nb, dnb in zip(nabla_b, delta_nabla_b)]\n        nabla_w = [nw+dnw for nw, dnw in zip(nabla_w, delta_nabla_w)]\n    self.weights = [w-(eta/len(mini_batch))*nw\n                    for w, nw in zip(self.weights, nabla_w)]\n    self.biases = [b-(eta/len(mini_batch))*nb\n                   for b, nb in zip(self.biases, nabla_b)]\n```\n\n## 学习建议\n\n1. **数学推导要手写**：反向传播的推导不要只看，要拿笔在纸上跟着推一遍\n2. **代码要运行**：用 Python 3 的兼容版本运行代码\n3. **本书适合第一次接触深度学习的读者**，它会让你建立坚实的直觉\n4. **学完本书后**，建议转向《动手学深度学习》进行框架化实践"
+    },
+    {
+      "id": "dl-karpathy",
+      "title": "Karpathy《Neural Networks: Zero to Hero》",
+      "description": "Andrej Karpathy 的神经网络从零到精通课程。",
+      "source": "GitHub",
+      "url": "https://github.com/karpathy/nn-zero-to-hero",
+      "duration": "在线课程",
+      "level": "高级",
+      "type": "document",
+      "content": "# Karpathy《Neural Networks: Zero to Hero》\n\n## 课程简介\n\nAndrej Karpathy 是前 Tesla AI 总监、OpenAI 创始成员、斯坦福 CS231N 课程的主讲人之一。他的《Neural Networks: Zero to Hero》系列课程是目前互联网上最深入、最硬核的深度学习实战教程之一。课程的核心理念是\"没有黑箱\"——每一行代码都从零手写，让你真正理解神经网络的每一个细节。\n\n## 课程系列内容\n\n### 第一阶段：反向传播引擎（micrograd）\n\n从零实现一个自动微分引擎，理解反向传播的本质。\n\n**核心知识点**：\n- 计算图（Computational Graph）：每个操作（加、乘、指数等）构成一个节点\n- 前向传播：从输入到输出，计算每个节点的值\n- 反向传播：从输出到输入，通过链式法则计算每个节点的梯度\n- 局部梯度：每个节点只需知道自己的局部导数\n\n```python\n# micrograd 核心：Value 类\nclass Value:\n    def __init__(self, data, _children=(), _op=''):\n        self.data = data\n        self.grad = 0\n        self._backward = lambda: None\n        self._prev = set(_children)\n        self._op = _op\n    \n    def __add__(self, other):\n        other = other if isinstance(other, Value) else Value(other)\n        out = Value(self.data + other.data, (self, other), '+')\n        def _backward():\n            self.grad += out.grad\n            other.grad += out.grad\n        out._backward = _backward\n        return out\n    \n    def __mul__(self, other):\n        other = other if isinstance(other, Value) else Value(other)\n        out = Value(self.data * other.data, (self, other), '*')\n        def _backward():\n            self.grad += other.data * out.grad\n            other.grad += self.data * out.grad\n        out._backward = _backward\n        return out\n```\n\n### 第二阶段：字符级语言模型（makemore）\n\n用 5 个递进的版本实现一个字符级语言模型，从 Bigram 到 Transformer：\n\n**Part 1 — Bigram 模型**：最简单的语言模型，统计相邻字符的共现概率。用计数矩阵实现。\n\n**Part 2 — MLP 语言模型**：参考 Bengio 2003 年的经典论文，用嵌入层 + 隐藏层 + Softmax 实现神经语言模型。\n\n**Part 3 — BatchNorm 与初始化**：深入讲解批量归一化的数学原理，展示正确的模型初始化如何影响训练。\n\n**Part 4 — 手写反向传播**：不用 PyTorch 的自动微分，手写 MLP 的反向传播，深入理解梯度流。\n\n**Part 5 — WaveNet 架构**：引入分层结构，从字符逐步聚合为更大的语义单元，接近现代 Transformer 的思想。\n\n### 第三阶段：从零构建 GPT\n\n这是整个系列的巅峰之作——从零手写一个 GPT 模型。\n\n**核心知识点**：\n- **自注意力机制**：Query、Key、Value 的计算，注意力分数的 Softmax 归一化\n- **多头注意力**：将注意力分成多个头，每个头学习不同的注意力模式\n- **位置编码**：让 Transformer 理解序列中的位置信息\n- **Transformer 块**：Multi-Head Attention + LayerNorm + Feed-Forward + 残差连接\n- **训练技巧**：学习率预热、权重衰减、梯度裁剪\n\n```python\n# 简化版自注意力\nclass SelfAttention(nn.Module):\n    def __init__(self, n_embd, n_head):\n        super().__init__()\n        self.c_attn = nn.Linear(n_embd, 3 * n_embd)\n        self.c_proj = nn.Linear(n_embd, n_embd)\n        self.n_head = n_head\n    \n    def forward(self, x):\n        B, T, C = x.size()\n        q, k, v = self.c_attn(x).split(C, dim=2)\n        # 分头\n        q = q.view(B, T, self.n_head, C // self.n_head).transpose(1, 2)\n        k = k.view(B, T, self.n_head, C // self.n_head).transpose(1, 2)\n        v = v.view(B, T, self.n_head, C // self.n_head).transpose(1, 2)\n        # 注意力计算\n        att = (q @ k.transpose(-2, -1)) * (1.0 / (k.size(-1) ** 0.5))\n        att = F.softmax(att, dim=-1)\n        y = att @ v\n        y = y.transpose(1, 2).contiguous().view(B, T, C)\n        return self.c_proj(y)\n```\n\n## 为什么必看\n\n1. **没有黑箱**：每一行代码都手写，不依赖任何封装好的库函数\n2. **直觉导向**：Karpathy 擅长用类比和可视化建立直觉\n3. **从最简单到最复杂**：从 Bigram 到 GPT，完整覆盖深度学习的发展脉络\n4. **前 Tesla AI 总监的实战经验**：课程中的技巧和见解来自真实的大规模工程实践\n\n## 前置要求\n\n- Python 基础\n- 基本微积分（链式法则）\n- 基本线性代数（矩阵乘法）\n- PyTorch 基础操作（张量、自动微分）"
+    },
+    {
+      "id": "dl-datawhale",
+      "title": "Datawhale 动手学深度学习组队学习",
+      "description": "Datawhale 社区组织的深度学习组队学习。",
+      "source": "Datawhale",
+      "url": "https://github.com/datawhalechina/d2l-pytorch",
+      "duration": "组队学习",
+      "level": "中级",
+      "type": "document",
+      "content": "# Datawhale 动手学深度学习组队学习\n\n## 项目简介\n\nDatawhale 是中国最大的开源数据科学学习社区之一，其《深入浅出PyTorch》和《动手学深度学习》组队学习项目帮助了数万名学习者系统掌握深度学习。组队学习模式的核心是\"有组织的自学\"——每期招募学习者，分组并配备助教，按照固定节奏完成学习任务。\n\n## 《深入浅出PyTorch》课程内容\n\n### 第一阶段：PyTorch 基础（第 1-4 章，10 天）\n\n**第零章 — 前置知识**\n- 人工智能简史：从感知机到深度学习的发展脉络\n- 常用评估指标：准确率、精确率、召回率、F1 分数、混淆矩阵\n- Python 科学计算生态：NumPy、Pandas、Matplotlib\n\n**第一章 — PyTorch 简介与安装**\n- PyTorch 的设计哲学：动态计算图、Pythonic 风格\n- 安装配置：CUDA 版本匹配、虚拟环境管理\n- 学习资源导航：官方文档、论坛、教程\n\n**第二章 — PyTorch 基础知识**\n- 张量（Tensor）：创建、索引、变形、广播机制\n```python\nimport torch\n# 张量创建\na = torch.tensor([[1, 2], [3, 4]])\nb = torch.randn(3, 4)  # 正态分布随机张量\n# 张量运算\nc = a @ a.T  # 矩阵乘法\nd = torch.cat([a, a], dim=0)  # 拼接\n```\n- 自动求导：`requires_grad`、计算图、`backward()`、`detach()`\n- CUDA 与 GPU 训练：`tensor.to('cuda')`、多 GPU 并行\n\n**第三章 — 深度学习流程完整实战**\n- 数据读入：自定义 Dataset 类、DataLoader 的使用\n```python\nfrom torch.utils.data import Dataset, DataLoader\n\nclass CustomDataset(Dataset):\n    def __init__(self, data, labels):\n        self.data = data\n        self.labels = labels\n    \n    def __len__(self):\n        return len(self.data)\n    \n    def __getitem__(self, idx):\n        return self.data[idx], self.labels[idx]\n\nloader = DataLoader(dataset, batch_size=32, shuffle=True)\n```\n- 模型构建：`nn.Module` 的使用、模型嵌套\n- 损失函数：交叉熵、MSE、自定义损失\n- 优化器：SGD、Adam 的参数调节\n- 训练与评估循环：训练模式 vs 评估模式\n\n**第四章 — 基础实战**\n- Fashion-MNIST 图像分类：完整走通从数据加载到模型评估的全流程\n- 果蔬分类实战：在真实数据集上应用所学知识\n\n### 第二阶段：PyTorch 进阶（第 5-8 章，11 天）\n\n**第五章 — 模型定义进阶**\n- `nn.Sequential`、自定义 `nn.Module`、模型嵌套\n- 模型修改：替换层、添加层\n- 模型保存与加载：`state_dict`、完整模型保存\n\n**第六章 — 进阶训练技巧**\n- 自定义损失函数：继承 `nn.Module`\n- 学习率调度：StepLR、CosineAnnealing、Warmup\n- 模型微调（Fine-tuning）：使用 torchvision.models 和 timm 库\n- 半精度训练：`torch.cuda.amp` 节省显存\n- 数据增强：随机裁剪、翻转、颜色抖动\n\n**第七章 — 可视化**\n- 网络结构可视化：torchviz、Netron\n- CNN 卷积层可视化：特征图、激活图\n- TensorBoard / wandb / SwanLab 训练过程可视化\n\n**第八章 — PyTorch 生态系统**\n- torchvision：图像分类、目标检测、语义分割预训练模型\n- torchtext：文本预处理、词嵌入\n- torchaudio：音频处理\n\n### 第三阶段：实战应用（第 9-10 章）\n\n**第九章 — 模型部署**\n- ONNX 导出与推理\n- 模型压缩与加速\n\n**第十章 — 经典网络源码解读**\n- ResNet、Swin Transformer、Vision Transformer\n- YOLO 系列目标检测\n- LSTM 与 Transformer 在 NLP 中的应用\n\n## 组队学习模式\n\nDatawhale 的组队学习有以下特色：\n\n1. **固定节奏**：每期约 3 周，每天有明确的学习任务\n2. **小组互助**：每 5-8 人一组，配备助教\n3. **打卡机制**：每天提交学习笔记，保持学习连续性\n4. **答疑社区**：GitHub Issues 和微信群实时答疑\n\n## 学习建议\n\n1. **先有 Python 和机器学习基础**：课程假设你已了解基本的机器学习概念\n2. **坚持打卡**：组队学习的核心价值在于持续性\n3. **多看源码**：PyTorch 的源码写得非常好，值得深入阅读\n4. **动手修改代码**：不要只运行示例代码，尝试修改网络结构、超参数\n5. **参与开源贡献**：Datawhale 欢迎社区贡献，这是很好的锻炼机会"
+    },
+    {
+      "id": "dl-v1",
+      "title": "李沐动手学深度学习系列课程（2025版）",
+      "description": "亚马逊资深首席科学家李沐主讲的深度学习实战课程，包含深度学习、机器学习算法、神经网络、计算机视觉、迁移学习、大模型微调等核心内容。",
+      "source": "B站",
+      "url": "https://www.bilibili.com/video/BV15UREYsEN8/",
+      "duration": "57小时19分",
+      "level": "入门",
+      "type": "video",
+      "content": "## 课程概述\n\n这是李沐老师 2025 年最新版的《动手学深度学习》系列课程，共 160 集，涵盖深度学习、机器学习算法、神经网络、计算机视觉物体检测、迁移学习、大模型微调等人工智能核心知识点。课程在 B 站播放量超过 65 万，是中文深度学习领域最受欢迎的实战教程之一。\n\n## 核心知识模块\n\n### 深度学习基础\n\n从线性回归和 Softmax 回归开始，逐步讲解多层感知机、激活函数、损失函数、优化算法等基础概念。每个概念都配合 PyTorch 代码实现，让学习者在动手实践中理解原理。\n\n### 卷积神经网络（CNN）\n\n系统讲解卷积运算、池化层、经典架构（LeNet、AlexNet、VGG、ResNet）。通过图像分类实战项目，掌握 CNN 的完整训练流程。\n\n### 循环神经网络与序列模型\n\n涵盖 RNN、LSTM、GRU 等序列模型，以及注意力机制和 Transformer 架构。通过文本分类和机器翻译等任务理解序列数据的处理方法。\n\n### 计算机视觉应用\n\n包括目标检测（SSD、YOLO）、语义分割、风格迁移等计算机视觉实战项目。学习如何将深度学习技术应用到实际的视觉任务中。\n\n### 迁移学习与大模型微调\n\n讲解预训练模型的使用、迁移学习策略、以及大模型微调技术。帮助学习者站在巨人的肩膀上，快速解决实际问题。\n\n## 学习建议\n\n- 配合李沐老师的《动手学深度学习》教材一起学习\n- 每个代码示例都要亲手运行和修改\n- 建议有一定的 Python 和线性代数基础\n- 课程较长，建议制定学习计划，每天学习 1-2 集\n\n## 适合人群\n\n适合所有想系统学习深度学习的学习者。课程从基础到进阶，循序渐进，既适合零基础入门，也适合有一定经验的学习者深入理解原理。"
+    },
+    {
+      "id": "dl-v2",
+      "title": "李宏毅 2026 生成式人工智能导论",
+      "description": "台大李宏毅教授 2026 年最新 LLM 大模型入门课程，从基础到进阶，涵盖生成式 AI 的核心知识。",
+      "source": "B站",
+      "url": "https://www.bilibili.com/video/BV1a6j1z6En9/",
+      "duration": "26小时29分",
+      "level": "中级",
+      "type": "video",
+      "content": "## 课程概述\n\n这是台湾大学李宏毅教授 2026 年最新推出的生成式人工智能导论课程，共 42 集，B 站播放量近 400 万。课程从大语言模型的基础原理出发，系统讲解生成式 AI 的核心技术，是当前中文世界最全面、最权威的 LLM 入门课程之一。\n\n## 核心知识模块\n\n### 大语言模型基础\n\n讲解 Transformer 架构、自注意力机制、位置编码等大模型的基础组件。从 GPT 到 LLaMA，帮助学习者理解现代大模型的架构演进。\n\n### 预训练与微调技术\n\n系统讲解大模型的预训练方法、监督微调（SFT）、参数高效微调（LoRA、QLoRA）等技术。学习如何在有限资源下训练和优化大模型。\n\n### RLHF 与对齐\n\n深入讲解基于人类反馈的强化学习（RLHF）、DPO 等对齐技术。帮助学习者理解如何让大模型的输出更符合人类偏好。\n\n### Prompt 工程与应用\n\n涵盖提示词工程、思维链（Chain-of-Thought）、检索增强生成（RAG）等实用技术。学习如何有效地与大模型交互，发挥其最大能力。\n\n### Agent 与多模态\n\n介绍 AI Agent 系统的设计、工具调用、多模态大模型等前沿话题。了解生成式 AI 的最新发展方向。\n\n## 学习建议\n\n- 课程配有课件和代码，建议配合实践\n- 李宏毅教授的讲解风格通俗易懂，适合各层次学习者\n- 建议有一定的深度学习基础\n- 课程内容前沿，学完后能跟上 LLM 领域的最新进展\n\n## 适合人群\n\n适合所有想了解大语言模型和生成式 AI 的学习者。课程从基础到前沿，循序渐进，是入门 LLM 领域的最佳选择之一。"
+    },
+    {
+      "id": "dl-v3",
+      "title": "同济子豪兄精讲 CS231N 斯坦福计算机视觉公开课",
+      "description": "同济子豪兄对斯坦福 CS231N 计算机视觉课程的中文精讲，适合中文学习者系统学习计算机视觉。",
+      "source": "B站",
+      "url": "https://www.bilibili.com/video/BV1K7411W7So/",
+      "duration": "16小时23分",
+      "level": "中级",
+      "type": "video",
+      "content": "## 课程概述\n\n这是 B 站知名 UP 主同济子豪兄对斯坦福 CS231N 计算机视觉课程的中文精讲版本，共 17 集，B 站播放量超过 28 万。子豪兄以讲解清晰、逻辑严谨著称，他的中文讲解让这门经典的英文课程变得更加易懂，是中文学习者学习计算机视觉的最佳选择之一。\n\n## 核心知识模块\n\n### 图像分类基础\n\n从图像分类任务出发，讲解数据驱动方法、KNN 分类器、线性分类器（SVM、Softmax）。帮助学习者理解计算机视觉任务的基本范式。\n\n### 神经网络与反向传播\n\n讲解神经网络的基本结构、激活函数、反向传播算法。通过计算图的方式让学习者直观理解梯度的计算过程。\n\n### 卷积神经网络（CNN）\n\n系统讲解卷积运算、池化层、经典 CNN 架构（AlexNet、VGG、GoogLeNet、ResNet）。深入分析每个架构的设计思想和创新点。\n\n### 训练技巧\n\n涵盖数据增强、批量归一化、Dropout、权重初始化、学习率调度等训练深度网络的实用技巧。这些技巧对实际项目至关重要。\n\n### 目标检测与分割\n\n讲解 R-CNN 系列、YOLO、SSD 等目标检测算法，以及 FCN、U-Net 等语义分割方法。了解计算机视觉在实际应用中的核心技术。\n\n### 生成模型\n\n介绍 GAN、VAE 等生成模型的基本原理和应用。了解如何用深度学习生成图像。\n\n## 学习建议\n\n- 建议先学习深度学习基础（如李沐的课程）再来看本课程\n- 子豪兄的讲解会补充很多中文理解的细节，值得认真听\n- 课程配有作业和代码，建议动手实践\n- 可以配合原版 CS231N 课程资料一起学习\n\n## 适合人群\n\n适合有一定深度学习基础、想系统学习计算机视觉的学习者。课程内容扎实，讲解清晰，是中文世界最好的 CS231N 讲解版本之一。"
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 720" font-family="'PingFang SC','Microsoft YaHei',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+  <defs>
+
+    <marker id="arrowN" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path fill="#7A7A85" d="M1 1 L7 4 L1 7 Z" />
+    </marker>
+    <marker id="arrowB" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path fill="#4B3FE3" d="M1 1 L7 4 L1 7 Z" />
+    </marker>
+    <marker id="arrowG" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path fill="#1AAE39" d="M1 1 L7 4 L1 7 Z" />
+    </marker>
+    <marker id="arrowO" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path fill="#CC785C" d="M1 1 L7 4 L1 7 Z" />
+    </marker>
+    <style>
+  .boundary { fill: #EFEFF2; stroke: rgba(23,23,23,0.12); stroke-width: 1; stroke-dasharray: 6 5; }
+  .boundary-brand { fill: rgba(75,63,227,0.05); stroke: #4B3FE3; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .boundary-accent { fill: rgba(204,120,92,0.06); stroke: #CC785C; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .module { fill: #FFFFFF; stroke: rgba(23,23,23,0.12); stroke-width: 1; }
+  .module-brand { fill: rgba(75,63,227,0.07); stroke: #4B3FE3; stroke-width: 1.2; }
+  .module-accent { fill: rgba(204,120,92,0.07); stroke: #CC785C; stroke-width: 1.2; }
+  .module-success { fill: rgba(26,174,57,0.06); stroke: #1AAE39; stroke-width: 1.2; }
+  .external { fill: #FFFFFF; stroke: rgba(82,82,91,0.45); stroke-width: 1; }
+  .t-boundary { fill: #52525B; font-size: 12px; font-weight: 500; }
+  .t-boundary-brand { fill: #4B3FE3; font-size: 14px; font-weight: 600; }
+  .t-boundary-accent { fill: #CC785C; font-size: 14px; font-weight: 600; }
+  .t-node { fill: #171717; font-size: 14px; font-weight: 500; }
+  .t-node-brand { fill: #1A1759; font-size: 14px; font-weight: 500; }
+  .t-node-title { fill: #171717; font-size: 15px; font-weight: 500; }
+  .t-cap { fill: #52525B; font-size: 12px; }
+  .t-cap-brand { fill: #4B3FE3; font-size: 12px; }
+  .t-cap-accent { fill: #CC785C; font-size: 12px; }
+  .connector { fill: none; stroke: rgba(82,82,91,0.6); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .connector-primary { fill: none; stroke: #4B3FE3; stroke-width: 1.8; stroke-dasharray: 8 7; stroke-linecap: round; stroke-linejoin: round; }
+  .connector-success { fill: none; stroke: #1AAE39; stroke-width: 1.5; stroke-dasharray: 4 4; stroke-linecap: round; stroke-linejoin: round; }
+  .edge-label-bg { fill: #FFFFFF; stroke: rgba(23,23,23,0.12); }
+  .edge-label { fill: #171717; font-size: 12px; font-weight: 500; }
+  .t-title { fill: #171717; font-size: 18px; font-weight: 600; }
+  .t-subtitle { fill: #52525B; font-size: 12px; }
+  .t-legend { fill: #52525B; font-size: 12px; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="100%" height="100%" fill="#F7F7F8"/>
+  <text class="t-title" x="40" y="28">智学星球 · 数据库 ER 图</text>
+  <text class="t-subtitle" x="40" y="46">9 张核心表 + 外键关系</text>
+
+<rect class="module" x="60" y="80" width="220" height="174" rx="6"/>
+<rect class="module-brand" x="60" y="80" width="220" height="24" rx="6"/>
+<text class="t-node-brand" x="170" y="97" text-anchor="middle" style="fill:#fff;">users</text>
+<text class="t-cap" x="72" y="117">id (PK)</text>
+<text class="t-cap" x="72" y="133">username</text>
+<text class="t-cap" x="72" y="149">hashed_password</text>
+<text class="t-cap" x="72" y="165">email</text>
+<text class="t-cap" x="72" y="181">major</text>
+<text class="t-cap" x="72" y="197">grade</text>
+<text class="t-cap" x="72" y="213">is_admin</text>
+<text class="t-cap" x="72" y="229">is_active</text>
+<text class="t-cap" x="72" y="245">avatar_url</text>
+<rect class="module" x="340" y="80" width="220" height="110" rx="6"/>
+<rect class="module-brand" x="340" y="80" width="220" height="24" rx="6"/>
+<text class="t-node-brand" x="450" y="97" text-anchor="middle" style="fill:#fff;">student_profiles</text>
+<text class="t-cap" x="352" y="117">id (PK)</text>
+<text class="t-cap" x="352" y="133">user_id (FK→users)</text>
+<text class="t-cap" x="352" y="149">summary</text>
+<text class="t-cap" x="352" y="165">created_at</text>
+<text class="t-cap" x="352" y="181">updated_at</text>
+<rect class="module" x="620" y="80" width="220" height="126" rx="6"/>
+<rect class="module-brand" x="620" y="80" width="220" height="24" rx="6"/>
+<text class="t-node-brand" x="730" y="97" text-anchor="middle" style="fill:#fff;">profile_dimensions</text>
+<text class="t-cap" x="632" y="117">id (PK)</text>
+<text class="t-cap" x="632" y="133">profile_id (FK→sp)</text>
+<text class="t-cap" x="632" y="149">dimension_type</text>
+<text class="t-cap" x="632" y="165">value</text>
+<text class="t-cap" x="632" y="181">confidence</text>
+<text class="t-cap" x="632" y="197">evidence</text>
+<rect class="module" x="60" y="280" width="220" height="174" rx="6"/>
+<rect class="module-brand" x="60" y="280" width="220" height="24" rx="6"/>
+<text class="t-node-brand" x="170" y="297" text-anchor="middle" style="fill:#fff;">learning_resources</text>
+<text class="t-cap" x="72" y="317">id (PK)</text>
+<text class="t-cap" x="72" y="333">user_id (FK→users)</text>
+<text class="t-cap" x="72" y="349">resource_type</text>
+<text class="t-cap" x="72" y="365">title</text>
+<text class="t-cap" x="72" y="381">content</text>
+<text class="t-cap" x="72" y="397">metadata</text>
+<text class="t-cap" x="72" y="413">chapter</text>
+<text class="t-cap" x="72" y="429">difficulty</text>
+<text class="t-cap" x="72" y="445">created_at</text>
+<rect class="module" x="340" y="280" width="220" height="158" rx="6"/>
+<rect class="module-brand" x="340" y="280" width="220" height="24" rx="6"/>
+<text class="t-node-brand" x="450" y="297" text-anchor="middle" style="fill:#fff;">learning_paths</text>
+<text class="t-cap" x="352" y="317">id (PK)</text>
+<text class="t-cap" x="352" y="333">user_id (FK→users)</text>
+<text class="t-cap" x="352" y="349">title</text>
+<text class="t-cap" x="352" y="365">description</text>
+<text class="t-cap" x="352" y="381">steps (JSON)</text>
+<text class="t-cap" x="352" y="397">progress</text>
+<text class="t-cap" x="352" y="413">status</text>
+<text class="t-cap" x="352" y="429">created_at</text>
+<rect class="module" x="620" y="280" width="220" height="158" rx="6"/>
+<rect class="module-brand" x="620" y="280" width="220" height="24" rx="6"/>
+<text class="t-node-brand" x="730" y="297" text-anchor="middle" style="fill:#fff;">learning_records</text>
+<text class="t-cap" x="632" y="317">id (PK)</text>
+<text class="t-cap" x="632" y="333">user_id (FK→users)</text>
+<text class="t-cap" x="632" y="349">action</text>
+<text class="t-cap" x="632" y="365">resource_type</text>
+<text class="t-cap" x="632" y="381">resource_id</text>
+<text class="t-cap" x="632" y="397">details</text>
+<text class="t-cap" x="632" y="413">duration</text>
+<text class="t-cap" x="632" y="429">created_at</text>
+<rect class="module" x="60" y="480" width="220" height="110" rx="6"/>
+<rect class="module-brand" x="60" y="480" width="220" height="24" rx="6"/>
+<text class="t-node-brand" x="170" y="497" text-anchor="middle" style="fill:#fff;">chat_sessions</text>
+<text class="t-cap" x="72" y="517">id (PK)</text>
+<text class="t-cap" x="72" y="533">user_id (FK→users)</text>
+<text class="t-cap" x="72" y="549">title</text>
+<text class="t-cap" x="72" y="565">created_at</text>
+<text class="t-cap" x="72" y="581">updated_at</text>
+<rect class="module" x="340" y="480" width="220" height="142" rx="6"/>
+<rect class="module-brand" x="340" y="480" width="220" height="24" rx="6"/>
+<text class="t-node-brand" x="450" y="497" text-anchor="middle" style="fill:#fff;">chat_messages</text>
+<text class="t-cap" x="352" y="517">id (PK)</text>
+<text class="t-cap" x="352" y="533">session_id (FK→cs)</text>
+<text class="t-cap" x="352" y="549">role</text>
+<text class="t-cap" x="352" y="565">content</text>
+<text class="t-cap" x="352" y="581">agent</text>
+<text class="t-cap" x="352" y="597">extra_data</text>
+<text class="t-cap" x="352" y="613">created_at</text>
+<rect class="module" x="620" y="480" width="220" height="190" rx="6"/>
+<rect class="module-brand" x="620" y="480" width="220" height="24" rx="6"/>
+<text class="t-node-brand" x="730" y="497" text-anchor="middle" style="fill:#fff;">exam_records</text>
+<text class="t-cap" x="632" y="517">id (PK)</text>
+<text class="t-cap" x="632" y="533">user_id (FK→users)</text>
+<text class="t-cap" x="632" y="549">difficulty</text>
+<text class="t-cap" x="632" y="565">courses</text>
+<text class="t-cap" x="632" y="581">total_questions</text>
+<text class="t-cap" x="632" y="597">correct_count</text>
+<text class="t-cap" x="632" y="613">exam_score</text>
+<text class="t-cap" x="632" y="629">posture_score</text>
+<text class="t-cap" x="632" y="645">composite_score</text>
+<text class="t-cap" x="632" y="661">dimension_scores</text>
+<path class="connector-primary" d="M340 130 H280" marker-end="url(#arrowB)"/>
+<path class="connector-primary" d="M560 130 H620" marker-end="url(#arrowB)"/>
+<path class="connector-primary" d="M170 195 V280" marker-end="url(#arrowB)"/>
+<path class="connector-primary" d="M170 195 V280" marker-end="url(#arrowB)"/>
+<path class="connector-primary" d="M340 195 V280" marker-end="url(#arrowB)"/>
+<path class="connector-primary" d="M170 195 V480" marker-end="url(#arrowB)"/>
+<path class="connector-primary" d="M280 510 H340" marker-end="url(#arrowB)"/>
+<path class="connector-primary" d="M170 195 V280 H620 V480" marker-end="url(#arrowB)"/>
+<path class="connector-primary" d="M170 195 V280 H620 V480" marker-end="url(#arrowB)"/>
+<text class="t-legend" x="40" y="690">说明：所有 user_id 外键级联至 users.id；profile_dimensions 级联至 student_profiles。</text>
+</svg>

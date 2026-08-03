@@ -1,0 +1,590 @@
+import { Link } from 'react-router-dom'
+import { useRef, useState, useEffect } from 'react'
+import {
+  MessageSquare,
+  BookOpen,
+  Brain,
+  Zap,
+  ArrowRight,
+  Network,
+  ClipboardCheck,
+  Code2,
+  Database,
+  Bot,
+  Eye,
+  Search,
+  Trophy,
+  BarChart3,
+  Camera,
+  Sun,
+  Moon,
+} from 'lucide-react'
+import { useStore } from '../store/useStore'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useGSAP } from '@gsap/react'
+
+gsap.registerPlugin(ScrollTrigger, useGSAP)
+
+/* ========== Data ========== */
+const courses = [
+  { title: 'Python 编程基础', desc: '从零掌握 Python 语法、数据类型与函数定义', icon: Code2, level: '入门' },
+  { title: '数据结构与算法', desc: '链表、树、图等核心数据结构与经典算法', icon: Database, level: '基础' },
+  { title: 'AI 入门基础', desc: '人工智能发展历程、基本概念与核心思想', icon: Brain, level: '入门' },
+  { title: '机器学习', desc: '监督学习、无监督学习与模型评估方法', icon: Bot, level: '中级' },
+  { title: '深度学习', desc: '神经网络、CNN、RNN 与 Transformer 架构', icon: Network, level: '中级' },
+  { title: '自然语言处理', desc: '文本处理、词嵌入、大语言模型原理与应用', icon: MessageSquare, level: '进阶' },
+  { title: '计算机视觉', desc: '图像分类、目标检测与图像生成技术', icon: Eye, level: '进阶' },
+  { title: '推荐与搜索系统', desc: '协同过滤、内容推荐与搜索引擎核心原理', icon: Search, level: '进阶' },
+]
+
+const examFeatures = [
+  { icon: ClipboardCheck, title: '多题型覆盖', desc: '单选、判断、简答三种题型，全面检验知识掌握程度' },
+  { icon: Camera, title: '坐姿检测', desc: '考试全程 AI 监测坐姿，培养良好的学习习惯' },
+  { icon: BarChart3, title: '综合评分', desc: '考试成绩与坐姿分数加权计算，给出客观的综合评价' },
+  { icon: Trophy, title: '能力画像', desc: '按维度生成雷达图，直观展示各知识点的掌握情况' },
+]
+
+const aiTutorFeatures = [
+  { icon: MessageSquare, title: '即时答疑', desc: '遇到不理解的概念，直接提问即可获得清晰的解释' },
+  { icon: Brain, title: '个性化指导', desc: '根据你的学习画像，提供针对性的知识讲解和学习建议' },
+  { icon: BookOpen, title: '课程伴学', desc: '结合课程内容进行深入讲解，帮你吃透每个知识点' },
+  { icon: Zap, title: '考前复习', desc: '快速梳理重点难点，生成针对性的复习要点和练习' },
+]
+
+const steps = [
+  { icon: BookOpen, title: '课程学习', desc: '浏览 8 门 AI 课程，涵盖基础理论到前沿技术' },
+  { icon: Brain, title: 'AI 智能辅导', desc: '学习过程中随时向 AI 导师提问，获得即时答疑' },
+  { icon: ClipboardCheck, title: '考试测评', desc: '通过考试检验成果，结合坐姿检测给出综合评分' },
+]
+
+/* ========== Components ========== */
+function NavBar() {
+  const [scrolled, setScrolled] = useState(false)
+  const { darkMode, toggleDarkMode } = useStore()
+
+  useEffect(() => {
+    const sentinel = document.createElement('div')
+    sentinel.style.position = 'absolute'
+    sentinel.style.top = '20px'
+    sentinel.style.height = '1px'
+    sentinel.style.width = '1px'
+    sentinel.style.pointerEvents = 'none'
+    document.body.prepend(sentinel)
+    const obs = new IntersectionObserver(
+      ([e]) => setScrolled(!e.isIntersecting),
+      { threshold: 0 }
+    )
+    obs.observe(sentinel)
+    return () => { obs.disconnect(); sentinel.remove() }
+  }, [])
+
+  return (
+    <nav className={`navbar ${scrolled ? 'scrolled' : ''}`}>
+      <div className="max-w-[1080px] mx-auto flex items-center justify-between px-6 h-16">
+        <Link to="/" className="flex items-center gap-2.5 no-underline">
+          <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: 'var(--color-primary)' }}>
+            <Zap size={14} className="text-white" />
+          </div>
+          <span className="text-[15px] font-semibold" style={{ color: 'var(--color-text)' }}>智学星球</span>
+        </Link>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={toggleDarkMode}
+            className="btn-ghost-nav"
+            title={darkMode ? '切换到浅色模式' : '切换到深色模式'}
+          >
+            {darkMode ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
+          <Link to="/login" className="btn-ghost-nav">登录</Link>
+          <Link to="/login" className="btn-primary" style={{ padding: '8px 20px', fontSize: '14px' }}>开始学习</Link>
+        </div>
+      </div>
+    </nav>
+  )
+}
+
+/* ========== Page ========== */
+export default function HomePage() {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const heroTitleRef = useRef<HTMLHeadingElement>(null)
+  const heroSubRef = useRef<HTMLParagraphElement>(null)
+  const heroDescRef = useRef<HTMLParagraphElement>(null)
+  const heroBtnsRef = useRef<HTMLDivElement>(null)
+  const heroVisualRef = useRef<HTMLDivElement>(null)
+  const svgRef = useRef<SVGSVGElement>(null)
+  const scoreRef = useRef<HTMLDivElement>(null)
+
+  // Hero entrance animation
+  useGSAP(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
+    tl.from(heroTitleRef.current, { y: 40, opacity: 0, duration: 1 })
+      .from(heroSubRef.current, { y: 30, opacity: 0, duration: 0.8 }, '-=0.6')
+      .from(heroDescRef.current, { y: 25, opacity: 0, duration: 0.8 }, '-=0.5')
+      .from(heroBtnsRef.current, { y: 20, opacity: 0, duration: 0.8 }, '-=0.5')
+      .from(heroVisualRef.current, { y: 50, opacity: 0, scale: 0.92, duration: 1.2 }, '-=0.8')
+  }, { scope: containerRef })
+
+  // SVG orbiting animation (infinite)
+  useGSAP(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!svgRef.current) return
+    const q = gsap.utils.selector(svgRef.current)
+    // Dashed ring slow rotation
+    gsap.to(q('.ring-dashed'), { rotation: 360, duration: 60, repeat: -1, ease: 'none', transformOrigin: '50% 50%' })
+    // Accent arc counter-rotation
+    gsap.to(q('.ring-arc'), { rotation: -360, duration: 45, repeat: -1, ease: 'none', transformOrigin: '50% 50%' })
+    // Satellite nodes gentle float
+    gsap.to(q('.sat-1'), { y: -8, duration: 3, repeat: -1, yoyo: true, ease: 'sine.inOut' })
+    gsap.to(q('.sat-2'), { y: 6, x: -4, duration: 3.5, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 0.5 })
+    gsap.to(q('.sat-3'), { y: -5, x: 5, duration: 4, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 1 })
+    // Central node pulse
+    gsap.to(q('.center-glow'), { scale: 1.08, opacity: 0.7, duration: 2.5, repeat: -1, yoyo: true, ease: 'sine.inOut', transformOrigin: '50% 50%' })
+  }, { scope: svgRef })
+
+  // Section scroll reveals (fade-up, not staggered per card)
+  useGSAP(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!containerRef.current) return
+    const q = gsap.utils.selector(containerRef.current)
+    const sections = q('.reveal-section')
+    sections.forEach((section) => {
+      gsap.from(section, {
+        y: 40,
+        opacity: 0,
+        duration: 0.8,
+        ease: 'expo.out',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 85%',
+          once: true,
+        },
+      })
+    })
+  }, { scope: containerRef })
+
+  // Timeline connector line draw animation
+  useGSAP(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!containerRef.current) return
+    const q = gsap.utils.selector(containerRef.current)
+    const connectors = q('.connector-line')
+    connectors.forEach((line) => {
+      gsap.from(line, {
+        scaleX: 0,
+        duration: 0.6,
+        ease: 'expo.out',
+        transformOrigin: 'left center',
+        scrollTrigger: {
+          trigger: line,
+          start: 'top 85%',
+          once: true,
+        },
+      })
+    })
+  }, { scope: containerRef })
+
+  // Score counter animation
+  useGSAP(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!scoreRef.current) return
+    const nums = scoreRef.current.querySelectorAll('.score-num')
+    const targets = [70, 30, 100]
+    nums.forEach((el, i) => {
+      const target = targets[i] ?? 0
+      el.textContent = '0%'
+      const obj = { val: 0 }
+      gsap.to(obj, {
+        val: target,
+        duration: 1.2,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: scoreRef.current,
+          start: 'top 80%',
+          once: true,
+        },
+        onUpdate: () => {
+          el.textContent = Math.round(obj.val) + '%'
+        },
+      })
+    })
+  }, { scope: scoreRef })
+
+  return (
+    <div ref={containerRef}>
+      <NavBar />
+
+      {/* ===== Hero Section — Split: text left, visual right ===== */}
+      <section
+        className="min-h-[100dvh] flex items-center px-6 pt-16 relative overflow-hidden"
+        style={{ background: 'var(--color-bg)' }}
+      >
+        {/* Subtle gradient backdrop */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: 'radial-gradient(ellipse 80% 50% at 70% -20%, rgba(86, 69, 212, 0.08), transparent)',
+          }}
+        />
+
+        <div className="section-inner w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center relative">
+          {/* Left: Text */}
+          <div>
+            <h1
+              ref={heroTitleRef}
+              className="font-bold mb-4"
+              style={{
+                fontSize: 'clamp(2.5rem, 6vw, 4.5rem)',
+                color: 'var(--color-text)',
+                letterSpacing: '-0.04em',
+                lineHeight: 1.05,
+                textWrap: 'balance',
+              }}
+            >
+              智学星球
+            </h1>
+            <p
+              ref={heroSubRef}
+              className="mb-3 font-medium"
+              style={{
+                fontSize: 'clamp(1.125rem, 2.5vw, 1.5rem)',
+                color: 'var(--color-primary)',
+              }}
+            >
+              AI 驱动的个性化学习平台
+            </p>
+            <p
+              ref={heroDescRef}
+              className="mb-10"
+              style={{
+                color: 'var(--color-text-secondary)',
+                fontSize: '19px',
+                lineHeight: 1.6,
+                maxWidth: '480px',
+              }}
+            >
+              8 门 AI 课程、智能导师实时答疑、坐姿检测考试系统，让每个学生都有专属的学习节奏。
+            </p>
+            <div ref={heroBtnsRef} className="flex flex-col sm:flex-row items-start gap-3">
+              <Link to="/login" className="btn-primary">
+                进入学习
+                <ArrowRight size={16} />
+              </Link>
+              <Link to="/login" className="btn-secondary">
+                了解课程
+              </Link>
+            </div>
+          </div>
+
+          {/* Right: Geometric visual with GSAP animations */}
+          <div ref={heroVisualRef} className="hidden lg:flex items-center justify-center">
+            <svg ref={svgRef} viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full max-w-[380px]">
+              {/* Large orbiting ring */}
+              <circle cx="200" cy="200" r="160" stroke="var(--color-border-light)" strokeWidth="1" />
+              <circle className="ring-dashed" cx="200" cy="200" r="110" stroke="var(--color-border-light)" strokeWidth="1" strokeDasharray="4 8" />
+              {/* Central node */}
+              <circle cx="200" cy="200" r="48" fill="rgba(86, 69, 212, 0.06)" stroke="var(--color-primary)" strokeWidth="1.5" />
+              <circle className="center-glow" cx="200" cy="200" r="18" fill="var(--color-primary)" opacity="0.9" />
+              {/* Satellite nodes */}
+              <circle className="sat-1" cx="200" cy="40" r="10" fill="rgba(86, 69, 212, 0.15)" stroke="var(--color-primary)" strokeWidth="1" />
+              <circle className="sat-2" cx="340" cy="240" r="10" fill="rgba(86, 69, 212, 0.15)" stroke="var(--color-primary)" strokeWidth="1" />
+              <circle className="sat-3" cx="80" cy="300" r="10" fill="rgba(86, 69, 212, 0.15)" stroke="var(--color-primary)" strokeWidth="1" />
+              {/* Connection lines */}
+              <line x1="200" y1="152" x2="200" y2="50" stroke="var(--color-primary)" strokeWidth="0.8" opacity="0.3" />
+              <line x1="240" y1="230" x2="330" y2="240" stroke="var(--color-primary)" strokeWidth="0.8" opacity="0.3" />
+              <line x1="160" y1="230" x2="90" y2="300" stroke="var(--color-primary)" strokeWidth="0.8" opacity="0.3" />
+              {/* Decorative small dots */}
+              <circle cx="320" cy="100" r="4" fill="var(--color-primary)" opacity="0.15" />
+              <circle cx="100" cy="140" r="3" fill="var(--color-primary)" opacity="0.12" />
+              <circle cx="300" cy="340" r="3.5" fill="var(--color-primary)" opacity="0.12" />
+              {/* Orbiting accent arc */}
+              <path className="ring-arc" d="M 200 40 A 160 160 0 0 1 340 240" stroke="var(--color-primary)" strokeWidth="1.5" strokeLinecap="round" opacity="0.2" fill="none" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== How it works — Timeline ===== */}
+      <section
+        className="section-lg relative overflow-hidden reveal-section"
+        style={{ background: 'var(--color-surface-inverse)' }}
+      >
+        <div className="section-inner">
+          <div className="text-center mb-16">
+            <h2
+              className="font-semibold mb-3"
+              style={{
+                fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
+                color: 'var(--color-text-inverse)',
+                letterSpacing: '-0.02em',
+                textWrap: 'balance',
+              }}
+            >
+              三步开启智能学习
+            </h2>
+            <p style={{ color: 'var(--color-text-inverse-secondary)', fontSize: '17px', maxWidth: '400px', margin: '0 auto' }}>
+              从对话到测评，AI 全程陪伴你的学习旅程
+            </p>
+          </div>
+
+          {/* Horizontal timeline: connected nodes */}
+          <div className="flex flex-col md:flex-row items-center md:items-start justify-center gap-8 md:gap-0 relative">
+            {steps.map((step, i) => {
+              const Icon = step.icon
+              return (
+                <div key={i} className="flex flex-col md:flex-row items-center relative">
+                  <div className="flex flex-col items-center text-center max-w-[240px]">
+                    <div
+                      className="w-14 h-14 rounded-full flex items-center justify-center mb-4"
+                      style={{ background: 'rgba(86, 69, 212, 0.2)', border: '2px solid rgba(86, 69, 212, 0.4)' }}
+                    >
+                      <Icon size={24} style={{ color: 'var(--color-primary)' }} />
+                    </div>
+                    <h3 className="text-base font-semibold mb-1.5" style={{ color: 'var(--color-text-inverse)' }}>{step.title}</h3>
+                    <p className="text-sm leading-relaxed" style={{ color: 'var(--color-text-inverse-secondary)' }}>{step.desc}</p>
+                  </div>
+                  {/* Connector line */}
+                  {i < steps.length - 1 && (
+                    <div
+                      className="connector-line hidden md:block w-24 lg:w-32 h-px mx-4 shrink-0"
+                      style={{ background: 'rgba(86, 69, 212, 0.3)', marginTop: '28px' }}
+                    />
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ===== Courses Section — Bento Grid ===== */}
+      <section className="section-lg reveal-section" style={{ background: 'var(--color-bg)' }}>
+        <div className="section-inner">
+          <div className="mb-14">
+            <h2
+              className="font-semibold mb-3"
+              style={{
+                fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
+                color: 'var(--color-text)',
+                letterSpacing: '-0.02em',
+              }}
+            >
+              8 门课程，从入门到前沿
+            </h2>
+            <p style={{ color: 'var(--color-text-secondary)', fontSize: '17px', maxWidth: '400px' }}>
+              涵盖 Python 基础到大模型应用的完整 AI 学习路径
+            </p>
+          </div>
+
+          {/* Bento-style grid: varied card sizes */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {courses.map((course, i) => {
+              const Icon = course.icon
+              const isWide = i < 2
+              return (
+                <div
+                  key={i}
+                  className={`group card-hoverable rounded-2xl p-6 ${isWide ? 'lg:col-span-2' : ''}`}
+                  style={{ background: 'var(--color-bg-secondary)' }}
+                >
+                  <div className="flex items-start justify-between mb-4">
+                    <div
+                      className="w-11 h-11 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-105"
+                      style={{ background: 'rgba(86, 69, 212, 0.08)' }}
+                    >
+                      <Icon size={22} style={{ color: 'var(--color-primary)' }} />
+                    </div>
+                    <span className="badge badge-muted">{course.level}</span>
+                  </div>
+                  <h3 className={`font-semibold mb-1.5 ${isWide ? 'text-base' : 'text-[15px]'}`} style={{ color: 'var(--color-text)' }}>{course.title}</h3>
+                  <p className={`leading-relaxed ${isWide ? 'text-sm' : 'text-xs'}`} style={{ color: 'var(--color-text-secondary)' }}>{course.desc}</p>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ===== AI Tutor Section — Split Layout ===== */}
+      <section className="section-lg reveal-section" style={{ background: 'var(--color-bg-secondary)' }}>
+        <div className="section-inner">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+            {/* Left: Heading */}
+            <div>
+              <h2
+                className="font-semibold mb-4"
+                style={{
+                  fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
+                  color: 'var(--color-text)',
+                  letterSpacing: '-0.02em',
+                  textWrap: 'balance',
+                }}
+              >
+                随时提问，即时解答
+              </h2>
+              <p style={{ color: 'var(--color-text-secondary)', fontSize: '17px', maxWidth: '400px', lineHeight: 1.7 }}>
+                学习过程中随时向 AI 导师提问，获得针对性的讲解和学习建议。无论是课程中的难点，还是考前的重点梳理，AI 导师都能帮你搞定。
+              </p>
+            </div>
+
+            {/* Right: Feature list */}
+            <div className="space-y-4">
+              {aiTutorFeatures.map((feat, i) => {
+                const Icon = feat.icon
+                return (
+                  <div
+                    key={i}
+                    className="group card-hoverable flex gap-4 rounded-2xl p-5"
+                    style={{ background: 'var(--color-bg)' }}
+                  >
+                    <div
+                      className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-105"
+                      style={{ background: 'rgba(86, 69, 212, 0.08)' }}
+                    >
+                      <Icon size={20} style={{ color: 'var(--color-primary)' }} />
+                    </div>
+                    <div>
+                      <h3 className="text-[15px] font-semibold mb-1" style={{ color: 'var(--color-text)' }}>{feat.title}</h3>
+                      <p className="text-sm leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>{feat.desc}</p>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== Exam System Section — Centered Showcase ===== */}
+      <section className="section-lg relative overflow-hidden reveal-section" style={{ background: 'var(--color-bg)' }}>
+        {/* Subtle accent glow */}
+        <div
+          className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] pointer-events-none"
+          style={{ background: 'radial-gradient(ellipse at center, rgba(86, 69, 212, 0.04), transparent 70%)' }}
+        />
+
+        <div className="section-inner relative">
+          <div className="text-center mb-14">
+            <h2
+              className="font-semibold mb-3"
+              style={{
+                fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
+                color: 'var(--color-text)',
+                letterSpacing: '-0.02em',
+                textWrap: 'balance',
+              }}
+            >
+              不只是做题，更是全面评估
+            </h2>
+            <p style={{ color: 'var(--color-text-secondary)', fontSize: '17px', maxWidth: '440px', margin: '0 auto' }}>
+              融合坐姿检测与多维评分，让每次考试都成为了解自己的机会
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {examFeatures.map((feat, i) => {
+              const Icon = feat.icon
+              return (
+                <div
+                  key={i}
+                  className="group card-hoverable text-center rounded-2xl p-6"
+                  style={{ background: 'var(--color-bg-secondary)' }}
+                >
+                  <div
+                    className="w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-5 transition-transform duration-300 group-hover:scale-105"
+                    style={{ background: 'rgba(86, 69, 212, 0.08)' }}
+                  >
+                    <Icon size={24} style={{ color: 'var(--color-primary)' }} />
+                  </div>
+                  <h3 className="text-[15px] font-semibold mb-1.5" style={{ color: 'var(--color-text)' }}>{feat.title}</h3>
+                  <p className="text-sm leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>{feat.desc}</p>
+                </div>
+              )
+            })}
+          </div>
+
+          {/* Score formula card */}
+          <div className="mt-12 max-w-lg mx-auto" ref={scoreRef}>
+            <div
+              className="rounded-2xl p-6"
+              style={{
+                background: 'var(--color-bg-secondary)',
+                border: '1px solid var(--color-border-light)',
+              }}
+            >
+              <p className="text-xs font-medium mb-4" style={{ color: 'var(--color-text-muted)' }}>综合评分公式</p>
+              <div className="flex items-center gap-3">
+                <div className="flex-1 text-center px-3 py-3 rounded-xl" style={{ background: 'var(--color-bg)' }}>
+                  <p className="text-xs mb-1" style={{ color: 'var(--color-text-secondary)' }}>考试成绩</p>
+                  <p className="score-num text-xl font-bold" style={{ color: 'var(--color-primary)' }}>70%</p>
+                </div>
+                <span className="text-sm font-medium" style={{ color: 'var(--color-text-muted)' }}>+</span>
+                <div className="flex-1 text-center px-3 py-3 rounded-xl" style={{ background: 'var(--color-bg)' }}>
+                  <p className="text-xs mb-1" style={{ color: 'var(--color-text-secondary)' }}>坐姿分数</p>
+                  <p className="score-num text-xl font-bold" style={{ color: 'var(--color-primary)' }}>30%</p>
+                </div>
+                <span className="text-sm font-medium" style={{ color: 'var(--color-text-muted)' }}>=</span>
+                <div
+                  className="flex-1 text-center px-3 py-3 rounded-xl"
+                  style={{ background: 'var(--color-primary)' }}
+                >
+                  <p className="text-xs mb-1" style={{ color: 'rgba(255,255,255,0.7)' }}>综合评分</p>
+                  <p className="score-num text-xl font-bold text-white">100%</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== CTA Section ===== */}
+      <section
+        className="section-lg relative overflow-hidden reveal-section"
+        style={{ background: 'var(--color-surface-inverse)' }}
+      >
+        {/* Gradient accent */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: 'radial-gradient(ellipse 60% 50% at 50% 100%, rgba(86, 69, 212, 0.15), transparent)',
+          }}
+        />
+
+        <div className="max-w-2xl mx-auto text-center px-6 relative">
+          <h2
+            className="font-semibold mb-4"
+            style={{
+              fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
+              color: 'var(--color-text-inverse)',
+              letterSpacing: '-0.02em',
+              textWrap: 'balance',
+            }}
+          >
+            开始你的个性化学习之旅
+          </h2>
+          <p className="mb-8" style={{ color: 'var(--color-text-inverse-secondary)', fontSize: '17px', maxWidth: '400px', margin: '0 auto 2rem' }}>
+            让 AI 为你量身定制学习方案，高效掌握人工智能知识
+          </p>
+          <Link to="/login" className="btn-inverse">
+            立即开始
+            <ArrowRight size={16} />
+          </Link>
+        </div>
+      </section>
+
+      {/* ===== Footer ===== */}
+      <footer
+        className="border-t px-6 py-5"
+        style={{ background: 'var(--color-bg)', borderColor: 'var(--color-border-light)' }}
+      >
+        <div className="max-w-[1080px] mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-sm">
+            <Zap size={14} style={{ color: 'var(--color-primary)' }} />
+            <span className="font-medium" style={{ color: 'var(--color-text)' }}>智学星球</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  )
+}
