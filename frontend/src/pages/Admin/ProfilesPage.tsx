@@ -148,7 +148,7 @@ export default function ProfilesPage() {
                               </span>
                               <span className="text-[10px] px-1.5 py-0.5 rounded-full" style={{
                                 background: dim.confidence >= 0.7 ? 'var(--color-tint-mint)' : 'var(--color-tint-peach)',
-                                color: dim.confidence >= 0.7 ? 'var(--color-success)' : '#dd5b00',
+                                color: dim.confidence >= 0.7 ? 'var(--color-success-text)' : 'var(--color-warning-text)',
                               }}>
                                 置信度 {Math.round(dim.confidence * 100)}%
                               </span>

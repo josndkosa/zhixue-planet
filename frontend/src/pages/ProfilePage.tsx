@@ -178,10 +178,10 @@ export default function ProfilePage() {
   }
 
   const statCards = [
-    { icon: Clock, label: '总学习时长', value: formatLearningTime(totalTime), color: '#5645d4', tint: 'var(--color-tint-lavender)' },
-    { icon: GraduationCap, label: '已学课程', value: `${coursesCount} 节`, color: '#cc785c', tint: 'var(--color-tint-peach)' },
-    { icon: Calendar, label: '学习天数', value: `${learningDays} 天`, color: '#2a9d99', tint: 'var(--color-tint-sky)' },
-    { icon: BookOpen, label: '学习资源', value: String(report?.total_resources || 0), color: '#1aae39', tint: 'var(--color-tint-mint)' },
+    { icon: Clock, label: '总学习时长', value: formatLearningTime(totalTime), color: 'var(--color-chart-1)', tint: 'var(--color-tint-lavender)' },
+    { icon: GraduationCap, label: '已学课程', value: `${coursesCount} 节`, color: 'var(--color-chart-5)', tint: 'var(--color-tint-peach)' },
+    { icon: Calendar, label: '学习天数', value: `${learningDays} 天`, color: 'var(--color-chart-2)', tint: 'var(--color-tint-sky)' },
+    { icon: BookOpen, label: '学习资源', value: String(report?.total_resources || 0), color: 'var(--color-success)', tint: 'var(--color-tint-mint)' },
   ]
 
   if (loading) {
@@ -367,7 +367,7 @@ export default function ProfilePage() {
           {/* 学习画像雷达图 */}
           <div className="card">
             <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
-              <Brain size={18} style={{ color: '#5645d4' }} />
+              <Brain size={18} style={{ color: 'var(--color-chart-1)' }} />
               学习画像
             </h3>
             {profileDimensions.length > 0 ? (() => {
@@ -388,7 +388,7 @@ export default function ProfilePage() {
                         <PolarGrid stroke="var(--color-border)" />
                         <PolarAngleAxis dataKey="dimension" tick={{ fill: 'var(--color-text-secondary)', fontSize: 11 }} />
                         <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} />
-                        <Radar name="置信度" dataKey="score" stroke="#5645d4" fill="#5645d4" fillOpacity={0.15} />
+                        <Radar name="置信度" dataKey="score" stroke="var(--color-chart-1)" fill="var(--color-chart-1)" fillOpacity={0.15} />
                         <Tooltip
                           content={({ payload }) => {
                             if (!payload?.length) return null
@@ -397,7 +397,7 @@ export default function ProfilePage() {
                               <div className="rounded-lg px-3 py-2 text-xs shadow-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
                                 <p className="font-medium mb-1" style={{ color: 'var(--color-text)' }}>{d.dimension}</p>
                                 <p style={{ color: 'var(--color-text-secondary)' }}>{d.value}</p>
-                                <p style={{ color: '#5645d4' }}>置信度: {d.score}%</p>
+                                <p style={{ color: 'var(--color-primary)' }}>置信度: {d.score}%</p>
                               </div>
                             )
                           }}
@@ -410,7 +410,7 @@ export default function ProfilePage() {
                       <div key={item.dimension} className="flex items-center gap-3">
                         <span className="text-xs w-16 shrink-0" style={{ color: 'var(--color-text-secondary)' }}>{item.dimension}</span>
                         <div className="flex-1 h-1.5 rounded-full" style={{ background: 'var(--color-border)' }}>
-                          <div className="h-full rounded-full transition-all duration-500" style={{ width: `${item.score}%`, background: '#5645d4' }} />
+                          <div className="h-full rounded-full transition-all duration-500" style={{ width: `${item.score}%`, background: 'var(--color-primary)' }} />
                         </div>
                         <span className="text-xs truncate max-w-[120px]" style={{ color: 'var(--color-text-muted)' }} title={item.value}>{item.value}</span>
                       </div>
@@ -673,7 +673,7 @@ export default function ProfilePage() {
                     />
                   </div>
                   {passwordMsg && (
-                    <p className="text-xs" style={{ color: passwordMsg.includes('成功') ? '#2e7d32' : '#c62828' }}>
+                    <p className="text-xs" style={{ color: passwordMsg.includes('成功') ? 'var(--color-success-text)' : 'var(--color-danger-text)' }}>
                       {passwordMsg}
                     </p>
                   )}

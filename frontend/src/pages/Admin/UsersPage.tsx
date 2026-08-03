@@ -104,7 +104,7 @@ export default function UsersPage() {
           }}>
             {u.is_active ? '正常' : '禁用'}
           </span>
-          {u.is_admin && <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: '#e03131', color: '#fff' }}>管理员</span>}
+          {u.is_admin && <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: 'var(--color-danger)', color: '#fff' }}>管理员</span>}
         </div>
       ),
     },
@@ -117,7 +117,7 @@ export default function UsersPage() {
             <Edit2 size={14} />
           </button>
           <button onClick={() => { setResetUser(u); setNewPassword('') }}
-            className="p-1.5 rounded-md transition-colors" style={{ color: '#dd5b00' }} title="重置密码">
+            className="p-1.5 rounded-md transition-colors" style={{ color: 'var(--color-warning)' }} title="重置密码">
             <Key size={14} />
           </button>
           <button onClick={() => handleViewExam(u)}
@@ -258,7 +258,7 @@ export default function UsersPage() {
                             <YAxis domain={[0, 100]} tick={{ fill: 'var(--color-text-muted)', fontSize: 10 }} />
                             <Tooltip contentStyle={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)', borderRadius: 8, fontSize: 12 }} />
                             <Area type="monotone" dataKey="score" name="综合分" stroke="var(--color-primary)" fill="url(#gradTrend)" strokeWidth={2} />
-                            <Area type="monotone" dataKey="exam" name="考试分" stroke="#1aae39" fill="none" strokeWidth={1.5} strokeDasharray="4 4" />
+                            <Area type="monotone" dataKey="exam" name="考试分" stroke="var(--color-success)" fill="none" strokeWidth={1.5} strokeDasharray="4 4" />
                           </AreaChart>
                         </ResponsiveContainer>
                       </div>

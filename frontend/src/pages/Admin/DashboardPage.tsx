@@ -3,7 +3,17 @@ import { Users, BookOpen, HelpCircle, MessageSquare, TrendingUp, BarChart3 } fro
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, AreaChart, Area } from 'recharts'
 import { adminAPI } from '../../services/api'
 
-const COLORS = ['#5645d4', '#2a9d99', '#dd5b00', '#e03131', '#1aae39', '#d4a035', '#e05090', '#3572A5']
+// 前 5 位用统一图表色板（相邻不同色系），第 6-8 位为超出色板时的补充色
+const COLORS = [
+  'var(--color-chart-1)',
+  'var(--color-chart-2)',
+  'var(--color-chart-3)',
+  'var(--color-chart-4)',
+  'var(--color-chart-5)',
+  'var(--color-success)',
+  'var(--color-warning)',
+  'var(--color-danger)',
+]
 
 export default function DashboardPage() {
   const [overview, setOverview] = useState<any>(null)
@@ -31,13 +41,14 @@ export default function DashboardPage() {
   }
 
   const statCards = overview ? [
-    { label: '总用户数', value: overview.total_users, icon: Users, color: '#5645d4' },
-    { label: '活跃用户', value: overview.active_users, icon: TrendingUp, color: '#1aae39' },
-    { label: '本周新增', value: overview.new_users_week, icon: Users, color: '#2a9d99' },
-    { label: '题库数量', value: overview.total_questions, icon: HelpCircle, color: '#dd5b00' },
-    { label: '课程数量', value: overview.total_courses, icon: BookOpen, color: '#d4a035' },
-    { label: '生成资源', value: overview.total_resources, icon: BarChart3, color: '#e05090' },
-    { label: '对话会话', value: overview.total_chat_sessions, icon: MessageSquare, color: '#3572A5' },
+    { label: '总用户数', value: overview.total_users, icon: Users, color: 'var(--color-chart-1)' },
+    { label: '活跃用户', value: overview.active_users, icon: TrendingUp, color: 'var(--color-success)' },
+    { label: '本周新增', value: overview.new_users_week, icon: Users, color: 'var(--color-chart-2)' },
+    { label: '题库数量', value: overview.total_questions, icon: HelpCircle, color: 'var(--color-warning)' },
+    { label: '课程数量', value: overview.total_courses, icon: BookOpen, color: 'var(--color-chart-3)' },
+    { label: '生成资源', value: overview.total_resources, icon: BarChart3, color: 'var(--color-chart-4)' },
+    // 原为 #3572A5 钢蓝，token 体系内无蓝色档，按 §5 色板循环取第 5 位（色相偏移，已在提交说明记录）
+    { label: '对话会话', value: overview.total_chat_sessions, icon: MessageSquare, color: 'var(--color-chart-5)' },
   ] : []
 
   const courseData = examStats?.by_course ? Object.entries(examStats.by_course).map(([name, count]) => ({ name, count })) : []
@@ -76,7 +87,7 @@ export default function DashboardPage() {
                   <XAxis dataKey="name" tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} />
                   <YAxis tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} />
                   <Tooltip contentStyle={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)', borderRadius: 8, fontSize: 12 }} />
-                  <Bar dataKey="count" fill="#5645d4" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="count" fill="var(--color-chart-1)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -113,20 +124,20 @@ export default function DashboardPage() {
                 <AreaChart data={trends.trend}>
                   <defs>
                     <linearGradient id="gradUsers" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#5645d4" stopOpacity={0.2} />
-                      <stop offset="95%" stopColor="#5645d4" stopOpacity={0} />
+                      <stop offset="5%" stopColor="var(--color-chart-1)" stopOpacity={0.2} />
+                      <stop offset="95%" stopColor="var(--color-chart-1)" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="gradSessions" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#2a9d99" stopOpacity={0.2} />
-                      <stop offset="95%" stopColor="#2a9d99" stopOpacity={0} />
+                      <stop offset="5%" stopColor="var(--color-chart-2)" stopOpacity={0.2} />
+                      <stop offset="95%" stopColor="var(--color-chart-2)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
                   <XAxis dataKey="date" tick={{ fill: 'var(--color-text-muted)', fontSize: 10 }} tickFormatter={(v: string) => v.slice(5)} />
                   <YAxis tick={{ fill: 'var(--color-text-muted)', fontSize: 10 }} />
                   <Tooltip contentStyle={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)', borderRadius: 8, fontSize: 12 }} />
-                  <Area type="monotone" dataKey="new_users" name="新增用户" stroke="#5645d4" fill="url(#gradUsers)" strokeWidth={2} />
-                  <Area type="monotone" dataKey="chat_sessions" name="对话数" stroke="#2a9d99" fill="url(#gradSessions)" strokeWidth={2} />
+                  <Area type="monotone" dataKey="new_users" name="新增用户" stroke="var(--color-chart-1)" fill="url(#gradUsers)" strokeWidth={2} />
+                  <Area type="monotone" dataKey="chat_sessions" name="对话数" stroke="var(--color-chart-2)" fill="url(#gradSessions)" strokeWidth={2} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -147,8 +158,8 @@ export default function DashboardPage() {
                     <XAxis dataKey="course" tick={{ fill: 'var(--color-text-muted)', fontSize: 10 }} />
                     <YAxis domain={[0, 100]} tick={{ fill: 'var(--color-text-muted)', fontSize: 10 }} />
                     <Tooltip contentStyle={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)', borderRadius: 8, fontSize: 12 }} />
-                    <Bar dataKey="avg_score" name="平均分" fill="#5645d4" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="pass_rate" name="及格率%" fill="#1aae39" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="avg_score" name="平均分" fill="var(--color-chart-1)" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="pass_rate" name="及格率%" fill="var(--color-chart-2)" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

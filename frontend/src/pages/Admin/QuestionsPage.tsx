@@ -130,15 +130,15 @@ export default function QuestionsPage() {
     { key: 'type', title: '类型', render: (q: QuestionItem) => (
       <span className="text-xs px-2 py-0.5 rounded-full" style={{
         background: q.type === 'choice' ? 'var(--color-tint-sky)' : q.type === 'truefalse' ? 'var(--color-tint-peach)' : 'var(--color-tint-mint)',
-        color: q.type === 'choice' ? '#2a9d99' : q.type === 'truefalse' ? '#dd5b00' : '#1aae39',
+        color: q.type === 'choice' ? 'var(--agent-resource-ink)' : q.type === 'truefalse' ? 'var(--color-warning-text)' : 'var(--color-success-text)',
       }}>
         {q.type === 'choice' ? '选择' : q.type === 'truefalse' ? '判断' : '简答'}
       </span>
     )},
     { key: 'difficulty', title: '难度', render: (q: QuestionItem) => (
       <span className="text-xs px-2 py-0.5 rounded-full" style={{
-        background: q.difficulty === 'easy' ? '#d9f3e1' : q.difficulty === 'medium' ? '#fff3d4' : '#fde0ec',
-        color: q.difficulty === 'easy' ? '#1aae39' : q.difficulty === 'medium' ? '#dd5b00' : '#e03131',
+        background: q.difficulty === 'easy' ? 'var(--color-tint-mint)' : q.difficulty === 'medium' ? 'var(--color-tint-yellow)' : 'var(--color-tint-rose)',
+        color: q.difficulty === 'easy' ? 'var(--color-success-text)' : q.difficulty === 'medium' ? 'var(--color-warning-text)' : 'var(--color-danger-text)',
       }}>
         {q.difficulty === 'easy' ? '简单' : q.difficulty === 'medium' ? '中等' : '困难'}
       </span>

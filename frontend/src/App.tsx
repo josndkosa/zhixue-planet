@@ -130,7 +130,7 @@ function App() {
   if (checking) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--color-bg)' }}>
-        <div className="w-8 h-8 border-3 border-[var(--color-border)] border-t-[#5645d4] rounded-full animate-spin" />
+        <div className="w-8 h-8 border-3 border-[var(--color-border)] border-t-[var(--color-primary)] rounded-full animate-spin" />
       </div>
     )
   }

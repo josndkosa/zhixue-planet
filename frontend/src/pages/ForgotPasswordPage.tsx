@@ -42,15 +42,15 @@ export default function ForgotPasswordPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4" style={{ background: '#f6f5f4' }}>
+      <div className="min-h-screen flex items-center justify-center px-4" style={{ background: 'var(--color-bg-secondary)' }}>
         <div className="relative w-full max-w-md">
           <div className="bg-white rounded-xl border border-[var(--color-border)] p-8 text-center">
-            <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: '#d9f3e1' }}>
-              <CheckCircle size={32} style={{ color: '#1aae39' }} />
+            <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: 'var(--color-tint-mint)' }}>
+              <CheckCircle size={32} style={{ color: 'var(--color-success-text)' }} />
             </div>
-            <h2 className="text-xl font-semibold mb-2" style={{ color: '#37352f' }}>密码重置成功</h2>
-            <p className="text-sm mb-6" style={{ color: '#5d5b54' }}>
-              账号 <span className="font-medium" style={{ color: '#37352f' }}>{username}</span> 的密码已更新
+            <h2 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>密码重置成功</h2>
+            <p className="text-sm mb-6" style={{ color: 'var(--color-text-secondary)' }}>
+              账号 <span className="font-medium" style={{ color: 'var(--color-text)' }}>{username}</span> 的密码已更新
             </p>
             <button
               onClick={() => navigate('/login', { replace: true })}
@@ -66,36 +66,36 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden px-4" style={{ background: '#f6f5f4' }}>
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden px-4" style={{ background: 'var(--color-bg-secondary)' }}>
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-20 left-[15%] w-4 h-4 rounded-full opacity-60" style={{ background: '#e6e0f5' }} />
-        <div className="absolute bottom-32 right-[20%] w-3 h-3 rounded-full opacity-60" style={{ background: '#fef7d6' }} />
+        <div className="absolute top-20 left-[15%] w-4 h-4 rounded-full opacity-60" style={{ background: 'var(--color-tint-lavender)' }} />
+        <div className="absolute bottom-32 right-[20%] w-3 h-3 rounded-full opacity-60" style={{ background: 'var(--color-tint-yellow)' }} />
       </div>
 
       <div className="relative w-full max-w-md">
         <Link to="/" className="text-center mb-8 block">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl mb-4" style={{ background: '#e6e0f5' }}>
-            <Zap size={28} style={{ color: '#5645d4' }} />
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl mb-4" style={{ background: 'var(--color-tint-lavender)' }}>
+            <Zap size={28} style={{ color: 'var(--color-primary)' }} />
           </div>
-          <h1 className="text-3xl font-semibold" style={{ color: '#37352f' }}>智学星球</h1>
-          <p className="text-sm mt-2" style={{ color: '#a4a097' }}>重置你的密码</p>
+          <h1 className="text-3xl font-semibold" style={{ color: 'var(--color-text)' }}>智学星球</h1>
+          <p className="text-sm mt-2" style={{ color: 'var(--color-text-muted)' }}>重置你的密码</p>
         </Link>
 
         <div className="bg-white rounded-xl border border-[var(--color-border)] p-8">
           <div className="flex items-center gap-2 mb-6">
-            <KeyRound size={18} style={{ color: '#5645d4' }} />
-            <h2 className="text-lg font-semibold" style={{ color: '#37352f' }}>找回密码</h2>
+            <KeyRound size={18} style={{ color: 'var(--color-primary)' }} />
+            <h2 className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>找回密码</h2>
           </div>
 
           {error && (
-            <div className="mb-4 px-4 py-3 rounded-lg text-sm" style={{ background: '#fde0ec', color: '#e03131' }}>
+            <div className="mb-4 px-4 py-3 rounded-lg text-sm" style={{ background: 'var(--color-danger-tint)', color: 'var(--color-danger-text)' }}>
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit}>
             <div className="mb-4">
-              <label className="block text-xs font-medium mb-2" style={{ color: '#5d5b54' }}>用户名</label>
+              <label className="block text-xs font-medium mb-2" style={{ color: 'var(--color-text-secondary)' }}>用户名</label>
               <input
                 type="text"
                 value={username}
@@ -106,7 +106,7 @@ export default function ForgotPasswordPage() {
             </div>
 
             <div className="mb-4">
-              <label className="block text-xs font-medium mb-2" style={{ color: '#5d5b54' }}>新密码</label>
+              <label className="block text-xs font-medium mb-2" style={{ color: 'var(--color-text-secondary)' }}>新密码</label>
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -119,7 +119,7 @@ export default function ForgotPasswordPage() {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors"
-                  style={{ color: '#a4a097' }}
+                  style={{ color: 'var(--color-text-muted)' }}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -127,7 +127,7 @@ export default function ForgotPasswordPage() {
             </div>
 
             <div className="mb-6">
-              <label className="block text-xs font-medium mb-2" style={{ color: '#5d5b54' }}>确认新密码</label>
+              <label className="block text-xs font-medium mb-2" style={{ color: 'var(--color-text-secondary)' }}>确认新密码</label>
               <input
                 type="password"
                 value={confirmPassword}
@@ -153,9 +153,9 @@ export default function ForgotPasswordPage() {
             </button>
           </form>
 
-          <p className="mt-5 text-center text-sm" style={{ color: '#a4a097' }}>
+          <p className="mt-5 text-center text-sm" style={{ color: 'var(--color-text-muted)' }}>
             想起密码了？{' '}
-            <Link to="/login" style={{ color: '#5645d4' }}>去登录</Link>
+            <Link to="/login" style={{ color: 'var(--color-primary)' }}>去登录</Link>
           </p>
         </div>
       </div>

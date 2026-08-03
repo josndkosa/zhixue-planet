@@ -10,9 +10,9 @@ import { addLearningTime, addLearningRecord } from '../utils/learningTime'
 import { useStore } from '../store/useStore'
 
 const levelBadgeColors: Record<string, { bg: string; text: string }> = {
-  '入门': { bg: '#e8f5e9', text: '#2e7d32' },
-  '中级': { bg: '#fff3e0', text: '#e65100' },
-  '高级': { bg: '#fce4ec', text: '#c62828' },
+  '入门': { bg: 'var(--color-tint-mint)', text: 'var(--color-success-text)' },
+  '中级': { bg: 'var(--color-tint-yellow)', text: 'var(--color-warning-text)' },
+  '高级': { bg: 'var(--color-tint-rose)', text: 'var(--color-danger-text)' },
 }
 
 export default function LessonDetail() {
@@ -75,7 +75,7 @@ export default function LessonDetail() {
       <Link
         to="/learning"
         className="inline-flex items-center gap-2 text-sm mb-6 hover:underline transition-colors"
-        style={{ color: '#5645d4' }}
+        style={{ color: 'var(--color-primary)' }}
       >
         <ArrowLeft size={16} />
         返回学习中心
@@ -98,8 +98,8 @@ export default function LessonDetail() {
           <span
             className="text-xs px-2 py-0.5 rounded-full font-medium"
             style={{
-              background: levelBadgeColors[lesson.level]?.bg || '#f6f5f4',
-              color: levelBadgeColors[lesson.level]?.text || '#5d5b54',
+              background: levelBadgeColors[lesson.level]?.bg || 'var(--color-tint-gray)',
+              color: levelBadgeColors[lesson.level]?.text || 'var(--color-text-secondary)',
             }}
           >
             {lesson.level}
@@ -163,7 +163,7 @@ export default function LessonDetail() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-white"
-                    style={{ background: '#5645d4' }}
+                    style={{ background: 'var(--color-primary)' }}
                   >
                     <Globe size={14} /> 前往原文学习
                   </a>

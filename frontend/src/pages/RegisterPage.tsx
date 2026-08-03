@@ -53,37 +53,37 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden px-4 py-8" style={{ background: '#f6f5f4' }}>
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden px-4 py-8" style={{ background: 'var(--color-bg-secondary)' }}>
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-20 left-[15%] w-4 h-4 rounded-full opacity-60" style={{ background: '#e6e0f5' }} />
-        <div className="absolute top-40 right-[20%] w-3 h-3 rounded-full opacity-60" style={{ background: '#d9f3e1' }} />
-        <div className="absolute bottom-32 left-[25%] w-3.5 h-3.5 rounded-full opacity-60" style={{ background: '#ffe8d4' }} />
+        <div className="absolute top-20 left-[15%] w-4 h-4 rounded-full opacity-60" style={{ background: 'var(--color-tint-lavender)' }} />
+        <div className="absolute top-40 right-[20%] w-3 h-3 rounded-full opacity-60" style={{ background: 'var(--color-tint-mint)' }} />
+        <div className="absolute bottom-32 left-[25%] w-3.5 h-3.5 rounded-full opacity-60" style={{ background: 'var(--color-tint-peach)' }} />
       </div>
 
       <div className="relative w-full max-w-md">
         <Link to="/" className="text-center mb-8 block">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl mb-4" style={{ background: '#e6e0f5' }}>
-            <Zap size={28} style={{ color: '#5645d4' }} />
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl mb-4" style={{ background: 'var(--color-tint-lavender)' }}>
+            <Zap size={28} style={{ color: 'var(--color-primary)' }} />
           </div>
-          <h1 className="text-3xl font-semibold" style={{ color: '#37352f' }}>智学星球</h1>
-          <p className="text-sm mt-2" style={{ color: '#a4a097' }}>创建你的学习账号</p>
+          <h1 className="text-3xl font-semibold" style={{ color: 'var(--color-text)' }}>智学星球</h1>
+          <p className="text-sm mt-2" style={{ color: 'var(--color-text-muted)' }}>创建你的学习账号</p>
         </Link>
 
         <div className="bg-white rounded-xl border border-[var(--color-border)] p-8">
           <div className="flex items-center gap-2 mb-6">
-            <UserPlus size={18} style={{ color: '#5645d4' }} />
-            <h2 className="text-lg font-semibold" style={{ color: '#37352f' }}>注册账号</h2>
+            <UserPlus size={18} style={{ color: 'var(--color-primary)' }} />
+            <h2 className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>注册账号</h2>
           </div>
 
           {error && (
-            <div className="mb-4 px-4 py-3 rounded-lg text-sm" style={{ background: '#fde0ec', color: '#e03131' }}>
+            <div className="mb-4 px-4 py-3 rounded-lg text-sm" style={{ background: 'var(--color-danger-tint)', color: 'var(--color-danger-text)' }}>
               {error}
             </div>
           )}
 
           <form onSubmit={handleRegister}>
             <div className="mb-4">
-              <label className="block text-xs font-medium mb-2" style={{ color: '#5d5b54' }}>用户名 *</label>
+              <label className="block text-xs font-medium mb-2" style={{ color: 'var(--color-text-secondary)' }}>用户名 *</label>
               <input
                 type="text"
                 value={username}
@@ -94,7 +94,7 @@ export default function RegisterPage() {
             </div>
 
             <div className="mb-4">
-              <label className="block text-xs font-medium mb-2" style={{ color: '#5d5b54' }}>密码 *</label>
+              <label className="block text-xs font-medium mb-2" style={{ color: 'var(--color-text-secondary)' }}>密码 *</label>
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -107,7 +107,7 @@ export default function RegisterPage() {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors"
-                  style={{ color: '#a4a097' }}
+                  style={{ color: 'var(--color-text-muted)' }}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -115,7 +115,7 @@ export default function RegisterPage() {
             </div>
 
             <div className="mb-4">
-              <label className="block text-xs font-medium mb-2" style={{ color: '#5d5b54' }}>确认密码 *</label>
+              <label className="block text-xs font-medium mb-2" style={{ color: 'var(--color-text-secondary)' }}>确认密码 *</label>
               <input
                 type="password"
                 value={confirmPassword}
@@ -126,7 +126,7 @@ export default function RegisterPage() {
             </div>
 
             <div className="mb-4">
-              <label className="block text-xs font-medium mb-2" style={{ color: '#5d5b54' }}>邮箱 <span style={{ color: '#a4a097' }}>(选填)</span></label>
+              <label className="block text-xs font-medium mb-2" style={{ color: 'var(--color-text-secondary)' }}>邮箱 <span style={{ color: 'var(--color-text-muted)' }}>(选填)</span></label>
               <input
                 type="email"
                 value={email}
@@ -138,7 +138,7 @@ export default function RegisterPage() {
 
             <div className="grid grid-cols-2 gap-3 mb-6">
               <div>
-                <label className="block text-xs font-medium mb-2" style={{ color: '#5d5b54' }}>专业 <span style={{ color: '#a4a097' }}>(选填)</span></label>
+                <label className="block text-xs font-medium mb-2" style={{ color: 'var(--color-text-secondary)' }}>专业 <span style={{ color: 'var(--color-text-muted)' }}>(选填)</span></label>
                 <input
                   type="text"
                   value={major}
@@ -148,7 +148,7 @@ export default function RegisterPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-2" style={{ color: '#5d5b54' }}>年级 <span style={{ color: '#a4a097' }}>(选填)</span></label>
+                <label className="block text-xs font-medium mb-2" style={{ color: 'var(--color-text-secondary)' }}>年级 <span style={{ color: 'var(--color-text-muted)' }}>(选填)</span></label>
                 <input
                   type="text"
                   value={grade}
@@ -175,9 +175,9 @@ export default function RegisterPage() {
             </button>
           </form>
 
-          <p className="mt-5 text-center text-sm" style={{ color: '#a4a097' }}>
+          <p className="mt-5 text-center text-sm" style={{ color: 'var(--color-text-muted)' }}>
             已有账号？{' '}
-            <Link to="/login" style={{ color: '#5645d4' }}>去登录</Link>
+            <Link to="/login" style={{ color: 'var(--color-primary)' }}>去登录</Link>
           </p>
         </div>
       </div>

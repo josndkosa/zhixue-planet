@@ -335,7 +335,7 @@ export default function ExamPage() {
                 </span>
                 <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{
                   background: currentQ.type === 'choice' ? 'var(--color-tint-sky)' : currentQ.type === 'truefalse' ? 'var(--color-tint-peach)' : 'var(--color-tint-mint)',
-                  color: currentQ.type === 'choice' ? '#2a9d99' : currentQ.type === 'truefalse' ? '#dd5b00' : '#1aae39',
+                  color: currentQ.type === 'choice' ? 'var(--agent-resource-ink)' : currentQ.type === 'truefalse' ? 'var(--color-warning-text)' : 'var(--color-success-text)',
                 }}>
                   {currentQ.type === 'choice' ? '选择题' : currentQ.type === 'truefalse' ? '判断题' : '简答题'}
                 </span>

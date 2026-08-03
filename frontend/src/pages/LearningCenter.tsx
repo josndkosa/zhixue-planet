@@ -17,9 +17,9 @@ const courseColors: Record<string, string> = {
 }
 
 const levelBadgeColors: Record<string, { bg: string; text: string }> = {
-  '入门': { bg: '#e8f5e9', text: '#2e7d32' },
-  '中级': { bg: '#fff3e0', text: '#e65100' },
-  '高级': { bg: '#fce4ec', text: '#c62828' },
+  '入门': { bg: 'var(--color-tint-mint)', text: 'var(--color-success-text)' },
+  '中级': { bg: 'var(--color-tint-yellow)', text: 'var(--color-warning-text)' },
+  '高级': { bg: 'var(--color-tint-rose)', text: 'var(--color-danger-text)' },
 }
 
 export default function LearningCenter() {
@@ -45,15 +45,15 @@ export default function LearningCenter() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {[
-          { icon: BookOpen, label: '课程模块', value: `${courses.length}`, color: '#5645d4' },
-          { icon: FileText, label: '文档教程', value: `${totalDocs}`, color: '#cc785c' },
-          { icon: Video, label: '视频课程', value: `${totalVids}`, color: '#2a9d99' },
-          { icon: Clock, label: '总学习时长', value: formatLearningTime(getTotalLearningTime(userId)), color: '#1aae39' },
+          { icon: BookOpen, label: '课程模块', value: `${courses.length}`, color: 'var(--color-chart-1)', tint: 'var(--color-tint-lavender)' },
+          { icon: FileText, label: '文档教程', value: `${totalDocs}`, color: 'var(--color-chart-5)', tint: 'var(--color-tint-peach)' },
+          { icon: Video, label: '视频课程', value: `${totalVids}`, color: 'var(--color-chart-2)', tint: 'var(--color-tint-sky)' },
+          { icon: Clock, label: '总学习时长', value: formatLearningTime(getTotalLearningTime(userId)), color: 'var(--color-success)', tint: 'var(--color-tint-mint)' },
         ].map((stat) => {
           const Icon = stat.icon
           return (
             <div key={stat.label} className="rounded-xl p-4 flex items-center gap-4 border border-[var(--color-border)]" style={{ background: 'var(--color-bg-secondary)' }}>
-              <div className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0" style={{ background: `${stat.color}15` }}>
+              <div className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0" style={{ background: stat.tint }}>
                 <Icon size={20} style={{ color: stat.color }} />
               </div>
               <div>
@@ -145,10 +145,10 @@ function LessonItem({ lesson, color, isVideo, onClick }: { lesson: Lesson; color
         <div className="flex items-center gap-2 mt-1 flex-wrap">
           <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{lesson.duration}</span>
           <span className="text-xs px-1.5 py-0.5 rounded-full font-medium"
-            style={{ background: levelBadgeColors[lesson.level]?.bg || '#f6f5f4', color: levelBadgeColors[lesson.level]?.text || '#5d5b54' }}>
+            style={{ background: levelBadgeColors[lesson.level]?.bg || 'var(--color-tint-gray)', color: levelBadgeColors[lesson.level]?.text || 'var(--color-text-secondary)' }}>
             {lesson.level}
           </span>
-          <span className="text-xs px-1.5 py-0.5 rounded-full" style={{ background: '#f0f0ff', color: '#5645d4' }}>
+          <span className="text-xs px-1.5 py-0.5 rounded-full" style={{ background: 'var(--color-tint-lavender)', color: 'var(--color-info-text)' }}>
             {lesson.source}
           </span>
         </div>

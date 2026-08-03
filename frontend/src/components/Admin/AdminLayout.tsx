@@ -39,7 +39,7 @@ export default function AdminLayout() {
         <div className="flex items-center justify-between p-4 h-16 shrink-0" style={{ borderBottom: '1px solid var(--color-border)' }}>
           {!collapsed && (
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: '#e03131' }}>
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'var(--color-danger)' }}>
                 <Shield size={16} className="text-white" />
               </div>
               <span className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>管理后台</span>
@@ -112,7 +112,7 @@ export default function AdminLayout() {
             </button>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: '#e03131', color: '#fff' }}>管理员</span>
+            <span className="text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: 'var(--color-danger)', color: '#fff' }}>管理员</span>
             <span className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>{username}</span>
           </div>
         </header>

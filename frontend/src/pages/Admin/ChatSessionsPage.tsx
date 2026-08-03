@@ -18,9 +18,38 @@ const agentNames: Record<string, string> = {
   path: '路径规划师', tutor: '智能导师', evaluate: '评估分析师', system: '系统',
 }
 
-const agentColors: Record<string, string> = {
-  orchestrator: '#5645d4', profile: '#cc785c', resource: '#2a9d99',
-  path: '#1aae39', tutor: '#e03131', evaluate: '#dd5b00', system: '#888',
+// 三档取色，与 MessageBubble 同一套规则：
+// solid = 实底填充（白色图标画在上面，path 绿需换深档）
+// ink   = 文字/图标前景（随主题反向切换，两侧均过 AA）
+// tint  = 徽章浅底（原写法是 `${hex}15` 拼透明度后缀，var() 无法拼，改用 tint token）
+const agentSolid: Record<string, string> = {
+  orchestrator: 'var(--agent-orchestrator)',
+  profile: 'var(--agent-profile)',
+  resource: 'var(--agent-resource)',
+  path: 'var(--agent-path-deep)',
+  tutor: 'var(--agent-tutor)',
+  evaluate: 'var(--agent-evaluate)',
+  system: 'var(--color-text-muted)',
+}
+
+const agentInk: Record<string, string> = {
+  orchestrator: 'var(--agent-orchestrator-ink)',
+  profile: 'var(--agent-profile-ink)',
+  resource: 'var(--agent-resource-ink)',
+  path: 'var(--agent-path-ink)',
+  tutor: 'var(--agent-tutor-ink)',
+  evaluate: 'var(--agent-evaluate-ink)',
+  system: 'var(--color-text-secondary)',
+}
+
+const agentTint: Record<string, string> = {
+  orchestrator: 'var(--agent-orchestrator-tint)',
+  profile: 'var(--agent-profile-tint)',
+  resource: 'var(--agent-resource-tint)',
+  path: 'var(--agent-path-tint)',
+  tutor: 'var(--agent-tutor-tint)',
+  evaluate: 'var(--agent-evaluate-tint)',
+  system: 'var(--color-tint-gray)',
 }
 
 export default function ChatSessionsPage() {
@@ -87,22 +116,25 @@ export default function ChatSessionsPage() {
           <div className="space-y-3 max-w-3xl">
             {messages.map((msg) => {
               const isUser = msg.role === 'user'
-              const color = agentColors[msg.agent || 'orchestrator'] || '#5645d4'
+              const agentKey = msg.agent || 'orchestrator'
+              const solid = agentSolid[agentKey] || 'var(--agent-orchestrator)'
+              const ink = agentInk[agentKey] || 'var(--agent-orchestrator-ink)'
+              const tint = agentTint[agentKey] || 'var(--agent-orchestrator-tint)'
               return (
                 <div key={msg.id} className="flex items-start gap-3">
                   <div
                     className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-                    style={{ background: isUser ? 'var(--color-text)' : color }}
+                    style={{ background: isUser ? 'var(--color-text)' : solid }}
                   >
                     {isUser ? <User size={14} className="text-white" /> : <Bot size={14} className="text-white" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs font-medium" style={{ color: isUser ? 'var(--color-text)' : color }}>
+                      <span className="text-xs font-medium" style={{ color: isUser ? 'var(--color-text)' : ink }}>
                         {isUser ? selectedSession.username : agentNames[msg.agent || 'orchestrator']}
                       </span>
                       {!isUser && msg.agent && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded-full" style={{ background: `${color}15`, color }}>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-full" style={{ background: tint, color: ink }}>
                           {msg.agent}
                         </span>
                       )}
@@ -147,8 +179,8 @@ export default function ChatSessionsPage() {
       <div className="flex flex-wrap gap-1">
         {Object.entries(s.agents).map(([agent, count]) => (
           <span key={agent} className="text-[10px] px-1.5 py-0.5 rounded-full" style={{
-            background: `${agentColors[agent] || '#5645d4'}15`,
-            color: agentColors[agent] || '#5645d4',
+            background: agentTint[agent] || 'var(--agent-orchestrator-tint)',
+            color: agentInk[agent] || 'var(--agent-orchestrator-ink)',
           }}>
             {agentNames[agent] || agent}({count})
           </span>
@@ -162,7 +194,7 @@ export default function ChatSessionsPage() {
       <button
         onClick={() => handleViewMessages(s)}
         className="flex items-center gap-1 text-xs px-2 py-1 rounded-md transition-colors"
-        style={{ color: 'var(--color-primary)', border: '1px solid var(--color-primary)20' }}
+        style={{ color: 'var(--color-primary)', border: '1px solid var(--color-border)' }}
       >
         查看对话 <ChevronRight size={12} />
       </button>

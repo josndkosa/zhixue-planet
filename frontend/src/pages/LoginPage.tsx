@@ -101,7 +101,7 @@ export default function LoginPage() {
           {error && (
             <div
               className="mb-5 px-4 py-3 rounded-xl text-sm"
-              style={{ background: 'var(--color-danger-tint)', color: 'var(--color-danger)' }}
+              style={{ background: 'var(--color-danger-tint)', color: 'var(--color-danger-text)' }}
             >
               {error}
             </div>

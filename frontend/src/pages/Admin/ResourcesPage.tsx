@@ -26,9 +26,14 @@ const typeIcons: Record<string, any> = {
   reading_material: Lightbulb, video_script: Video, code_case: Code,
 }
 
+// 色相与 ResourceCard 逐类一致，走 ink 档（此处同时用于图标与 12px 文字）
 const typeColors: Record<string, string> = {
-  document: '#2a9d99', mind_map: '#5645d4', exercises: '#1aae39',
-  reading_material: '#dd5b00', video_script: '#e03131', code_case: '#5d5b54',
+  document: 'var(--agent-resource-ink)',
+  mind_map: 'var(--agent-orchestrator-ink)',
+  exercises: 'var(--agent-path-ink)',
+  reading_material: 'var(--agent-evaluate-ink)',
+  video_script: 'var(--agent-tutor-ink)',
+  code_case: 'var(--color-text-secondary)',
 }
 
 export default function ResourcesPage() {
@@ -77,7 +82,7 @@ export default function ResourcesPage() {
     { key: 'username', title: '用户' },
     { key: 'resource_type', title: '类型', render: (r: ResourceItem) => {
       const Icon = typeIcons[r.resource_type] || FileText
-      const color = typeColors[r.resource_type] || '#5645d4'
+      const color = typeColors[r.resource_type] || 'var(--agent-orchestrator-ink)'
       return (
         <div className="flex items-center gap-2">
           <Icon size={14} style={{ color }} />
@@ -90,11 +95,17 @@ export default function ResourcesPage() {
     )},
     { key: 'difficulty', title: '难度', render: (r: ResourceItem) => {
       const labels: Record<string, string> = { easy: '简单', medium: '中等', hard: '困难' }
-      const colors: Record<string, string> = { easy: '#1aae39', medium: '#dd5b00', hard: '#e03131' }
+      // 徽章底原为 `${hex}15` 拼透明度后缀，var() 无法拼接，改用成对的 tint token
+      const badgeBg: Record<string, string> = {
+        easy: 'var(--color-tint-mint)', medium: 'var(--color-tint-yellow)', hard: 'var(--color-tint-rose)',
+      }
+      const badgeFg: Record<string, string> = {
+        easy: 'var(--color-success-text)', medium: 'var(--color-warning-text)', hard: 'var(--color-danger-text)',
+      }
       return r.difficulty ? (
         <span className="text-xs px-2 py-0.5 rounded-full" style={{
-          background: `${colors[r.difficulty] || '#888'}15`,
-          color: colors[r.difficulty] || '#888',
+          background: badgeBg[r.difficulty] || 'var(--color-tint-gray)',
+          color: badgeFg[r.difficulty] || 'var(--color-text-secondary)',
         }}>{labels[r.difficulty] || r.difficulty}</span>
       ) : '-'
     }},
