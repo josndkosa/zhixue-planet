@@ -47,6 +47,28 @@ export default {
           cream: '#f8f5e8',
           gray: '#f0eeec',
         },
+        /* Agent 身份色与图表色走 CSS 变量，自动适配明暗。
+           ⚠️ 这两组不支持 /opacity 修饰符（bg-agent-tutor/10 会生成非法 CSS 并被静默丢弃），
+           需要半透明请用 --agent-*-tint 或图表的 fillOpacity / stopOpacity */
+        agent: {
+          orchestrator: 'var(--agent-orchestrator)',
+          profile: 'var(--agent-profile)',
+          resource: 'var(--agent-resource)',
+          path: 'var(--agent-path)',
+          tutor: 'var(--agent-tutor)',
+          evaluate: 'var(--agent-evaluate)',
+        },
+        chart: {
+          1: 'var(--color-chart-1)',
+          2: 'var(--color-chart-2)',
+          3: 'var(--color-chart-3)',
+          4: 'var(--color-chart-4)',
+          5: 'var(--color-chart-5)',
+        },
+      },
+      boxShadow: {
+        brand: 'var(--shadow-brand)',
+        'brand-lg': 'var(--shadow-brand-lg)',
       },
       fontFamily: {
         sans: ['Inter', '-apple-system', 'system-ui', 'Segoe UI', 'Helvetica', 'sans-serif'],
