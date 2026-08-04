@@ -183,8 +183,10 @@ export default function ChatWindow() {
           </div>
         )}
 
-        {messages.map((msg) => (
-          <MessageBubble key={msg.id} message={msg} />
+        {messages.map((msg, i) => (
+          <div key={msg.id} className={i === messages.length - 1 ? 'chat-msg-enter' : ''}>
+            <MessageBubble message={msg} />
+          </div>
         ))}
 
         {isTyping && (
@@ -244,7 +246,7 @@ export default function ChatWindow() {
           <button
             onClick={handleSend}
             disabled={!input.trim() || isTyping}
-            className="btn-primary p-3 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+            className="btn-primary btn-send p-3 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
           >
             {isTyping ? (
               <Loader2 size={20} className="animate-spin" />

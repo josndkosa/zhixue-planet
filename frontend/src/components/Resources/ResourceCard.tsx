@@ -192,7 +192,7 @@ export default function ResourceCard({ resource, compact = false, initialExpande
   }
 
   return (
-    <div className="card overflow-hidden p-0">
+    <div className="card card-lift overflow-hidden p-0">
       <div className="resource-cover-bar" />
       <div
         className="flex items-center justify-between p-4 cursor-pointer select-none"

@@ -1,7 +1,12 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Users, BookOpen, HelpCircle, MessageSquare, TrendingUp, BarChart3 } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, AreaChart, Area } from 'recharts'
 import { adminAPI } from '../../services/api'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useGSAP } from '@gsap/react'
+
+gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 // 前 5 位用统一图表色板（相邻不同色系），第 6-8 位为超出色板时的补充色
 const COLORS = [
@@ -21,6 +26,7 @@ export default function DashboardPage() {
   const [trends, setTrends] = useState<any>(null)
   const [examDetail, setExamDetail] = useState<any>(null)
   const [loading, setLoading] = useState(true)
+  const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     Promise.all([
@@ -35,6 +41,27 @@ export default function DashboardPage() {
       setExamDetail(ed.data)
     }).finally(() => setLoading(false))
   }, [])
+
+  // 图表容器入场（fade + y 24，stagger 80ms）— §4.7 低风险
+  useGSAP(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!containerRef.current) return
+    const items = containerRef.current.querySelectorAll('[data-animate="admin-chart"]')
+    if (items.length === 0) return
+    gsap.set(items, { opacity: 0, y: 24 })
+    gsap.to(items, {
+      opacity: 1,
+      y: 0,
+      duration: 0.5,
+      ease: 'expo.out',
+      stagger: 0.08,
+      scrollTrigger: {
+        trigger: items[0],
+        start: 'top 85%',
+        once: true,
+      },
+    })
+  }, { scope: containerRef })
 
   if (loading) {
     return <div className="flex items-center justify-center h-64" style={{ color: 'var(--color-text-muted)' }}>加载中...</div>
@@ -58,7 +85,7 @@ export default function DashboardPage() {
   })) : []
 
   return (
-    <div className="animate-fade-in">
+    <div ref={containerRef} className="animate-fade-in">
       <div className="mb-6">
         <h1 className="text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>数据统计</h1>
         <p className="text-sm mt-1" style={{ color: 'var(--color-text-secondary)' }}>系统运行概览</p>
@@ -78,7 +105,7 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {courseData.length > 0 && (
-          <div className="rounded-xl border p-6" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>
+          <div data-animate="admin-chart" className="rounded-xl border p-6" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>
             <h3 className="text-base font-semibold mb-4" style={{ color: 'var(--color-text)' }}>题目分布（按课程）</h3>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -95,7 +122,7 @@ export default function DashboardPage() {
         )}
 
         {difficultyData.length > 0 && (
-          <div className="rounded-xl border p-6" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>
+          <div data-animate="admin-chart" className="rounded-xl border p-6" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>
             <h3 className="text-base font-semibold mb-4" style={{ color: 'var(--color-text)' }}>题目分布（按难度）</h3>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -117,7 +144,7 @@ export default function DashboardPage() {
       {/* Trend charts */}
       {trends?.trend && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
-          <div className="rounded-xl border p-6" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>
+          <div data-animate="admin-chart" className="rounded-xl border p-6" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>
             <h3 className="text-base font-semibold mb-4" style={{ color: 'var(--color-text)' }}>近 30 天用户活跃趋势</h3>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -144,7 +171,7 @@ export default function DashboardPage() {
           </div>
 
           {examDetail?.by_course?.length > 0 && (
-            <div className="rounded-xl border p-6" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>
+            <div data-animate="admin-chart" className="rounded-xl border p-6" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>
               <h3 className="text-base font-semibold mb-4" style={{ color: 'var(--color-text)' }}>
                 考试成绩统计（按课程）
                 <span className="text-xs font-normal ml-2" style={{ color: 'var(--color-text-muted)' }}>

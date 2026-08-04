@@ -73,7 +73,7 @@ export default function LearningCenter() {
           const videos = course.lessons.filter(l => l.type === 'video')
 
           return (
-            <div key={course.id} className="rounded-xl border border-[var(--color-border)] overflow-hidden transition-shadow duration-200 hover:shadow-sm" style={{ background: 'var(--color-bg-secondary)' }}>
+            <div key={course.id} className="rounded-xl border border-[var(--color-border)] overflow-hidden card-lift" style={{ background: 'var(--color-bg-secondary)' }}>
               <button onClick={() => toggleCourse(course.id)} className="w-full flex items-center gap-4 p-5 text-left">
                 <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ background: `${color}15` }}>
                   <BookOpen size={24} style={{ color }} />
