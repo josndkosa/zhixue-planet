@@ -219,6 +219,7 @@
     font-family: 'Geist', -apple-system, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
     overflow-x: hidden;
     line-height: 1.5;
+    text-rendering: optimizeLegibility;
   }
 
   ::selection {
@@ -538,6 +539,36 @@
   .agent-node.active {
     background: var(--color-primary);
     box-shadow: 0 0 0 4px var(--ring-brand);
+  }
+
+  /* ===== Apple-style motion utilities（v1.0 规范 §2.3）=====
+     .card-lift 与 .card-hoverable 不冲突：hoverable 仅上阴影，card-lift 上浮+阴影，
+     需要纯阴影抬升用 hoverable，需要上浮抬升用 card-lift。 */
+  .section-title {
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--color-text);
+  }
+  .section-title-inverse {
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--color-text-inverse);
+  }
+  .card-lift {
+    transition: transform 200ms ease, box-shadow 200ms ease;
+  }
+  .card-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-brand);
+  }
+  .count-num {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
 }
 
