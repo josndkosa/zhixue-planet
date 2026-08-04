@@ -339,13 +339,17 @@ export default function DashboardPage() {
           <div className="flex items-end justify-between gap-2 h-32">
             {activityByDay.map((day, i) => {
               const max = Math.max(...activityByDay.map(d => d.count), 1)
-              const h = day.count > 0 ? Math.max(12, (day.count / max) * 100) : 4
+              // 列高 128px，扣掉 count 文字 + label + 2 个 gap ≈ 36px，给 bar
+              // 留 92px 的可视区；bar 高度用像素而非 %，避免父级无定义高度时
+              // 百分比塌缩为 0、所有 bar 都被 minHeight 顶到 4px 的问题。
+              const BAR_AREA_PX = 92
+              const h = day.count > 0 ? Math.max(12, (day.count / max) * BAR_AREA_PX) : 4
               return (
-                <div key={i} className="flex-1 flex flex-col items-center gap-1">
+                <div key={i} className="flex-1 flex flex-col items-center justify-end h-32 gap-1">
                   <span className="text-xs font-medium" style={{ color: 'var(--color-text)' }}>{day.count}</span>
                   <div
                     className="w-full rounded-t-md transition-all duration-500"
-                    style={{ height: `${h}%`, background: day.count > 0 ? 'var(--color-chart-2)' : 'var(--color-border)', minHeight: 4 }}
+                    style={{ height: `${h}px`, background: day.count > 0 ? 'var(--color-chart-2)' : 'var(--color-border)', minHeight: 4 }}
                   />
                   <span className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>{day.label}</span>
                 </div>
