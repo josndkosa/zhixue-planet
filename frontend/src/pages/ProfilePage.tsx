@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, Tooltip } from 'recharts'
 import { User, Settings, Bell, Shield, BookOpen, HelpCircle, Zap, LogOut, Loader2, Clock, Calendar, GraduationCap, History, Eye, ChevronRight, Lock, Save, X, ClipboardCheck, Trophy, Brain, Camera } from 'lucide-react'
 import { useStore } from '../store/useStore'
@@ -192,33 +192,28 @@ export default function ProfilePage() {
   const userInfoStatsRef = useRef<HTMLDivElement>(null)
 
   // 2 张纯数字 stat 卡 count-up（学习天数/学习资源）— §4.6 复用 §4.3 手法
-  // 依赖 loading：同 Dashboard，避免 stats grid 未渲染时读不到 data-target。
-  // target 移到 onEnter 内读取，规避 report API 慢到达的窗口。
-  useGSAP(() => {
+  // 不依赖 ScrollTrigger：同 Dashboard 的根因——首屏内容 scrollTrigger.onEnter
+  // 同步触发 + React 调和覆盖 textContent，导致数字"直接弹出"。改用
+  // useLayoutEffect 在 loading=false 后立即启动 tween。
+  useLayoutEffect(() => {
+    if (loading) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (!userInfoStatsRef.current) return
     const counters = userInfoStatsRef.current.querySelectorAll('.count-num')
     if (counters.length === 0) return
     counters.forEach((el) => { el.textContent = '0' })
-    ScrollTrigger.create({
-      trigger: userInfoStatsRef.current,
-      start: 'top 80%',
-      once: true,
-      onEnter: () => {
-        counters.forEach((el) => {
-          const target = Number((el as HTMLElement).dataset.target) || 0
-          const obj = { val: 0 }
-          gsap.to(obj, {
-            val: target,
-            duration: 1.2,
-            ease: 'expo.out',
-            snap: { val: 1 },
-            onUpdate: () => { el.textContent = String(Math.round(obj.val)) },
-          })
-        })
-      },
+    counters.forEach((el) => {
+      const target = Number((el as HTMLElement).dataset.target) || 0
+      const obj = { val: 0 }
+      gsap.to(obj, {
+        val: target,
+        duration: 1.2,
+        ease: 'expo.out',
+        snap: { val: 1 },
+        onUpdate: () => { el.textContent = String(Math.round(obj.val)) },
+      })
     })
-  }, { scope: userInfoStatsRef, dependencies: [loading] })
+  }, [loading])
 
   if (loading) {
     return (

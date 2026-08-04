@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import {
   Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer,
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -150,33 +150,31 @@ export default function DashboardPage() {
   }, { scope: containerRef, dependencies: [loading] })
 
   // Stat numeric count-up (3 pure-numeric cards) — §4.3
-  // 同样依赖 loading；target 移到 onEnter 内读取，规避 data-target 在 setup
-  // 时尚未就绪（比如 report API 比 localStorage 慢到达）的窗口。
-  useGSAP(() => {
+  // 不依赖 ScrollTrigger：stats grid 在页面顶部、首屏必在视口，不需要滚动触发；
+  // ScrollTrigger.create() 对已满足 start 的 trigger 会同步触发 onEnter，
+  // tween 跟着在 commit 前被创建，React 调和 + GSAP lazy: true 双重作用会让
+  // textContent 被 JSX 的 "0" 写回，用户看到的就是"数字直接弹出"。
+  // 改为 useLayoutEffect：loading=false 且 DOM 就绪后立即启动 tween，
+  // 并直接改 textContent（不走 React children），避开调和覆盖。
+  useLayoutEffect(() => {
+    if (loading) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (!statsGridRef.current) return
     const counters = statsGridRef.current.querySelectorAll('.count-num')
     if (counters.length === 0) return
     counters.forEach((el) => { el.textContent = '0' })
-    ScrollTrigger.create({
-      trigger: statsGridRef.current,
-      start: 'top 80%',
-      once: true,
-      onEnter: () => {
-        counters.forEach((el) => {
-          const target = Number((el as HTMLElement).dataset.target) || 0
-          const obj = { val: 0 }
-          gsap.to(obj, {
-            val: target,
-            duration: 1.2,
-            ease: 'expo.out',
-            snap: { val: 1 },
-            onUpdate: () => { el.textContent = String(Math.round(obj.val)) },
-          })
-        })
-      },
+    counters.forEach((el) => {
+      const target = Number((el as HTMLElement).dataset.target) || 0
+      const obj = { val: 0 }
+      gsap.to(obj, {
+        val: target,
+        duration: 1.2,
+        ease: 'expo.out',
+        snap: { val: 1 },
+        onUpdate: () => { el.textContent = String(Math.round(obj.val)) },
+      })
     })
-  }, { scope: containerRef, dependencies: [loading] })
+  }, [loading])
 
   // Exam trend data: last 10 exams reversed (oldest → newest)
   const examTrend = examHistory.slice(0, 10).reverse().map((e, i) => ({
