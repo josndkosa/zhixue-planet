@@ -114,6 +114,10 @@ export default function HomePage() {
   const heroVisualRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const scoreRef = useRef<HTMLDivElement>(null)
+  const heroSectionRef = useRef<HTMLElement>(null)
+  const timelineSectionRef = useRef<HTMLElement>(null)
+  const aiTutorFeaturesRef = useRef<HTMLDivElement>(null)
+  const examFeaturesRef = useRef<HTMLDivElement>(null)
 
   // Hero entrance animation
   useGSAP(() => {
@@ -211,12 +215,97 @@ export default function HomePage() {
     })
   }, { scope: scoreRef })
 
+  // Hero exit on scroll (scrub) — §2.2 场景 1
+  useGSAP(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!heroSectionRef.current) return
+    gsap.to(heroTitleRef.current, {
+      y: -60,
+      opacity: 0,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: heroSectionRef.current,
+        start: 'top top',
+        end: '+=80%',
+        scrub: true,
+        invalidateOnRefresh: true,
+      },
+    })
+  }, { scope: containerRef })
+
+  // How it works — pin scroll narrative (3 steps fade + x 40 逐个进入) — §2.2 场景 3
+  useGSAP(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const section = timelineSectionRef.current
+    if (!section) return
+    const cards = section.querySelectorAll('.step-card')
+    if (cards.length === 0) return
+    gsap.set(cards, { opacity: 0, x: 40 })
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: section,
+        start: 'top top',
+        end: '+=120%',
+        pin: true,
+        pinSpacing: true,
+        scrub: 0.5,
+        invalidateOnRefresh: true,
+      },
+    })
+    tl.to(cards[0], { opacity: 1, x: 0, duration: 0.4, ease: 'expo.out' })
+      .to(cards[1], { opacity: 1, x: 0, duration: 0.4, ease: 'expo.out' }, '+=0.05')
+      .to(cards[2], { opacity: 1, x: 0, duration: 0.4, ease: 'expo.out' }, '+=0.05')
+  }, { scope: containerRef })
+
+  // AI Tutor features stagger — §4.2
+  useGSAP(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!aiTutorFeaturesRef.current) return
+    const items = aiTutorFeaturesRef.current.querySelectorAll('.feature-item')
+    if (items.length === 0) return
+    gsap.set(items, { opacity: 0, y: 20 })
+    gsap.to(items, {
+      opacity: 1,
+      y: 0,
+      duration: 0.5,
+      ease: 'expo.out',
+      stagger: 0.06,
+      scrollTrigger: {
+        trigger: aiTutorFeaturesRef.current,
+        start: 'top 75%',
+        once: true,
+      },
+    })
+  }, { scope: containerRef })
+
+  // Exam features stagger — §4.2
+  useGSAP(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!examFeaturesRef.current) return
+    const items = examFeaturesRef.current.querySelectorAll('.feature-item')
+    if (items.length === 0) return
+    gsap.set(items, { opacity: 0, y: 20 })
+    gsap.to(items, {
+      opacity: 1,
+      y: 0,
+      duration: 0.5,
+      ease: 'expo.out',
+      stagger: 0.06,
+      scrollTrigger: {
+        trigger: examFeaturesRef.current,
+        start: 'top 75%',
+        once: true,
+      },
+    })
+  }, { scope: containerRef })
+
   return (
     <div ref={containerRef}>
       <NavBar />
 
       {/* ===== Hero Section — Split: text left, visual right ===== */}
       <section
+        ref={heroSectionRef}
         className="min-h-[100dvh] flex items-center px-6 pt-16 relative overflow-hidden"
         style={{ background: 'var(--color-bg)' }}
       >
@@ -230,8 +319,8 @@ export default function HomePage() {
               ref={heroTitleRef}
               className="font-bold mb-4 brand-gradient-text"
               style={{
-                fontSize: 'clamp(2.5rem, 6vw, 4.5rem)',
-                letterSpacing: '-0.04em',
+                fontSize: 'clamp(3.5rem, 8vw, 7rem)',
+                letterSpacing: '-0.05em',
                 lineHeight: 1.05,
                 textWrap: 'balance',
               }}
@@ -242,8 +331,9 @@ export default function HomePage() {
               ref={heroSubRef}
               className="mb-3 font-medium"
               style={{
-                fontSize: 'clamp(1.125rem, 2.5vw, 1.5rem)',
-                color: 'var(--color-primary)',
+                fontSize: 'clamp(1.25rem, 2.5vw, 1.75rem)',
+                color: 'var(--color-text-secondary)',
+                maxWidth: '560px',
               }}
             >
               AI 驱动的个性化学习平台
@@ -299,9 +389,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ===== How it works — Timeline ===== */}
+      {/* ===== How it works — Timeline (pin scroll narrative) ===== */}
       <section
-        className="section-lg relative overflow-hidden reveal-section"
+        ref={timelineSectionRef}
+        className="section-lg relative overflow-hidden"
         style={{ background: 'var(--color-surface-inverse)' }}
       >
         <div className="section-inner">
@@ -328,7 +419,7 @@ export default function HomePage() {
               const Icon = step.icon
               return (
                 <div key={i} className="flex flex-col md:flex-row items-center relative">
-                  <div className="flex flex-col items-center text-center max-w-[240px]">
+                  <div className="step-card flex flex-col items-center text-center max-w-[240px]">
                     <div
                       className="w-14 h-14 rounded-full flex items-center justify-center mb-4"
                       style={{ background: 'rgba(86, 69, 212, 0.2)', border: '2px solid rgba(86, 69, 212, 0.4)' }}
@@ -356,14 +447,7 @@ export default function HomePage() {
       <section className="section-lg reveal-section" style={{ background: 'var(--color-bg)' }}>
         <div className="section-inner">
           <div className="mb-14">
-            <h2
-              className="font-semibold mb-3"
-              style={{
-                fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
-                color: 'var(--color-text)',
-                letterSpacing: '-0.02em',
-              }}
-            >
+            <h2 className="section-title mb-3">
               8 门课程，从入门到前沿
             </h2>
             <p style={{ color: 'var(--color-text-secondary)', fontSize: '17px', maxWidth: '400px' }}>
@@ -379,12 +463,12 @@ export default function HomePage() {
               return (
                 <div
                   key={i}
-                  className={`group card-hoverable rounded-2xl p-6 ${isWide ? 'lg:col-span-2' : ''}`}
+                  className={`group card-lift rounded-2xl p-6 ${isWide ? 'lg:col-span-2' : ''}`}
                   style={{ background: 'var(--color-bg-secondary)' }}
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div
-                      className="w-11 h-11 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-105"
+                      className="w-11 h-11 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-105 group-hover:rotate-6"
                       style={{ background: 'rgba(86, 69, 212, 0.08)' }}
                     >
                       <Icon size={22} style={{ color: 'var(--color-primary)' }} />
@@ -401,20 +485,12 @@ export default function HomePage() {
       </section>
 
       {/* ===== AI Tutor Section — Split Layout ===== */}
-      <section className="section-lg reveal-section" style={{ background: 'var(--color-bg-secondary)' }}>
+      <section className="section-lg" style={{ background: 'var(--color-bg-secondary)' }}>
         <div className="section-inner">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
             {/* Left: Heading */}
             <div>
-              <h2
-                className="font-semibold mb-4"
-                style={{
-                  fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
-                  color: 'var(--color-text)',
-                  letterSpacing: '-0.02em',
-                  textWrap: 'balance',
-                }}
-              >
+              <h2 className="section-title mb-4">
                 随时提问，即时解答
               </h2>
               <p style={{ color: 'var(--color-text-secondary)', fontSize: '17px', maxWidth: '400px', lineHeight: 1.7 }}>
@@ -423,13 +499,13 @@ export default function HomePage() {
             </div>
 
             {/* Right: Feature list */}
-            <div className="space-y-4">
+            <div ref={aiTutorFeaturesRef} className="space-y-4">
               {aiTutorFeatures.map((feat, i) => {
                 const Icon = feat.icon
                 return (
                   <div
                     key={i}
-                    className="group card-hoverable flex gap-4 rounded-2xl p-5"
+                    className="group feature-item card-hoverable flex gap-4 rounded-2xl p-5"
                     style={{ background: 'var(--color-bg)' }}
                   >
                     <div
@@ -451,7 +527,7 @@ export default function HomePage() {
       </section>
 
       {/* ===== Exam System Section — Centered Showcase ===== */}
-      <section className="section-lg relative overflow-hidden reveal-section" style={{ background: 'var(--color-bg)' }}>
+      <section className="section-lg relative overflow-hidden" style={{ background: 'var(--color-bg)' }}>
         {/* Subtle accent glow */}
         <div
           className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] pointer-events-none"
@@ -460,15 +536,7 @@ export default function HomePage() {
 
         <div className="section-inner relative">
           <div className="text-center mb-14">
-            <h2
-              className="font-semibold mb-3"
-              style={{
-                fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
-                color: 'var(--color-text)',
-                letterSpacing: '-0.02em',
-                textWrap: 'balance',
-              }}
-            >
+            <h2 className="section-title mb-3">
               不只是做题，更是全面评估
             </h2>
             <p style={{ color: 'var(--color-text-secondary)', fontSize: '17px', maxWidth: '440px', margin: '0 auto' }}>
@@ -476,13 +544,13 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div ref={examFeaturesRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {examFeatures.map((feat, i) => {
               const Icon = feat.icon
               return (
                 <div
                   key={i}
-                  className="group card-hoverable text-center rounded-2xl p-6"
+                  className="group feature-item card-hoverable text-center rounded-2xl p-6"
                   style={{ background: 'var(--color-bg-secondary)' }}
                 >
                   <div
