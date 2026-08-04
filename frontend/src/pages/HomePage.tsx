@@ -120,14 +120,16 @@ export default function HomePage() {
   const examFeaturesRef = useRef<HTMLDivElement>(null)
 
   // Hero entrance animation
+  // 用 fromTo 显式声明 from/to，避免 from 在某些 React 18 + GSAP lazy 组合下
+  // 只 set 起始值不写结束值（实测 h1 在某些条件下 stuck at opacity:0, y:40）。
   useGSAP(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
-    tl.from(heroTitleRef.current, { y: 40, opacity: 0, duration: 1 })
-      .from(heroSubRef.current, { y: 30, opacity: 0, duration: 0.8 }, '-=0.6')
-      .from(heroDescRef.current, { y: 25, opacity: 0, duration: 0.8 }, '-=0.5')
-      .from(heroBtnsRef.current, { y: 20, opacity: 0, duration: 0.8 }, '-=0.5')
-      .from(heroVisualRef.current, { y: 50, opacity: 0, scale: 0.92, duration: 1.2 }, '-=0.8')
+    tl.fromTo(heroTitleRef.current, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1 })
+      .fromTo(heroSubRef.current, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, '-=0.6')
+      .fromTo(heroDescRef.current, { y: 25, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, '-=0.5')
+      .fromTo(heroBtnsRef.current, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, '-=0.5')
+      .fromTo(heroVisualRef.current, { y: 50, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 1.2 }, '-=0.8')
   }, { scope: containerRef })
 
   // SVG orbiting animation (infinite)
