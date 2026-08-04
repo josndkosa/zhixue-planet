@@ -3,21 +3,16 @@ import { Users, BookOpen, HelpCircle, MessageSquare, TrendingUp, BarChart3 } fro
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, AreaChart, Area } from 'recharts'
 import { adminAPI } from '../../services/api'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 
-gsap.registerPlugin(ScrollTrigger, useGSAP)
-
-// 前 5 位用统一图表色板（相邻不同色系），第 6-8 位为超出色板时的补充色
+// 图表色板：相邻不同色系。超 5 类时用 i % 5 循环兜底——
+// §1 禁止把语义色（success/warning/danger）当图表序列色，会被读成"正确/告警/错误"。
 const COLORS = [
   'var(--color-chart-1)',
   'var(--color-chart-2)',
   'var(--color-chart-3)',
   'var(--color-chart-4)',
   'var(--color-chart-5)',
-  'var(--color-success)',
-  'var(--color-warning)',
-  'var(--color-danger)',
 ]
 
 export default function DashboardPage() {

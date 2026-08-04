@@ -14,10 +14,7 @@ import { getTotalLearningTime, formatLearningTime, getLearnedCoursesCount, getLe
 import { getExamHistory, type ExamRecord } from '../utils/examHistory'
 import { formatRelativeTime } from '../utils/time'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-
-gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 const profileDimensionLabels: Record<string, string> = {
   knowledge_level: '知识水平',

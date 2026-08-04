@@ -21,10 +21,7 @@ import {
 } from 'lucide-react'
 import { useStore } from '../store/useStore'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-
-gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 /* ========== Data ========== */
 const courses = [
@@ -102,6 +99,30 @@ function NavBar() {
       </div>
     </nav>
   )
+}
+
+/* ========== Hooks ========== */
+// Feature 列表项入场（AI Tutor / Exam 共用）— §4.2
+function useFeatureStagger(ref: React.RefObject<HTMLElement>, scope: React.RefObject<HTMLElement>) {
+  useGSAP(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!ref.current) return
+    const items = ref.current.querySelectorAll('.feature-item')
+    if (items.length === 0) return
+    gsap.set(items, { opacity: 0, y: 20 })
+    gsap.to(items, {
+      opacity: 1,
+      y: 0,
+      duration: 0.5,
+      ease: 'expo.out',
+      stagger: 0.06,
+      scrollTrigger: {
+        trigger: ref.current,
+        start: 'top 75%',
+        once: true,
+      },
+    })
+  }, { scope })
 }
 
 /* ========== Page ========== */
@@ -260,46 +281,10 @@ export default function HomePage() {
   }, { scope: containerRef })
 
   // AI Tutor features stagger — §4.2
-  useGSAP(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    if (!aiTutorFeaturesRef.current) return
-    const items = aiTutorFeaturesRef.current.querySelectorAll('.feature-item')
-    if (items.length === 0) return
-    gsap.set(items, { opacity: 0, y: 20 })
-    gsap.to(items, {
-      opacity: 1,
-      y: 0,
-      duration: 0.5,
-      ease: 'expo.out',
-      stagger: 0.06,
-      scrollTrigger: {
-        trigger: aiTutorFeaturesRef.current,
-        start: 'top 75%',
-        once: true,
-      },
-    })
-  }, { scope: containerRef })
+  useFeatureStagger(aiTutorFeaturesRef, containerRef)
 
   // Exam features stagger — §4.2
-  useGSAP(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    if (!examFeaturesRef.current) return
-    const items = examFeaturesRef.current.querySelectorAll('.feature-item')
-    if (items.length === 0) return
-    gsap.set(items, { opacity: 0, y: 20 })
-    gsap.to(items, {
-      opacity: 1,
-      y: 0,
-      duration: 0.5,
-      ease: 'expo.out',
-      stagger: 0.06,
-      scrollTrigger: {
-        trigger: examFeaturesRef.current,
-        start: 'top 75%',
-        once: true,
-      },
-    })
-  }, { scope: containerRef })
+  useFeatureStagger(examFeaturesRef, containerRef)
 
   return (
     <div ref={containerRef}>

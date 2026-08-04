@@ -8,10 +8,6 @@ import { getTotalLearningTime, formatLearningTime, getLearnedCoursesCount, getLe
 import { getExamHistory, type ExamRecord } from '../utils/examHistory'
 import { formatRelativeTime } from '../utils/time'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useGSAP } from '@gsap/react'
-
-gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 async function cropToSquare(file: File, size: number): Promise<File> {
   const bitmap = await createImageBitmap(file)
