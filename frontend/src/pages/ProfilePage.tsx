@@ -195,15 +195,17 @@ export default function ProfilePage() {
   // 不依赖 ScrollTrigger：同 Dashboard 的根因——首屏内容 scrollTrigger.onEnter
   // 同步触发 + React 调和覆盖 textContent，导致数字"直接弹出"。改用
   // useLayoutEffect 在 loading=false 后立即启动 tween。
+  // target === 0 时跳过 tween（0→0 跑 1.2s 用户看不出动）。
   useLayoutEffect(() => {
     if (loading) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (!userInfoStatsRef.current) return
     const counters = userInfoStatsRef.current.querySelectorAll('.count-num')
     if (counters.length === 0) return
-    counters.forEach((el) => { el.textContent = '0' })
     counters.forEach((el) => {
       const target = Number((el as HTMLElement).dataset.target) || 0
+      el.textContent = '0'
+      if (target === 0) return
       const obj = { val: 0 }
       gsap.to(obj, {
         val: target,

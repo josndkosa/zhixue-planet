@@ -156,15 +156,18 @@ export default function DashboardPage() {
   // textContent 被 JSX 的 "0" 写回，用户看到的就是"数字直接弹出"。
   // 改为 useLayoutEffect：loading=false 且 DOM 就绪后立即启动 tween，
   // 并直接改 textContent（不走 React children），避开调和覆盖。
+  // target === 0 时跳过 tween：0→0 跑 1.2s 但 textContent 始终 "0"，
+  // 用户会以为这张卡坏了（"动画不跑"）；直接显示 "0" 更清晰。
   useLayoutEffect(() => {
     if (loading) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (!statsGridRef.current) return
     const counters = statsGridRef.current.querySelectorAll('.count-num')
     if (counters.length === 0) return
-    counters.forEach((el) => { el.textContent = '0' })
     counters.forEach((el) => {
       const target = Number((el as HTMLElement).dataset.target) || 0
+      el.textContent = '0'
+      if (target === 0) return
       const obj = { val: 0 }
       gsap.to(obj, {
         val: target,
