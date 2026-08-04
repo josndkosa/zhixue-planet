@@ -3,6 +3,7 @@ import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Responsi
 import { BookOpen, CheckCircle2, XCircle, ChevronRight, RotateCcw, ClipboardCheck, Trophy, AlertCircle, Camera } from 'lucide-react'
 import allQuestions from '../data/exam-questions.json'
 import { saveExamRecord } from '../utils/examHistory'
+import { courseColors } from '../utils/courseColors'
 import { useStore } from '../store/useStore'
 import { EXAM_POSTURE_API } from '../config'
 import { examAPI } from '../services/api'
@@ -21,17 +22,6 @@ interface Question {
   answer: number | boolean
   keywords?: string[]
   sampleAnswer?: string
-}
-
-const courseColors: Record<string, string> = {
-  'ai-basics': '#5645d4',
-  'python-basics': '#3572A5',
-  'data-structures': '#e80542',
-  'machine-learning': '#cc785c',
-  'deep-learning': '#2a9d99',
-  'nlp': '#1aae39',
-  'computer-vision': '#d4a035',
-  'recommend-search': '#e05090',
 }
 
 const courseNames: Record<string, string> = {

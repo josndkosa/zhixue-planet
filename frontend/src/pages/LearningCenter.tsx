@@ -3,18 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { BookOpen, Video, FileText, ChevronRight, Clock } from 'lucide-react'
 import { getAllCourses, type Lesson } from '../data/learning'
 import { getTotalLearningTime, formatLearningTime } from '../utils/learningTime'
+import { courseColors } from '../utils/courseColors'
 import { useStore } from '../store/useStore'
-
-const courseColors: Record<string, string> = {
-  'ai-basics': '#5645d4',
-  'python-basics': '#3572A5',
-  'data-structures': '#e80542',
-  'machine-learning': '#cc785c',
-  'deep-learning': '#2a9d99',
-  'nlp': '#1aae39',
-  'computer-vision': '#d4a035',
-  'recommend-search': '#e05090',
-}
 
 const levelBadgeColors: Record<string, { bg: string; text: string }> = {
   '入门': { bg: 'var(--color-tint-mint)', text: 'var(--color-success-text)' },
