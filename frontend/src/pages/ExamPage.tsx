@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts'
 import { BookOpen, CheckCircle2, XCircle, ChevronRight, RotateCcw, ClipboardCheck, Trophy, AlertCircle, Camera } from 'lucide-react'
 import allQuestions from '../data/exam-questions.json'
@@ -6,6 +6,8 @@ import { saveExamRecord } from '../utils/examHistory'
 import { useStore } from '../store/useStore'
 import { EXAM_POSTURE_API } from '../config'
 import { examAPI } from '../services/api'
+import { gsap } from 'gsap'
+import { useGSAP } from '@gsap/react'
 
 interface Question {
   id: string
@@ -73,6 +75,26 @@ export default function ExamPage() {
   const [shortAnswerInput, setShortAnswerInput] = useState('')
   const [postureScore, setPostureScore] = useState<number>(80)
   const [fetchingPosture, setFetchingPosture] = useState(false)
+  const resultScoresRef = useRef<HTMLDivElement>(null)
+
+  // Result 阶段 3 张大数字 count-up — §4.6（无 ScrollTrigger，phase 切换即触发）
+  useGSAP(() => {
+    if (phase !== 'result') return
+    if (!resultScoresRef.current) return
+    const counters = resultScoresRef.current.querySelectorAll('.count-num')
+    counters.forEach((el) => {
+      const target = Number((el as HTMLElement).dataset.target) || 0
+      el.textContent = '0'
+      const obj = { val: 0 }
+      gsap.to(obj, {
+        val: target,
+        duration: 1.2,
+        ease: 'expo.out',
+        snap: { val: 1 },
+        onUpdate: () => { el.textContent = String(Math.round(obj.val)) },
+      })
+    })
+  }, { dependencies: [phase] })
 
   const toggleCourse = (id: string) => {
     setSelectedCourses(prev =>
@@ -472,15 +494,15 @@ export default function ExamPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 mb-6">
+          <div ref={resultScoresRef} className="grid grid-cols-3 gap-3 mb-6">
             {[
               { label: '考试得分', value: examScore, color: 'var(--color-primary)' },
               { label: '坐姿得分', value: postureScore, color: 'var(--color-primary)' },
               { label: '综合得分', value: compositeScore, color: compositeScore >= 60 ? 'var(--color-success)' : 'var(--color-danger)' },
             ].map(s => (
-              <div key={s.label} className="rounded-xl border p-4 text-center" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>
+              <div key={s.label} className="card-lift rounded-xl border p-4 text-center" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>
                 <p className="text-xs mb-1" style={{ color: 'var(--color-text-muted)' }}>{s.label}</p>
-                <p className="text-2xl font-bold" style={{ color: s.color }}>{s.value}</p>
+                <p className="text-2xl font-bold count-num" style={{ color: s.color }} data-target={s.value}>{s.value}</p>
               </div>
             ))}
           </div>

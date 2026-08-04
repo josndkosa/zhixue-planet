@@ -7,6 +7,11 @@ import { useNavigate, Link } from 'react-router-dom'
 import { getTotalLearningTime, formatLearningTime, getLearnedCoursesCount, getLearningDays, getLearningHistory, type LearningRecord } from '../utils/learningTime'
 import { getExamHistory, type ExamRecord } from '../utils/examHistory'
 import { formatRelativeTime } from '../utils/time'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useGSAP } from '@gsap/react'
+
+gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 async function cropToSquare(file: File, size: number): Promise<File> {
   const bitmap = await createImageBitmap(file)
@@ -178,11 +183,37 @@ export default function ProfilePage() {
   }
 
   const statCards = [
-    { icon: Clock, label: '总学习时长', value: formatLearningTime(totalTime), color: 'var(--color-chart-1)', tint: 'var(--color-tint-lavender)' },
-    { icon: GraduationCap, label: '已学课程', value: `${coursesCount} 节`, color: 'var(--color-chart-5)', tint: 'var(--color-tint-peach)' },
-    { icon: Calendar, label: '学习天数', value: `${learningDays} 天`, color: 'var(--color-chart-2)', tint: 'var(--color-tint-sky)' },
-    { icon: BookOpen, label: '学习资源', value: String(report?.total_resources || 0), color: 'var(--color-success)', tint: 'var(--color-tint-mint)' },
+    { icon: Clock, label: '总学习时长', value: formatLearningTime(totalTime), color: 'var(--color-chart-1)', tint: 'var(--color-tint-lavender)', numericValue: null as number | null, numericUnit: '' },
+    { icon: GraduationCap, label: '已学课程', value: `${coursesCount} 节`, color: 'var(--color-chart-5)', tint: 'var(--color-tint-peach)', numericValue: null, numericUnit: '' },
+    { icon: Calendar, label: '学习天数', value: `${learningDays} 天`, color: 'var(--color-chart-2)', tint: 'var(--color-tint-sky)', numericValue: learningDays, numericUnit: ' 天' },
+    { icon: BookOpen, label: '学习资源', value: String(report?.total_resources || 0), color: 'var(--color-success)', tint: 'var(--color-tint-mint)', numericValue: report?.total_resources || 0, numericUnit: '' },
   ]
+
+  const userInfoStatsRef = useRef<HTMLDivElement>(null)
+
+  // 2 张纯数字 stat 卡 count-up（学习天数/学习资源）— §4.6 复用 §4.3 手法
+  useGSAP(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!userInfoStatsRef.current) return
+    const counters = userInfoStatsRef.current.querySelectorAll('.count-num')
+    counters.forEach((el) => {
+      const target = Number((el as HTMLElement).dataset.target) || 0
+      el.textContent = '0'
+      const obj = { val: 0 }
+      gsap.to(obj, {
+        val: target,
+        duration: 1.2,
+        ease: 'expo.out',
+        snap: { val: 1 },
+        scrollTrigger: {
+          trigger: userInfoStatsRef.current,
+          start: 'top 80%',
+          once: true,
+        },
+        onUpdate: () => { el.textContent = String(Math.round(obj.val)) },
+      })
+    })
+  }, { scope: userInfoStatsRef })
 
   if (loading) {
     return (
@@ -269,7 +300,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Stats row */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+        <div ref={userInfoStatsRef} className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
           {statCards.map((stat, i) => {
             const Icon = stat.icon
             return (
@@ -283,7 +314,14 @@ export default function ProfilePage() {
                 </div>
                 <div>
                   <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>{stat.label}</p>
-                  <p className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>{stat.value}</p>
+                  {stat.numericValue !== null ? (
+                    <p className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>
+                      <span className="count-num" data-target={stat.numericValue}>0</span>
+                      <span>{stat.numericUnit}</span>
+                    </p>
+                  ) : (
+                    <p className="text-lg font-bold" style={{ color: 'var(--color-text)' }}>{stat.value}</p>
+                  )}
                 </div>
               </div>
             )

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer,
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -13,6 +13,11 @@ import { learningAPI, profileAPI } from '../services/api'
 import { getTotalLearningTime, formatLearningTime, getLearnedCoursesCount, getLearningDays, getLearningHistory, type LearningRecord } from '../utils/learningTime'
 import { getExamHistory, type ExamRecord } from '../utils/examHistory'
 import { formatRelativeTime } from '../utils/time'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useGSAP } from '@gsap/react'
+
+gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 const profileDimensionLabels: Record<string, string> = {
   knowledge_level: '知识水平',
@@ -48,6 +53,9 @@ export default function DashboardPage() {
   const [profileDimensions, setProfileDimensions] = useState<Array<{ dimension_type: string; value: string; confidence: number }>>([])
   const [paths, setPaths] = useState<any[]>([])
   const [evaluating, setEvaluating] = useState(false)
+
+  const containerRef = useRef<HTMLDivElement>(null)
+  const statsGridRef = useRef<HTMLDivElement>(null)
 
   const evaluation = evaluationSnapshot?.data as Evaluation | undefined
   const evalMessage = evaluationSnapshot?.message || ''
@@ -118,6 +126,51 @@ export default function DashboardPage() {
     load()
   }, [userId])
 
+  // Stat + chart entrance (fade + y 30, stagger 80ms) — §4.3
+  useGSAP(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!statsGridRef.current) return
+    const items = containerRef.current?.querySelectorAll('[data-animate="dashboard-item"]')
+    if (!items || items.length === 0) return
+    gsap.set(items, { opacity: 0, y: 30 })
+    gsap.to(items, {
+      opacity: 1,
+      y: 0,
+      duration: 0.5,
+      ease: 'expo.out',
+      stagger: 0.08,
+      scrollTrigger: {
+        trigger: statsGridRef.current,
+        start: 'top 80%',
+        once: true,
+      },
+    })
+  }, { scope: containerRef })
+
+  // Stat numeric count-up (3 pure-numeric cards) — §4.3
+  useGSAP(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!statsGridRef.current) return
+    const counters = statsGridRef.current.querySelectorAll('.count-num')
+    counters.forEach((el) => {
+      const target = Number((el as HTMLElement).dataset.target) || 0
+      el.textContent = '0'
+      const obj = { val: 0 }
+      gsap.to(obj, {
+        val: target,
+        duration: 1.2,
+        ease: 'expo.out',
+        snap: { val: 1 },
+        scrollTrigger: {
+          trigger: statsGridRef.current,
+          start: 'top 80%',
+          once: true,
+        },
+        onUpdate: () => { el.textContent = String(Math.round(obj.val)) },
+      })
+    })
+  }, { scope: containerRef })
+
   // Exam trend data: last 10 exams reversed (oldest → newest)
   const examTrend = examHistory.slice(0, 10).reverse().map((e, i) => ({
     name: `#${i + 1}`,
@@ -145,13 +198,15 @@ export default function DashboardPage() {
   // Active paths
   const activePaths = paths.filter(p => p.status === 'active')
 
+  // 规范 §4.3：仅对 3 张纯数字卡（考试次数/学习资源/学习天数）做 count-up；
+  // 总学习时长（"1h 23m"）、已学课程（"X 节"）、最新成绩（"X 分"/"—"）保持静态。
   const statCards = [
-    { icon: Clock, label: '总学习时长', value: formatLearningTime(totalTime), color: 'var(--color-chart-1)', tint: 'var(--color-tint-lavender)' },
-    { icon: GraduationCap, label: '已学课程', value: `${coursesCount} 节`, color: 'var(--color-chart-5)', tint: 'var(--color-tint-peach)' },
-    { icon: Calendar, label: '学习天数', value: `${learningDays} 天`, color: 'var(--color-chart-2)', tint: 'var(--color-tint-sky)' },
-    { icon: ClipboardCheck, label: '考试次数', value: `${examHistory.length} 次`, color: 'var(--color-success)', tint: 'var(--color-tint-mint)' },
-    { icon: BookOpen, label: '学习资源', value: String(report?.total_resources || 0), color: 'var(--color-warning)', tint: 'var(--color-tint-peach)' },
-    { icon: Trophy, label: '最新成绩', value: examHistory.length > 0 ? `${examHistory[0].compositeScore} 分` : '—', color: 'var(--color-danger)', tint: 'var(--color-tint-rose)' },
+    { icon: Clock, label: '总学习时长', value: formatLearningTime(totalTime), color: 'var(--color-chart-1)', tint: 'var(--color-tint-lavender)', numericValue: null as number | null, numericUnit: '' },
+    { icon: GraduationCap, label: '已学课程', value: `${coursesCount} 节`, color: 'var(--color-chart-5)', tint: 'var(--color-tint-peach)', numericValue: null, numericUnit: '' },
+    { icon: Calendar, label: '学习天数', value: `${learningDays} 天`, color: 'var(--color-chart-2)', tint: 'var(--color-tint-sky)', numericValue: learningDays, numericUnit: ' 天' },
+    { icon: ClipboardCheck, label: '考试次数', value: `${examHistory.length} 次`, color: 'var(--color-success)', tint: 'var(--color-tint-mint)', numericValue: examHistory.length, numericUnit: ' 次' },
+    { icon: BookOpen, label: '学习资源', value: String(report?.total_resources || 0), color: 'var(--color-warning)', tint: 'var(--color-tint-peach)', numericValue: report?.total_resources || 0, numericUnit: '' },
+    { icon: Trophy, label: '最新成绩', value: examHistory.length > 0 ? `${examHistory[0].compositeScore} 分` : '—', color: 'var(--color-danger)', tint: 'var(--color-tint-rose)', numericValue: null, numericUnit: '' },
   ]
 
   if (loading) {
@@ -163,7 +218,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div ref={containerRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
         <h1 className="text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>
           {username ? `${username} 的学习仪表盘` : '学习仪表盘'}
@@ -174,15 +229,22 @@ export default function DashboardPage() {
       </div>
 
       {/* Stats grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
+      <div ref={statsGridRef} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
         {statCards.map((stat, i) => {
           const Icon = stat.icon
           return (
-            <div key={i} className="card p-4 flex flex-col items-center text-center gap-2">
+            <div key={i} data-animate="dashboard-item" className="card card-lift p-4 flex flex-col items-center text-center gap-2">
               <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: stat.tint }}>
                 <Icon size={18} style={{ color: stat.color }} />
               </div>
-              <p className="text-lg font-bold tabular" style={{ color: 'var(--color-text)' }}>{stat.value}</p>
+              {stat.numericValue !== null ? (
+                <p className="text-lg font-bold tabular" style={{ color: 'var(--color-text)' }}>
+                  <span className="count-num" data-target={stat.numericValue}>0</span>
+                  <span>{stat.numericUnit}</span>
+                </p>
+              ) : (
+                <p className="text-lg font-bold tabular" style={{ color: 'var(--color-text)' }}>{stat.value}</p>
+              )}
               <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{stat.label}</p>
             </div>
           )
@@ -191,7 +253,7 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Exam trend chart */}
-        <div className="card lg:col-span-2">
+        <div data-animate="dashboard-item" className="card lg:col-span-2">
           <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
             <TrendingUp size={18} style={{ color: 'var(--color-primary)' }} />
             成绩趋势
@@ -227,7 +289,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Profile radar */}
-        <div className="card">
+        <div data-animate="dashboard-item" className="card">
           <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
             <Brain size={18} style={{ color: 'var(--color-chart-1)' }} />
             学习画像
