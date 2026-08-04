@@ -192,28 +192,33 @@ export default function ProfilePage() {
   const userInfoStatsRef = useRef<HTMLDivElement>(null)
 
   // 2 张纯数字 stat 卡 count-up（学习天数/学习资源）— §4.6 复用 §4.3 手法
+  // 依赖 loading：同 Dashboard，避免 stats grid 未渲染时读不到 data-target。
+  // target 移到 onEnter 内读取，规避 report API 慢到达的窗口。
   useGSAP(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (!userInfoStatsRef.current) return
     const counters = userInfoStatsRef.current.querySelectorAll('.count-num')
-    counters.forEach((el) => {
-      const target = Number((el as HTMLElement).dataset.target) || 0
-      el.textContent = '0'
-      const obj = { val: 0 }
-      gsap.to(obj, {
-        val: target,
-        duration: 1.2,
-        ease: 'expo.out',
-        snap: { val: 1 },
-        scrollTrigger: {
-          trigger: userInfoStatsRef.current,
-          start: 'top 80%',
-          once: true,
-        },
-        onUpdate: () => { el.textContent = String(Math.round(obj.val)) },
-      })
+    if (counters.length === 0) return
+    counters.forEach((el) => { el.textContent = '0' })
+    ScrollTrigger.create({
+      trigger: userInfoStatsRef.current,
+      start: 'top 80%',
+      once: true,
+      onEnter: () => {
+        counters.forEach((el) => {
+          const target = Number((el as HTMLElement).dataset.target) || 0
+          const obj = { val: 0 }
+          gsap.to(obj, {
+            val: target,
+            duration: 1.2,
+            ease: 'expo.out',
+            snap: { val: 1 },
+            onUpdate: () => { el.textContent = String(Math.round(obj.val)) },
+          })
+        })
+      },
     })
-  }, { scope: userInfoStatsRef })
+  }, { scope: userInfoStatsRef, dependencies: [loading] })
 
   if (loading) {
     return (

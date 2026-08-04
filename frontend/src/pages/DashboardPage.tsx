@@ -127,6 +127,8 @@ export default function DashboardPage() {
   }, [userId])
 
   // Stat + chart entrance (fade + y 30, stagger 80ms) — §4.3
+  // 依赖 loading：loading=true 时页面是 spinner、stats grid 还没渲染，
+  // 第一次跑 query 拿到空节点；loading=false 后 useGSAP 重跑才是有效 setup。
   useGSAP(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (!statsGridRef.current) return
@@ -145,31 +147,36 @@ export default function DashboardPage() {
         once: true,
       },
     })
-  }, { scope: containerRef })
+  }, { scope: containerRef, dependencies: [loading] })
 
   // Stat numeric count-up (3 pure-numeric cards) — §4.3
+  // 同样依赖 loading；target 移到 onEnter 内读取，规避 data-target 在 setup
+  // 时尚未就绪（比如 report API 比 localStorage 慢到达）的窗口。
   useGSAP(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (!statsGridRef.current) return
     const counters = statsGridRef.current.querySelectorAll('.count-num')
-    counters.forEach((el) => {
-      const target = Number((el as HTMLElement).dataset.target) || 0
-      el.textContent = '0'
-      const obj = { val: 0 }
-      gsap.to(obj, {
-        val: target,
-        duration: 1.2,
-        ease: 'expo.out',
-        snap: { val: 1 },
-        scrollTrigger: {
-          trigger: statsGridRef.current,
-          start: 'top 80%',
-          once: true,
-        },
-        onUpdate: () => { el.textContent = String(Math.round(obj.val)) },
-      })
+    if (counters.length === 0) return
+    counters.forEach((el) => { el.textContent = '0' })
+    ScrollTrigger.create({
+      trigger: statsGridRef.current,
+      start: 'top 80%',
+      once: true,
+      onEnter: () => {
+        counters.forEach((el) => {
+          const target = Number((el as HTMLElement).dataset.target) || 0
+          const obj = { val: 0 }
+          gsap.to(obj, {
+            val: target,
+            duration: 1.2,
+            ease: 'expo.out',
+            snap: { val: 1 },
+            onUpdate: () => { el.textContent = String(Math.round(obj.val)) },
+          })
+        })
+      },
     })
-  }, { scope: containerRef })
+  }, { scope: containerRef, dependencies: [loading] })
 
   // Exam trend data: last 10 exams reversed (oldest → newest)
   const examTrend = examHistory.slice(0, 10).reverse().map((e, i) => ({
