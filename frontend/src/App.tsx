@@ -9,6 +9,7 @@ import LearningCenter from './pages/LearningCenter'
 import LessonDetail from './pages/LessonDetail'
 import ExamPage from './pages/ExamPage'
 import ProfilePage from './pages/ProfilePage'
+import ReportPage from './pages/ReportPage'
 import StudentDashboardPage from './pages/DashboardPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
@@ -93,6 +94,7 @@ function AppContent() {
         <Route path="/learning" element={<RequireAuth><LearningCenter /></RequireAuth>} />
         <Route path="/learning/:courseId/:lessonId" element={<RequireAuth><LessonDetail /></RequireAuth>} />
         <Route path="/exam" element={<RequireAuth><ExamPage /></RequireAuth>} />
+        <Route path="/report" element={<RequireAuth><ReportPage /></RequireAuth>} />
         <Route path="/profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
       </Routes>
     </Layout>

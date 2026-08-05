@@ -11,6 +11,7 @@ import {
   ChevronRight,
   Menu,
   BarChart3,
+  FileText,
   LogOut,
 } from 'lucide-react'
 import { useStore } from '../../store/useStore'
@@ -21,11 +22,12 @@ interface LayoutProps {
 
 const navItems = [
   { path: '/dashboard', label: '学习仪表盘', icon: BarChart3 },
-  { path: '/chat', label: '对话学习', icon: MessageSquare },
-  { path: '/plan', label: '学习规划', icon: Map },
-  { path: '/learning', label: '学习中心', icon: BookOpen },
-  { path: '/exam', label: '考试中心', icon: ClipboardCheck },
-  { path: '/profile', label: '个人中心', icon: User },
+  { path: '/chat',      label: '对话学习',   icon: MessageSquare },
+  { path: '/learning',  label: '学习中心',   icon: BookOpen },
+  { path: '/plan',      label: '学习规划',   icon: Map },
+  { path: '/exam',      label: '考试中心',   icon: ClipboardCheck },
+  { path: '/report',    label: '学情报告',   icon: FileText },
+  { path: '/profile',   label: '个人中心',   icon: User },
 ]
 
 const SIDEBAR_EXPANDED = 260
