@@ -8,6 +8,15 @@
 //
 // 与 §1 反 AI 感清单的关系：saturated colors 全家桶是禁忌，但"饱和色块作为内容识别"
 //   是合理的——这里每个色块都承载独立语义，不属于装饰性饱和色铺底。
+//
+// 与 Agent 身份色（--agent-*）的色相关系：
+// 课程色只出现在 LearningCenter / ExamPage，Agent 色只出现在 ChatPage /
+// MessageBubble / ResourceCard，两系统从不同屏进入，色相重叠（橙/青/
+// 绿/红/紫均撞 Agent 身份色）无用户可见冲突，故不强制互斥。
+// 若未来某页同时渲染 Agent 徽章 + 课程色块，须在此重新评估课程色，
+// 避免同屏撞色导致用户把"知识图谱节点"误读为"AI 智能体头像"。
+// ai-basics: '#5645d4' 是品牌紫（--color-primary）的旗舰课程穿法，归为
+// 有意为之——与品牌色强绑定，区别于其余 7 门"按生态取色"。
 
 export const courseColors: Record<string, string> = {
   'ai-basics': '#5645d4',

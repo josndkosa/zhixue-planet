@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { BookOpen, Video, FileText, ChevronRight, Clock } from 'lucide-react'
 import { getAllCourses, type Lesson } from '../data/learning'
 import { getTotalLearningTime, formatLearningTime } from '../utils/learningTime'
-import { courseColors } from '../utils/courseColors'
+import { getCourseColor } from '../utils/courseColors'
 import { useStore } from '../store/useStore'
 
 const levelBadgeColors: Record<string, { bg: string; text: string }> = {
@@ -57,7 +57,7 @@ export default function LearningCenter() {
 
       <div className="space-y-4">
         {courses.map((course) => {
-          const color = courseColors[course.id] || '#5645d4'
+          const color = getCourseColor(course.id)
           const isExpanded = expandedCourse === course.id
           const documents = course.lessons.filter(l => l.type === 'document')
           const videos = course.lessons.filter(l => l.type === 'video')

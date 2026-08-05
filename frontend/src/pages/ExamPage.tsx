@@ -3,7 +3,7 @@ import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Responsi
 import { BookOpen, CheckCircle2, XCircle, ChevronRight, RotateCcw, ClipboardCheck, Trophy, AlertCircle, Camera } from 'lucide-react'
 import allQuestions from '../data/exam-questions.json'
 import { saveExamRecord } from '../utils/examHistory'
-import { courseColors } from '../utils/courseColors'
+import { getCourseColor } from '../utils/courseColors'
 import { useStore } from '../store/useStore'
 import { EXAM_POSTURE_API } from '../config'
 import { examAPI } from '../services/api'
@@ -287,7 +287,7 @@ export default function ExamPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
             {Object.entries(courseNames).map(([id, name]) => {
-              const color = courseColors[id]
+              const color = getCourseColor(id)
               const isSelected = selectedCourses.includes(id)
               return (
                 <button
