@@ -118,11 +118,12 @@ class ReviewAgent(BaseAgent):
         parsed.setdefault("reasons", [])
         parsed.setdefault("evidence", [])
 
-        # status 必须是三选一
-        if parsed["status"] not in (STATUS_PASS, STATUS_REJECT, STATUS_DEGRADE):
+        # status 必须是三选一：先抓原值再覆盖，否则 f-string 读到的是改后的值
+        original_status = parsed["status"]
+        if original_status not in (STATUS_PASS, STATUS_REJECT, STATUS_DEGRADE):
             parsed["status"] = STATUS_REJECT
             parsed["reasons"] = list(parsed.get("reasons", [])) + [
-                f"LLM 返回非法 status={parsed['status']}，保守打回"
+                f"LLM 返回非法 status={original_status}，保守打回"
             ]
 
         # reject/degrade 必须有理由
