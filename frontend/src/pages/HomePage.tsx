@@ -239,9 +239,13 @@ export default function HomePage() {
   }, { scope: scoreRef })
 
   // Hero exit on scroll (scrub) — §2.2 场景 1
+  // 必须在 ScrollTrigger 记录 from 态之前把元素设回 entrance 终点态，
+  // 否则 ScrollTrigger 把 entrance 的 from 态（opacity:0, y:40）当基准，
+  // 导致滚动回顶后 opacity 永远卡在 0（exit from→to 都是 opacity:0）。
   useGSAP(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (!heroSectionRef.current) return
+    gsap.set(heroTitleRef.current, { y: 0, opacity: 1 })
     gsap.to(heroTitleRef.current, {
       y: -60,
       opacity: 0,
