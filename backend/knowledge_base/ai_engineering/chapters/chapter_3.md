@@ -11,8 +11,8 @@
 
 ## 3.2 前置条件
 
-- 1 张 ≥24G 显存的 GPU（4090 / A100 / 3090 均可；7B LoRA 推理至少 16G）
-- Python 3.10+、PyTorch 2.1+、CUDA 11.8+
+- 1 张 ≥24G 显存的 GPU：7B **QLoRA** 24G 可跑；7B **full LoRA** 推荐 40G+ (A100 80G / A6000 48G)；3090 24G 类似 4090
+- Python 3.10+、PyTorch 2.1+（推荐 2.4+）、CUDA 11.8+（推荐 12.x）
 - 训练框架：LLaMA-Factory / Axolotl / ms-swift 任一
 - 基座模型（如 Qwen2-7B、Llama-3-8B、ChatGLM3-6B）
 - 训练数据 ≥1k 高质量指令样本（场景化标注）
@@ -21,7 +21,7 @@
 
 - **全量微调（full fine-tuning）**：更新全部参数，效果好但显存大、易灾难性遗忘
 - **LoRA（Low-Rank Adaptation）**：冻结原参数，注入低秩矩阵训练，显存省 10x+
-- **QLoRA**：4-bit 量化基座 + LoRA，24G 卡能微调 33B 模型
+- **QLoRA**：4-bit 量化基座 + LoRA，33B 通常 48G+；7B/13B 在 24G 安全
 - **指令微调（SFT）**：用 (instruction, response) 对训练，让模型学会遵循指令
 - **过拟合 / 灾难性遗忘**：数据少 / 轮数多会让模型丢掉通用能力，需要 early stopping + 通用能力评测
 
@@ -41,8 +41,8 @@
 
 **步骤 3：选框架 + 写配置**
 
-- LLaMA-Factory：单卡友好，YAML 配 LoRA r=16, alpha=32, target_modules=q_proj/v_proj
-- 训练参数：epochs=3, lr=2e-4, batch_size=4, grad_accum=4（即等效 batch=16）
+- LLaMA-Factory：单卡友好，YAML 配 LoRA r=16, alpha=32, target_modules=q_proj, k_proj, v_proj, o_proj（推荐全 attention/MLP）
+- 训练参数：epochs=3, lr=2e-4（实际需 sweep，常用 1e-4 到 5e-4）, batch_size=4, grad_accum=4（即等效 batch=16）
 
 **步骤 4：启动训练 + 监控**
 
@@ -61,7 +61,7 @@
 
 - 训练 loss 收敛、eval loss 不爆炸
 - held-out test 集任务指标比基座 + Prompt 高 ≥10%
-- 通用评测不退化 > 5%
+- 通用能力退化幅度 < 5%
 - 抽 5 组让领域专家盲评"基座 vs 微调"，微调胜率 ≥70%
 
 ## 3.6 常见错误与排查
@@ -72,7 +72,7 @@
 | loss 不下降 | lr 太小 / 数据格式错 | 验证 JSONL schema 正确；lr 提到 5e-4 试 |
 | eval loss 上升 | 过拟合 | 早停、加大数据、降低 epochs |
 | 模型"忘掉"通用能力 | 微调数据太窄 / 轮数多 | 混入 5-10% 通用指令数据、3 epoch 内 |
-| 输出还是基座风格 | LoRA rank 太小 / 没训够 | rank 提到 32-64、增加 epochs |
+| 输出还是基座风格 | LoRA rank 太小 / 没训够 | rank 提到 32-64（实际需 sweep）、增加 epochs |
 
 ## 3.7 安全与合规注意事项
 
@@ -80,4 +80,4 @@
 - 微调后的模型若用于医疗/金融/法律，必须做红队测试（对抗性输入）和合规审查
 - 训练数据来源必须有合法授权（用户授权 / 公开数据集 / 自有数据）
 - 部署上线前做 model card：训练数据来源、已知偏差、适用与不适用场景
-- 不得用微调绕过厂商的负责任 AI 政策（OpenAI / Anthropic 的 ToS 都禁止）
+- 不得用微调绕过厂商内容政策（OpenAI/Anthropic 允许微调但禁止违法/有害/隐私侵犯内容）

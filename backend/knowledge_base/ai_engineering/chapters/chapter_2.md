@@ -11,7 +11,7 @@
 
 ## 2.2 前置条件
 
-- Python 3.10+ 与 pip
+- Python 3.10+（推荐 3.11+）与 pip
 - 一个可调用的 embedding API（如 OpenAI text-embedding-3-small 或开源 bge-m3）
 - 一个生成模型 API（与第 1 章同源）
 - 向量数据库：本地可用 Chroma，集群部署可用 Milvus/Qdrant/Weaviate
@@ -30,22 +30,24 @@
 **步骤 1：装依赖**
 
 ```
-pip install langchain chromadb openai tiktoken
+<!--团队偏好：langchain 单包系列；如改 llama-index 见校对记录 #2.3 -->
+pip install langchain-core langchain-community langchain-text-splitters chromadb openai tiktoken
 ```
 
 （版本以官方最新稳定版为准，安装时不要锁死小版本；本文列出版本号需人工校）
 
 **步骤 2：文档加载与分块**
 
-- PDF：`PyPDFLoader` 或 `pdfplumber`
-- Markdown：`UnstructuredMarkdownLoader`
-- 切块：`RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)`
+- PDF：`from langchain_community.document_loaders import PyPDFLoader` 或 `pdfplumber`
+- Markdown：`from langchain_community.document_loaders import UnstructuredMarkdownLoader`
+- 切块：`RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)`（单位为字符，按需转 token 用 `Encoding.from_name('cl100k_base')`）
 
 **步骤 3：建向量索引**
 
 ```
-from chromadb import Client
-client = Client()
+<!--团队偏好：PersistentClient 持久化；demo 演示可换 EphemeralClient（仅内存）见校对记录 #2.4 -->
+import chromadb
+client = chromadb.PersistentClient(path="./chroma_db")
 collection = client.create_collection("kb")
 collection.add(documents=chunks, ids=[f"id-{i}" for i in range(len(chunks))])
 ```
@@ -74,7 +76,7 @@ collection.add(documents=chunks, ids=[f"id-{i}" for i in range(len(chunks))])
 |---|---|---|
 | 答非所问 | 检索 top-k 没召回到相关片段 | 改分块策略（句子级 / 段落级）+ 加大 top-k |
 | 编造内容 | prompt 没强约束"只基于材料" | 加 system prompt 显式约束 + 校验答案来源 |
-| 检索太慢 | 向量索引未建 ANN | 换 Faiss / Milvus 替代 Chroma 暴力搜索 |
+| 检索太慢 | 向量索引未建 ANN | Chroma 默认 HNSW；千万级向量换 Milvus/Qdrant 走 IVF/PQ 等更省内存 |
 | 文档解析乱码 | PDF 扫描件无 OCR 层 | 预处理：tesseract OCR 后再喂 RAG |
 
 ## 2.7 安全与合规注意事项
@@ -82,4 +84,4 @@ collection.add(documents=chunks, ids=[f"id-{i}" for i in range(len(chunks))])
 - 知识库文档含个人/企业敏感信息时，embedding 入库前先做 PII 检测与脱敏
 - 检索片段不能直接暴露给终端用户（除非合规审核通过）
 - RAG 不能完全替代人工审计：高风险领域输出必须人工复核
-- 向量数据库本身的访问控制不能省：未授权读 embedding 可反推原文片段
+- 向量数据库本身的访问控制不能省：高敏感领域考虑 embedding inversion 风险
