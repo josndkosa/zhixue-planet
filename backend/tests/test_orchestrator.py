@@ -44,6 +44,10 @@ async def test_resource_request_uses_keyword_precheck(orch, mock_xinghuo, monkey
     _patch_agent_process(monkeypatch, orch, 'resource_agent',
                          {"status": "success", "agent": "资源生成师",
                           "resource_type": "mind_map", "content": "导图内容"})
+    # Part 2 后加了 review 环节，必须 mock 掉，否则 parse-fail 兜底 → reject
+    # → 触发 retry path 再调一次 review，chat_completion 被调 2 次
+    _patch_agent_process(monkeypatch, orch, 'review_agent',
+                         {"status": "pass", "report": {}, "reasons": [], "evidence": []})
 
     result = await orch.handle_message(
         user_id=1,

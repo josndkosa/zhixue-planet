@@ -46,16 +46,28 @@ class ResourceAgent(BaseAgent):
 3. 在生成内容末尾标注参考来源"""
 
     async def process(self, input_data: dict) -> dict:
-        """生成学习资源"""
+        """生成学习资源
+
+        input_data 可选字段 review_feedback: list[str] —— 审核 Agent 打回理由，
+        重试时拼到 kb_context 末尾，generator 据此修正。
+        """
         resource_type = input_data.get("resource_type", "document")
         topic = input_data.get("topic", "")
         profile = input_data.get("profile", {})
         chapter = input_data.get("chapter", "")
         difficulty = input_data.get("difficulty", "medium")
         kb_context = input_data.get("kb_context", "")
+        review_feedback = input_data.get("review_feedback") or []
 
         if resource_type not in self.resource_types:
             return {"status": "error", "message": f"不支持的资源类型: {resource_type}"}
+
+        # 把审核反馈拼进 kb_context，让 _inject_kb 走一遍拼到 prompt 末尾
+        if review_feedback:
+            feedback_block = "\n\n---\n审核意见（请据此修正后重新生成）：\n" + "\n".join(
+                f"{i+1}. {r}" for i, r in enumerate(review_feedback)
+            )
+            kb_context = (kb_context + feedback_block) if kb_context else feedback_block
 
         generator = self.resource_types[resource_type]
         content = await generator(topic, profile, chapter, difficulty, kb_context)

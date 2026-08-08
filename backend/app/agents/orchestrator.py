@@ -1,5 +1,6 @@
 """智能体协调器"""
 import logging
+from datetime import datetime, timezone
 from typing import AsyncGenerator
 from app.agents.base import BaseAgent
 from app.agents.profile_agent import ProfileAgent
@@ -7,6 +8,7 @@ from app.agents.resource_agent import ResourceAgent
 from app.agents.path_agent import PathAgent
 from app.agents.tutor_agent import TutorAgent
 from app.agents.evaluate_agent import EvaluateAgent
+from app.agents.review_agent import ReviewAgent, STATUS_REJECT
 from app.services.xinghuo import xinghuo_service, Message
 from app.services.knowledge_base import kb
 
@@ -21,6 +23,7 @@ class AgentOrchestrator:
         self.path_agent = PathAgent(xinghuo_service)
         self.tutor_agent = TutorAgent(xinghuo_service)
         self.evaluate_agent = EvaluateAgent(xinghuo_service)
+        self.review_agent = ReviewAgent(xinghuo_service)
 
         # 智能体映射
         self.agents = {
@@ -28,8 +31,30 @@ class AgentOrchestrator:
             "resource": self.resource_agent,
             "path": self.path_agent,
             "tutor": self.tutor_agent,
-            "evaluate": self.evaluate_agent
+            "evaluate": self.evaluate_agent,
+            "review": self.review_agent,
         }
+
+        # 协同决策中间数据（W2 内存版，P0-6 可视化 / P0-10 交付数据用）
+        self.trace: list[dict] = []
+
+    def _trace(self, agent: str, action: str, status: str, summary: str = "") -> None:
+        """记录协同轨迹"""
+        self.trace.append({
+            "agent": agent,
+            "action": action,
+            "status": status,
+            "ts": datetime.now(timezone.utc).isoformat(),
+            "summary": summary,
+        })
+
+    def get_trace(self) -> list[dict]:
+        """公开读取轨迹（副本），不暴露内部 list 引用"""
+        return list(self.trace)
+
+    def reset_trace(self) -> None:
+        """测试用：清空轨迹"""
+        self.trace.clear()
 
     async def handle_message(
         self,
@@ -207,6 +232,48 @@ class AgentOrchestrator:
             "difficulty": context.get("difficulty", "medium"),
             "kb_context": kb_context,
         })
+
+        # 协同轨迹：资源生成完成
+        self._trace(
+            "resource", "generate", result.get("status", "error"),
+            f"生成{self._get_resource_type_name(resource_type)}：{message[:40]}",
+        )
+
+        # 审核环节（spec Part 2）：生成成功 + 有内容才走审核；打回重试一次
+        if result.get("status") == "success" and result.get("content"):
+            review = await self.review_agent.process({
+                "content": result["content"],
+                "kb_hits": search_results,
+                "profile": profile,
+            })
+            if review.get("status") == STATUS_REJECT:
+                # 打回：将审核理由喂给 resource_agent.process 重生
+                retried = await self.resource_agent.process({
+                    "resource_type": resource_type,
+                    "topic": message,
+                    "profile": profile,
+                    "chapter": context.get("chapter", ""),
+                    "difficulty": context.get("difficulty", "medium"),
+                    "kb_context": kb_context,
+                    "review_feedback": review.get("reasons", []),
+                })
+                # 重试后再审一次，result 替换为重试产物
+                if retried.get("status") == "success" and retried.get("content"):
+                    review2 = await self.review_agent.process({
+                        "content": retried["content"],
+                        "kb_hits": search_results,
+                        "profile": profile,
+                    })
+                    review = review2
+                    result = retried
+            # 协同轨迹：审核完成
+            reasons_text = "/".join(review.get("reasons", []) or [""])[:50]
+            self._trace(
+                "review", "verify", review.get("status", "error"),
+                f"{review.get('status', '')}：{reasons_text}",
+            )
+            # 审核结果附到返回 data，供前端展示徽章 + trace 取用
+            result = {**result, "review": review}
 
         return {
             "type": "resource_generated",
