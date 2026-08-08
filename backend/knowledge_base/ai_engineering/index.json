@@ -1,0 +1,10 @@
+{
+  "course_name": "AI 工程应用技能",
+  "description": "面向 AI 工程应用岗位的实操技能培训，覆盖 Prompt 工程、RAG 系统搭建、模型微调、部署运维等可执行流程。",
+  "chapters": [
+    { "id": "chapter_1", "title": "Prompt 工程规范", "file": "chapters/chapter_1.md", "topics": ["提示词结构", "角色设定", "约束生成", "评测方法"] },
+    { "id": "chapter_2", "title": "RAG 系统搭建", "file": "chapters/chapter_2.md", "topics": ["检索链路", "分块策略", "重排序", "评估指标"] },
+    { "id": "chapter_3", "title": "模型微调流程", "file": "chapters/chapter_3.md", "topics": ["数据准备", "LoRA 配置", "训练监控", "评测与上线"] }
+  ],
+  "total_chapters": 3
+}
