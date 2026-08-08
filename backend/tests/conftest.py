@@ -9,6 +9,7 @@ from unittest.mock import AsyncMock
 
 from app.services.xinghuo import XinghuoService, xinghuo_service
 from app.agents.review_agent import ReviewAgent
+from app.agents.challenge_agent import ChallengeAgent
 
 
 @pytest.fixture
@@ -29,6 +30,12 @@ def mock_xinghuo(monkeypatch):
 def review_agent(mock_xinghuo):
     service, _ = mock_xinghuo
     return ReviewAgent(service)
+
+
+@pytest.fixture
+def challenge_agent(mock_xinghuo):
+    service, _ = mock_xinghuo
+    return ChallengeAgent(service)
 
 
 @pytest.fixture

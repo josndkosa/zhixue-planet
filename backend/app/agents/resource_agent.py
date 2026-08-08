@@ -49,7 +49,9 @@ class ResourceAgent(BaseAgent):
         """生成学习资源
 
         input_data 可选字段 review_feedback: list[str] —— 审核 Agent 打回理由，
-        重试时拼到 kb_context 末尾，generator 据此修正。
+        重试时拼到 kb_context 末尾让 generator 据此修正。
+        input_data 可选字段 challenges: list[dict] —— 质疑 Agent 挑错（spec §3），
+        修正时按"审核意见 / 质疑意见"两类拼到 prompt 末尾。
         """
         resource_type = input_data.get("resource_type", "document")
         topic = input_data.get("topic", "")
@@ -58,14 +60,21 @@ class ResourceAgent(BaseAgent):
         difficulty = input_data.get("difficulty", "medium")
         kb_context = input_data.get("kb_context", "")
         review_feedback = input_data.get("review_feedback") or []
+        challenges = input_data.get("challenges") or []
 
         if resource_type not in self.resource_types:
             return {"status": "error", "message": f"不支持的资源类型: {resource_type}"}
 
-        # 把审核反馈拼进 kb_context，让 _inject_kb 走一遍拼到 prompt 末尾
-        if review_feedback:
-            feedback_block = "\n\n---\n审核意见（请据此修正后重新生成）：\n" + "\n".join(
-                f"{i+1}. {r}" for i, r in enumerate(review_feedback)
+        # 把审核反馈 + 质疑意见合并成"修正意见"块拼到 kb_context 末尾
+        feedback_items = [
+            *[f"审核意见：{r}" for r in review_feedback],
+            *[f"质疑意见：[{c.get('risk', '')}] {c.get('quote', '')} —— {c.get('issue', '')}"
+              for c in challenges],
+        ]
+        if feedback_items:
+            feedback_block = (
+                "\n\n---\n以下为需要修正的意见，请逐条回应并输出修正后的完整内容：\n"
+                + "\n".join(f"{i+1}. {item}" for i, item in enumerate(feedback_items))
             )
             kb_context = (kb_context + feedback_block) if kb_context else feedback_block
 

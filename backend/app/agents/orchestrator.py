@@ -9,8 +9,14 @@ from app.agents.path_agent import PathAgent
 from app.agents.tutor_agent import TutorAgent
 from app.agents.evaluate_agent import EvaluateAgent
 from app.agents.review_agent import ReviewAgent, STATUS_REJECT
+from app.agents.challenge_agent import ChallengeAgent
 from app.services.xinghuo import xinghuo_service, Message
 from app.services.knowledge_base import kb
+
+
+# P0-2 辩论触发范围：仅高风险类型（事实/步骤内容）走"生成→质疑→答辩→裁决"
+# mind_map / html_animation / exercises 不触发辩论（结构化内容风险低）
+DEBATE_TYPES = {"document", "code_case", "reading_material"}
 
 
 class AgentOrchestrator:
@@ -24,6 +30,7 @@ class AgentOrchestrator:
         self.tutor_agent = TutorAgent(xinghuo_service)
         self.evaluate_agent = EvaluateAgent(xinghuo_service)
         self.review_agent = ReviewAgent(xinghuo_service)
+        self.challenge_agent = ChallengeAgent(xinghuo_service)
 
         # 智能体映射
         self.agents = {
@@ -33,6 +40,7 @@ class AgentOrchestrator:
             "tutor": self.tutor_agent,
             "evaluate": self.evaluate_agent,
             "review": self.review_agent,
+            "challenge": self.challenge_agent,
         }
 
         # 协同决策中间数据（W2 内存版，P0-6 可视化 / P0-10 交付数据用）
@@ -238,6 +246,39 @@ class AgentOrchestrator:
             "resource", "generate", result.get("status", "error"),
             f"生成{self._get_resource_type_name(resource_type)}：{message[:40]}",
         )
+
+        # 辩论环节（P0-2）：高风险类型先质疑再答辩，然后才终审
+        debate = None
+        if (resource_type in DEBATE_TYPES
+                and result.get("status") == "success" and result.get("content")):
+            debate = await self.challenge_agent.process({
+                "content": result["content"],
+                "kb_hits": search_results,
+            })
+            challenges = debate.get("challenges", [])
+            self._trace(
+                "challenge", "critique",
+                "found" if challenges else "none",
+                f"质疑 {len(challenges)} 条：{debate.get('summary', '')[:40]}",
+            )
+            if challenges:
+                rebutted = await self.resource_agent.process({
+                    "resource_type": resource_type,
+                    "topic": message,
+                    "profile": profile,
+                    "chapter": context.get("chapter", ""),
+                    "difficulty": context.get("difficulty", "medium"),
+                    "kb_context": kb_context,
+                    "challenges": challenges,
+                })
+                self._trace(
+                    "resource", "rebut", rebutted.get("status", "error"),
+                    f"据 {len(challenges)} 条质疑修正",
+                )
+                if rebutted.get("status") == "success" and rebutted.get("content"):
+                    result = rebutted
+            # debate 附到结果（低风险类型保持 None）
+            result = {**result, "debate": debate}
 
         # 审核环节（spec Part 2）：生成成功 + 有内容才走审核；打回重试一次
         if result.get("status") == "success" and result.get("content"):
