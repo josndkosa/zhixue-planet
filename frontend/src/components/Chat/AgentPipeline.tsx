@@ -3,7 +3,7 @@
 // 接收 orchestrator 产出的 trace，渲染 4 节点泳道图
 // （resource → challenge → resource.rebut → review）。
 // 折叠/展开两种状态，节点依次点亮（用 setTimeout 顺序激活，遵守 prefers-reduced-motion）。
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 // Agent 颜色映射（spec §4.1：复用现有 token，不新增）
 const AGENT_COLORS: Record<string, string> = {
@@ -128,17 +128,13 @@ function PipelineNode({
 }) {
   // 依次点亮（spec §4.1 动画）：尊重 prefers-reduced-motion
   const [lit, setLit] = useState(false)
-  if (expanded && !lit) {
-    // 用 setTimeout 而不是 CSS 动画：每节点延迟 200ms
+  useEffect(() => {
+    if (!expanded) return
     const reduceMotion = typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (!reduceMotion) {
-      setTimeout(() => setLit(true), 150 * (index + 1))
-    } else {
-      // 立即全亮，不动画
-      setTimeout(() => setLit(true), 0)
-    }
-  }
+    const t = setTimeout(() => setLit(true), reduceMotion ? 0 : 150 * (index + 1))
+    return () => clearTimeout(t)
+  }, [expanded, index])
 
   return (
     <div className="flex items-center gap-2">

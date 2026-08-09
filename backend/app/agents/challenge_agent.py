@@ -35,7 +35,9 @@ class ChallengeAgent(BaseAgent):
 }
 
 没有问题时返回 {"challenges": [], "summary": "未发现明显问题"}。
-不要输出 JSON 之外的任何文字。"""
+不要输出 JSON 之外的任何文字。
+
+最多报告 5 条最关键、高置信的质疑，宁缺毋滥；低置信问题并入 summary 即可，不列入 challenges。"""
 
     async def process(self, input_data: dict) -> dict:
         content = input_data.get("content", "")

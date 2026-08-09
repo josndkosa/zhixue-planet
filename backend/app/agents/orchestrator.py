@@ -256,6 +256,12 @@ class AgentOrchestrator:
                 "kb_hits": search_results,
             })
             challenges = debate.get("challenges", [])
+            # 质疑条数上限：按 risk 优先级 high > medium > low 取 top 5
+            RISK_ORDER = {"high": 0, "medium": 1, "low": 2}
+            challenges = sorted(
+                challenges,
+                key=lambda c: RISK_ORDER.get(str(c.get("risk", "low")), 9),
+            )[:5]
             self._trace(
                 "challenge", "critique",
                 "found" if challenges else "none",
