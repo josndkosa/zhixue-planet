@@ -226,6 +226,8 @@ async def send_message(
 
         try:
             # 统一调用handle_message获取完整结果（含type、data等结构化字段）
+            # P0-6：记录 trace 起点，handle_message 后取 trace 切片 = 本次生成的协同轨迹
+            trace_start = len(orchestrator.get_trace())
             result = await orchestrator.handle_message(current_user.id, req.message, context)
             full_content = result.get("response", "处理完成")
             agent_name = result.get("agent", "orchestrator")
@@ -256,6 +258,9 @@ async def send_message(
                         "type": rd.get("resource_type", "document"),
                         "title": req.message[:50],
                         "content": rd.get("content", ""),
+                        "review": rd.get("review"),                       # 终审裁决（前端渲染徽章）
+                        "debate": rd.get("debate"),                       # 辩论记录（质疑条数等）
+                        "pipeline": orchestrator.get_trace()[trace_start:],  # 本次生成的协同轨迹
                     }
                     msg_data['resource'] = resource
                     extra_data = {"resource": resource}

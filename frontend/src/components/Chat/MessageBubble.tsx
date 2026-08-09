@@ -2,6 +2,7 @@ import { Bot, User, Copy, Check, BookmarkPlus, Loader2, Lightbulb, ChevronDown }
 import { useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import ResourceCard from '../Resources/ResourceCard'
+import AgentPipeline from './AgentPipeline'
 import { learningAPI, chatAPI } from '../../services/api'
 
 interface PathData {
@@ -166,7 +167,16 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
         {message.resources && message.resources.length > 0 && (
           <div className="mt-3 space-y-2">
             {message.resources.map((resource, index) => (
-              <ResourceCard key={index} resource={resource} />
+              <div key={index}>
+                <ResourceCard resource={resource} />
+                {/* P0-6：每个资源卡下方挂协同可视化泳道图（spec §4.2） */}
+                {resource.pipeline && resource.pipeline.length > 0 && (
+                  <AgentPipeline
+                    pipeline={resource.pipeline}
+                    review={resource.review ?? null}
+                  />
+                )}
+              </div>
             ))}
           </div>
         )}
