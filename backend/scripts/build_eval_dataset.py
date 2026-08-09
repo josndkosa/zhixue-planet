@@ -1,0 +1,184 @@
+"""评测数据集构建（P0-9 spec §2.5）
+
+读取 knowledge_base/ai_engineering/index.json，按 §2.1-2.4 规则生成评测用例。
+- 3 画像 × 3 章 × 4 知识点 × 1 类型（document） = 36
+- 3 画像 × 3 章 × 1 知识点（code_case） = 9
+- 3 画像 × 3 章 × 1 知识点（exercises） = 9
+- 共 54 组
+
+可重复：--seed 固定，输出确定。
+输出：data/eval_cases.json
+"""
+import argparse
+import json
+import os
+import random
+import sys
+from pathlib import Path
+
+# scripts/ 在 backend/ 下
+BACKEND_ROOT = Path(__file__).resolve().parent.parent
+KB_INDEX = BACKEND_ROOT / "knowledge_base" / "ai_engineering" / "index.json"
+OUT_PATH = BACKEND_ROOT / "data" / "eval_cases.json"
+
+# spec §2.1：3 组差异化画像
+PROFILES = [
+    {
+        "profile_id": "P1",
+        "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+        "background": "本科 / 计算机",
+        "level": "中级",
+        "traits": ["理论扎实", "代码经验中等", "目标就业导向"],
+        "dimensions": {
+            "education": "本科 CS",
+            "experience": "中等",
+            "goal": "就业",
+            "learning_style": "理论+实操结合",
+        },
+    },
+    {
+        "profile_id": "P2",
+        "summary": "非 CS 工科生，零基础、需要逐步引导、怕抽象",
+        "background": "本科 / 机械",
+        "level": "入门",
+        "traits": ["零基础", "需逐步引导", "怕抽象概念"],
+        "dimensions": {
+            "education": "本科 工科（非CS）",
+            "experience": "零",
+            "goal": "理解概念",
+            "learning_style": "循序渐进+具体例子",
+        },
+    },
+    {
+        "profile_id": "P3",
+        "summary": "在职转岗硕士，有业务经验、缺系统理论、要实操",
+        "background": "硕士 / 管理",
+        "level": "中高级",
+        "traits": ["业务经验丰富", "缺系统理论", "看重实操落地"],
+        "dimensions": {
+            "education": "硕士 管理",
+            "experience": "丰富",
+            "goal": "转岗 AI 工程",
+            "learning_style": "案例驱动",
+        },
+    },
+]
+
+
+def _topic_message(topic: str, resource_type: str) -> str:
+    """生成给 orchestrator 的用户消息（与 smoke 一致的口吻）"""
+    type_to_phrase = {
+        "document": "学习文档",
+        "code_case": "代码实操案例",
+        "exercises": "练习题目",
+        "mind_map": "思维导图",
+    }
+    phrase = type_to_phrase.get(resource_type, "学习资源")
+    return f"帮我生成一份「{topic}」的{phrase}"
+
+
+def build_cases(seed: int = 42) -> list[dict]:
+    """按 spec §2.4 规则生成 54 组评测用例"""
+    if not KB_INDEX.exists():
+        raise FileNotFoundError(f"未找到 {KB_INDEX}")
+    with KB_INDEX.open(encoding="utf-8") as f:
+        kb = json.load(f)
+
+    chapters = kb["chapters"]
+    rng = random.Random(seed)
+    cases: list[dict] = []
+
+    # 1) document 全覆盖：3 画像 × 3 章 × 4 知识点 = 36
+    for prof in PROFILES:
+        for chap in chapters:
+            for topic in chap["topics"]:
+                case_id = f"{prof['profile_id']}_{chap['id']}_{topic}_document"
+                cases.append({
+                    "id": case_id,
+                    "profile_id": prof["profile_id"],
+                    "profile": {
+                        "summary": prof["summary"],
+                        "dimensions": prof["dimensions"],
+                    },
+                    "topic": topic,
+                    "message": _topic_message(topic, "document"),
+                    "resource_type": "document",
+                    "chapter": chap["id"],
+                    "core_points": list(chap["topics"]),
+                    "expected_difficulty": prof["level"],
+                })
+
+    # 2) code_case 抽 9：3 画像 × 3 章，每章抽 1 知识点
+    for prof in PROFILES:
+        for chap in chapters:
+            topic = rng.choice(chap["topics"])
+            case_id = f"{prof['profile_id']}_{chap['id']}_{topic}_code_case"
+            cases.append({
+                "id": case_id,
+                "profile_id": prof["profile_id"],
+                "profile": {
+                    "summary": prof["summary"],
+                    "dimensions": prof["dimensions"],
+                },
+                "topic": topic,
+                "message": _topic_message(topic, "code_case"),
+                "resource_type": "code_case",
+                "chapter": chap["id"],
+                "core_points": list(chap["topics"]),
+                "expected_difficulty": prof["level"],
+            })
+
+    # 3) exercises 抽 9：3 画像 × 3 章，每章抽 1 知识点
+    for prof in PROFILES:
+        for chap in chapters:
+            topic = rng.choice(chap["topics"])
+            case_id = f"{prof['profile_id']}_{chap['id']}_{topic}_exercises"
+            cases.append({
+                "id": case_id,
+                "profile_id": prof["profile_id"],
+                "profile": {
+                    "summary": prof["summary"],
+                    "dimensions": prof["dimensions"],
+                },
+                "topic": topic,
+                "message": _topic_message(topic, "exercises"),
+                "resource_type": "exercises",
+                "chapter": chap["id"],
+                "core_points": list(chap["topics"]),
+                "expected_difficulty": prof["level"],
+            })
+
+    return cases
+
+
+def main():
+    parser = argparse.ArgumentParser(description="构建评测数据集")
+    parser.add_argument("--seed", type=int, default=42, help="随机种子（默认 42，结果可重复）")
+    parser.add_argument("--out", type=str, default=str(OUT_PATH), help="输出路径")
+    args = parser.parse_args()
+
+    cases = build_cases(seed=args.seed)
+    out_path = Path(args.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with out_path.open("w", encoding="utf-8") as f:
+        json.dump(cases, f, ensure_ascii=False, indent=2)
+
+    # 摘要
+    by_type: dict[str, int] = {}
+    by_profile: dict[str, int] = {}
+    for c in cases:
+        by_type[c["resource_type"]] = by_type.get(c["resource_type"], 0) + 1
+        by_profile[c["profile_id"]] = by_profile.get(c["profile_id"], 0) + 1
+    print(f"=== 已生成 {len(cases)} 组评测用例 ===")
+    print(f"输出：{out_path}")
+    print(f"按类型：{by_type}")
+    print(f"按画像：{by_profile}")
+    if len(cases) < 50:
+        print(f"⚠️  组数 {len(cases)} < 50（spec §2 要求 ≥50）")
+    # 三画像断言
+    for p in ("P1", "P2", "P3"):
+        assert p in by_profile, f"缺失画像 {p}"
+
+
+if __name__ == "__main__":
+    main()
