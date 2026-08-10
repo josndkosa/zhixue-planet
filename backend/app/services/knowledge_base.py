@@ -27,6 +27,8 @@ class KnowledgeBase:
         self.base_dir = Path(base_dir)
         self.chunks: list[Chunk] = []
         self._loaded = False
+        # P1-2：chapter_id → topics 映射（来自 index.json）
+        self.course_topics: dict[str, list[str]] = {}
 
         # BM25 参数
         self.k1 = 1.5
@@ -62,6 +64,10 @@ class KnowledgeBase:
                 chapter_id = chapter_meta["id"]
                 source = f"{course_name} {chapter_id.replace('_', ' ').title()} {chapter_title}"
 
+                # P1-2：填充 course_topics 映射（覆盖已有）
+                if "topics" in chapter_meta:
+                    self.course_topics[chapter_id] = list(chapter_meta["topics"])
+
                 sections = self._split_sections(content, chapter_id, chapter_title, source)
                 self.chunks.extend(sections)
 
@@ -93,6 +99,7 @@ class KnowledgeBase:
             if score <= 0:
                 break
             results.append({
+                "chapter_id": chunk.chapter_id,  # P1-2：search_topics 需用
                 "chapter_title": chunk.chapter_title,
                 "section_title": chunk.section_title,
                 "content": chunk.content,
@@ -101,6 +108,52 @@ class KnowledgeBase:
             })
 
         return results
+
+    def search_topics(
+        self,
+        message: str,
+        top_k_per_topic: int = 2,
+        max_total: int = 8,
+    ) -> list[dict]:
+        """P1-2 按核心点分路检索（spec §3.1）
+
+        1. 用 message 检索 1 次定位目标章节（取第一条 hit 的 chapter_id）
+        2. 取该章节的 topics 列表（self.course_topics）
+        3. 对每个 topic 调 self.search(topic, top_k=top_k_per_topic)
+        4. 合并所有结果，按 score 降序、按 (source, section_title) 去重，截 max_total
+
+        若定位章节失败或无 topics → 退化到 self.search(message, top_k=max_total)。
+        """
+        if not self._loaded:
+            self.load()
+
+        # 1. 定位章节
+        first_hit = self.search(message, top_k=1)
+        chapter_id = first_hit[0]["chapter_id"] if first_hit else None
+        topics = self.course_topics.get(chapter_id, []) if chapter_id else []
+
+        # 退化：无定位 / 无 topics → 单次检索
+        if not topics:
+            return self.search(message, top_k=max_total)
+
+        # 2. per-topic 检索 + 合并去重
+        seen: set[tuple[str, str]] = set()
+        merged: dict[tuple[str, str], dict] = {}  # 用 dict 保留 score 最高的版本
+        for topic in topics:
+            if not topic:
+                continue
+            for hit in self.search(topic, top_k=top_k_per_topic):
+                key = (hit.get("source", ""), hit.get("section_title", ""))
+                if key in seen:
+                    continue
+                seen.add(key)
+                # 同 key 的 chunk 保留 score 最高的
+                if key not in merged or hit.get("score", 0) > merged[key].get("score", 0):
+                    merged[key] = hit
+
+        # 3. 按 score 降序截断
+        results = sorted(merged.values(), key=lambda x: x.get("score", 0), reverse=True)
+        return results[:max_total]
 
     def _split_sections(self, content: str, chapter_id: str, chapter_title: str, source: str) -> list[Chunk]:
         """按 ## 标题分段"""
