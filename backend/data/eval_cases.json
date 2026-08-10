@@ -16,10 +16,10 @@
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "提示词结构",
-      "角色设定",
+      "system prompt",
+      "few-shot",
       "约束生成",
-      "评测方法"
+      "温度"
     ],
     "expected_difficulty": "中级"
   },
@@ -40,10 +40,10 @@
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "提示词结构",
-      "角色设定",
+      "system prompt",
+      "few-shot",
       "约束生成",
-      "评测方法"
+      "温度"
     ],
     "expected_difficulty": "中级"
   },
@@ -64,10 +64,10 @@
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "提示词结构",
-      "角色设定",
+      "system prompt",
+      "few-shot",
       "约束生成",
-      "评测方法"
+      "温度"
     ],
     "expected_difficulty": "中级"
   },
@@ -88,10 +88,10 @@
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "提示词结构",
-      "角色设定",
+      "system prompt",
+      "few-shot",
       "约束生成",
-      "评测方法"
+      "温度"
     ],
     "expected_difficulty": "中级"
   },
@@ -112,10 +112,11 @@
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索链路",
-      "分块策略",
+      "检索增强生成",
+      "分块",
+      "嵌入",
       "重排序",
-      "评估指标"
+      "检索评估"
     ],
     "expected_difficulty": "中级"
   },
@@ -136,10 +137,11 @@
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索链路",
-      "分块策略",
+      "检索增强生成",
+      "分块",
+      "嵌入",
       "重排序",
-      "评估指标"
+      "检索评估"
     ],
     "expected_difficulty": "中级"
   },
@@ -160,10 +162,11 @@
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索链路",
-      "分块策略",
+      "检索增强生成",
+      "分块",
+      "嵌入",
       "重排序",
-      "评估指标"
+      "检索评估"
     ],
     "expected_difficulty": "中级"
   },
@@ -184,10 +187,11 @@
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索链路",
-      "分块策略",
+      "检索增强生成",
+      "分块",
+      "嵌入",
       "重排序",
-      "评估指标"
+      "检索评估"
     ],
     "expected_difficulty": "中级"
   },
@@ -208,10 +212,11 @@
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "数据准备",
-      "LoRA 配置",
-      "训练监控",
-      "评测与上线"
+      "全量微调",
+      "LoRA",
+      "QLoRA",
+      "指令微调",
+      "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "中级"
   },
@@ -232,10 +237,11 @@
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "数据准备",
-      "LoRA 配置",
-      "训练监控",
-      "评测与上线"
+      "全量微调",
+      "LoRA",
+      "QLoRA",
+      "指令微调",
+      "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "中级"
   },
@@ -256,10 +262,11 @@
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "数据准备",
-      "LoRA 配置",
-      "训练监控",
-      "评测与上线"
+      "全量微调",
+      "LoRA",
+      "QLoRA",
+      "指令微调",
+      "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "中级"
   },
@@ -280,10 +287,11 @@
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "数据准备",
-      "LoRA 配置",
-      "训练监控",
-      "评测与上线"
+      "全量微调",
+      "LoRA",
+      "QLoRA",
+      "指令微调",
+      "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "中级"
   },
@@ -304,10 +312,10 @@
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "提示词结构",
-      "角色设定",
+      "system prompt",
+      "few-shot",
       "约束生成",
-      "评测方法"
+      "温度"
     ],
     "expected_difficulty": "入门"
   },
@@ -328,10 +336,10 @@
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "提示词结构",
-      "角色设定",
+      "system prompt",
+      "few-shot",
       "约束生成",
-      "评测方法"
+      "温度"
     ],
     "expected_difficulty": "入门"
   },
@@ -352,10 +360,10 @@
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "提示词结构",
-      "角色设定",
+      "system prompt",
+      "few-shot",
       "约束生成",
-      "评测方法"
+      "温度"
     ],
     "expected_difficulty": "入门"
   },
@@ -376,10 +384,10 @@
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "提示词结构",
-      "角色设定",
+      "system prompt",
+      "few-shot",
       "约束生成",
-      "评测方法"
+      "温度"
     ],
     "expected_difficulty": "入门"
   },
@@ -400,10 +408,11 @@
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索链路",
-      "分块策略",
+      "检索增强生成",
+      "分块",
+      "嵌入",
       "重排序",
-      "评估指标"
+      "检索评估"
     ],
     "expected_difficulty": "入门"
   },
@@ -424,10 +433,11 @@
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索链路",
-      "分块策略",
+      "检索增强生成",
+      "分块",
+      "嵌入",
       "重排序",
-      "评估指标"
+      "检索评估"
     ],
     "expected_difficulty": "入门"
   },
@@ -448,10 +458,11 @@
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索链路",
-      "分块策略",
+      "检索增强生成",
+      "分块",
+      "嵌入",
       "重排序",
-      "评估指标"
+      "检索评估"
     ],
     "expected_difficulty": "入门"
   },
@@ -472,10 +483,11 @@
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索链路",
-      "分块策略",
+      "检索增强生成",
+      "分块",
+      "嵌入",
       "重排序",
-      "评估指标"
+      "检索评估"
     ],
     "expected_difficulty": "入门"
   },
@@ -496,10 +508,11 @@
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "数据准备",
-      "LoRA 配置",
-      "训练监控",
-      "评测与上线"
+      "全量微调",
+      "LoRA",
+      "QLoRA",
+      "指令微调",
+      "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "入门"
   },
@@ -520,10 +533,11 @@
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "数据准备",
-      "LoRA 配置",
-      "训练监控",
-      "评测与上线"
+      "全量微调",
+      "LoRA",
+      "QLoRA",
+      "指令微调",
+      "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "入门"
   },
@@ -544,10 +558,11 @@
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "数据准备",
-      "LoRA 配置",
-      "训练监控",
-      "评测与上线"
+      "全量微调",
+      "LoRA",
+      "QLoRA",
+      "指令微调",
+      "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "入门"
   },
@@ -568,10 +583,11 @@
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "数据准备",
-      "LoRA 配置",
-      "训练监控",
-      "评测与上线"
+      "全量微调",
+      "LoRA",
+      "QLoRA",
+      "指令微调",
+      "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "入门"
   },
@@ -592,10 +608,10 @@
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "提示词结构",
-      "角色设定",
+      "system prompt",
+      "few-shot",
       "约束生成",
-      "评测方法"
+      "温度"
     ],
     "expected_difficulty": "中高级"
   },
@@ -616,10 +632,10 @@
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "提示词结构",
-      "角色设定",
+      "system prompt",
+      "few-shot",
       "约束生成",
-      "评测方法"
+      "温度"
     ],
     "expected_difficulty": "中高级"
   },
@@ -640,10 +656,10 @@
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "提示词结构",
-      "角色设定",
+      "system prompt",
+      "few-shot",
       "约束生成",
-      "评测方法"
+      "温度"
     ],
     "expected_difficulty": "中高级"
   },
@@ -664,10 +680,10 @@
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "提示词结构",
-      "角色设定",
+      "system prompt",
+      "few-shot",
       "约束生成",
-      "评测方法"
+      "温度"
     ],
     "expected_difficulty": "中高级"
   },
@@ -688,10 +704,11 @@
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索链路",
-      "分块策略",
+      "检索增强生成",
+      "分块",
+      "嵌入",
       "重排序",
-      "评估指标"
+      "检索评估"
     ],
     "expected_difficulty": "中高级"
   },
@@ -712,10 +729,11 @@
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索链路",
-      "分块策略",
+      "检索增强生成",
+      "分块",
+      "嵌入",
       "重排序",
-      "评估指标"
+      "检索评估"
     ],
     "expected_difficulty": "中高级"
   },
@@ -736,10 +754,11 @@
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索链路",
-      "分块策略",
+      "检索增强生成",
+      "分块",
+      "嵌入",
       "重排序",
-      "评估指标"
+      "检索评估"
     ],
     "expected_difficulty": "中高级"
   },
@@ -760,10 +779,11 @@
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索链路",
-      "分块策略",
+      "检索增强生成",
+      "分块",
+      "嵌入",
       "重排序",
-      "评估指标"
+      "检索评估"
     ],
     "expected_difficulty": "中高级"
   },
@@ -784,10 +804,11 @@
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "数据准备",
-      "LoRA 配置",
-      "训练监控",
-      "评测与上线"
+      "全量微调",
+      "LoRA",
+      "QLoRA",
+      "指令微调",
+      "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "中高级"
   },
@@ -808,10 +829,11 @@
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "数据准备",
-      "LoRA 配置",
-      "训练监控",
-      "评测与上线"
+      "全量微调",
+      "LoRA",
+      "QLoRA",
+      "指令微调",
+      "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "中高级"
   },
@@ -832,10 +854,11 @@
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "数据准备",
-      "LoRA 配置",
-      "训练监控",
-      "评测与上线"
+      "全量微调",
+      "LoRA",
+      "QLoRA",
+      "指令微调",
+      "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "中高级"
   },
@@ -856,10 +879,11 @@
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "数据准备",
-      "LoRA 配置",
-      "训练监控",
-      "评测与上线"
+      "全量微调",
+      "LoRA",
+      "QLoRA",
+      "指令微调",
+      "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "中高级"
   },
@@ -880,10 +904,10 @@
     "resource_type": "code_case",
     "chapter": "chapter_1",
     "core_points": [
-      "提示词结构",
-      "角色设定",
+      "system prompt",
+      "few-shot",
       "约束生成",
-      "评测方法"
+      "温度"
     ],
     "expected_difficulty": "中级"
   },
@@ -904,10 +928,11 @@
     "resource_type": "code_case",
     "chapter": "chapter_2",
     "core_points": [
-      "检索链路",
-      "分块策略",
+      "检索增强生成",
+      "分块",
+      "嵌入",
       "重排序",
-      "评估指标"
+      "检索评估"
     ],
     "expected_difficulty": "中级"
   },
@@ -928,10 +953,11 @@
     "resource_type": "code_case",
     "chapter": "chapter_3",
     "core_points": [
-      "数据准备",
-      "LoRA 配置",
-      "训练监控",
-      "评测与上线"
+      "全量微调",
+      "LoRA",
+      "QLoRA",
+      "指令微调",
+      "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "中级"
   },
@@ -952,10 +978,10 @@
     "resource_type": "code_case",
     "chapter": "chapter_1",
     "core_points": [
-      "提示词结构",
-      "角色设定",
+      "system prompt",
+      "few-shot",
       "约束生成",
-      "评测方法"
+      "温度"
     ],
     "expected_difficulty": "入门"
   },
@@ -976,10 +1002,11 @@
     "resource_type": "code_case",
     "chapter": "chapter_2",
     "core_points": [
-      "检索链路",
-      "分块策略",
+      "检索增强生成",
+      "分块",
+      "嵌入",
       "重排序",
-      "评估指标"
+      "检索评估"
     ],
     "expected_difficulty": "入门"
   },
@@ -1000,10 +1027,11 @@
     "resource_type": "code_case",
     "chapter": "chapter_3",
     "core_points": [
-      "数据准备",
-      "LoRA 配置",
-      "训练监控",
-      "评测与上线"
+      "全量微调",
+      "LoRA",
+      "QLoRA",
+      "指令微调",
+      "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "入门"
   },
@@ -1024,10 +1052,10 @@
     "resource_type": "code_case",
     "chapter": "chapter_1",
     "core_points": [
-      "提示词结构",
-      "角色设定",
+      "system prompt",
+      "few-shot",
       "约束生成",
-      "评测方法"
+      "温度"
     ],
     "expected_difficulty": "中高级"
   },
@@ -1048,10 +1076,11 @@
     "resource_type": "code_case",
     "chapter": "chapter_2",
     "core_points": [
-      "检索链路",
-      "分块策略",
+      "检索增强生成",
+      "分块",
+      "嵌入",
       "重排序",
-      "评估指标"
+      "检索评估"
     ],
     "expected_difficulty": "中高级"
   },
@@ -1072,10 +1101,11 @@
     "resource_type": "code_case",
     "chapter": "chapter_3",
     "core_points": [
-      "数据准备",
-      "LoRA 配置",
-      "训练监控",
-      "评测与上线"
+      "全量微调",
+      "LoRA",
+      "QLoRA",
+      "指令微调",
+      "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "中高级"
   },
@@ -1096,10 +1126,10 @@
     "resource_type": "exercises",
     "chapter": "chapter_1",
     "core_points": [
-      "提示词结构",
-      "角色设定",
+      "system prompt",
+      "few-shot",
       "约束生成",
-      "评测方法"
+      "温度"
     ],
     "expected_difficulty": "中级"
   },
@@ -1120,10 +1150,11 @@
     "resource_type": "exercises",
     "chapter": "chapter_2",
     "core_points": [
-      "检索链路",
-      "分块策略",
+      "检索增强生成",
+      "分块",
+      "嵌入",
       "重排序",
-      "评估指标"
+      "检索评估"
     ],
     "expected_difficulty": "中级"
   },
@@ -1144,10 +1175,11 @@
     "resource_type": "exercises",
     "chapter": "chapter_3",
     "core_points": [
-      "数据准备",
-      "LoRA 配置",
-      "训练监控",
-      "评测与上线"
+      "全量微调",
+      "LoRA",
+      "QLoRA",
+      "指令微调",
+      "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "中级"
   },
@@ -1168,10 +1200,10 @@
     "resource_type": "exercises",
     "chapter": "chapter_1",
     "core_points": [
-      "提示词结构",
-      "角色设定",
+      "system prompt",
+      "few-shot",
       "约束生成",
-      "评测方法"
+      "温度"
     ],
     "expected_difficulty": "入门"
   },
@@ -1192,10 +1224,11 @@
     "resource_type": "exercises",
     "chapter": "chapter_2",
     "core_points": [
-      "检索链路",
-      "分块策略",
+      "检索增强生成",
+      "分块",
+      "嵌入",
       "重排序",
-      "评估指标"
+      "检索评估"
     ],
     "expected_difficulty": "入门"
   },
@@ -1216,10 +1249,11 @@
     "resource_type": "exercises",
     "chapter": "chapter_3",
     "core_points": [
-      "数据准备",
-      "LoRA 配置",
-      "训练监控",
-      "评测与上线"
+      "全量微调",
+      "LoRA",
+      "QLoRA",
+      "指令微调",
+      "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "入门"
   },
@@ -1240,10 +1274,10 @@
     "resource_type": "exercises",
     "chapter": "chapter_1",
     "core_points": [
-      "提示词结构",
-      "角色设定",
+      "system prompt",
+      "few-shot",
       "约束生成",
-      "评测方法"
+      "温度"
     ],
     "expected_difficulty": "中高级"
   },
@@ -1264,10 +1298,11 @@
     "resource_type": "exercises",
     "chapter": "chapter_2",
     "core_points": [
-      "检索链路",
-      "分块策略",
+      "检索增强生成",
+      "分块",
+      "嵌入",
       "重排序",
-      "评估指标"
+      "检索评估"
     ],
     "expected_difficulty": "中高级"
   },
@@ -1288,10 +1323,11 @@
     "resource_type": "exercises",
     "chapter": "chapter_3",
     "core_points": [
-      "数据准备",
-      "LoRA 配置",
-      "训练监控",
-      "评测与上线"
+      "全量微调",
+      "LoRA",
+      "QLoRA",
+      "指令微调",
+      "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "中高级"
   }

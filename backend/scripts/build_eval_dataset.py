@@ -18,6 +18,9 @@ from pathlib import Path
 
 # scripts/ 在 backend/ 下
 BACKEND_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BACKEND_ROOT))
+
+from app.services.build_helpers import _extract_concepts
 KB_INDEX = BACKEND_ROOT / "knowledge_base" / "ai_engineering" / "index.json"
 OUT_PATH = BACKEND_ROOT / "data" / "eval_cases.json"
 
@@ -88,6 +91,17 @@ def build_cases(seed: int = 42) -> list[dict]:
     rng = random.Random(seed)
     cases: list[dict] = []
 
+    # P1-2：每章加载 md 文本 → _extract_concepts 抽出真实概念术语
+    chapter_concepts: dict[str, list[str]] = {}
+    for chap in chapters:
+        chapter_md_path = KB_INDEX.parent / chap["file"]
+        if chapter_md_path.exists():
+            chapter_concepts[chap["id"]] = _extract_concepts(
+                chapter_md_path.read_text(encoding="utf-8")
+            )
+        else:
+            chapter_concepts[chap["id"]] = list(chap["topics"])  # 兜底
+
     # 1) document 全覆盖：3 画像 × 3 章 × 4 知识点 = 36
     for prof in PROFILES:
         for chap in chapters:
@@ -104,7 +118,7 @@ def build_cases(seed: int = 42) -> list[dict]:
                     "message": _topic_message(topic, "document"),
                     "resource_type": "document",
                     "chapter": chap["id"],
-                    "core_points": list(chap["topics"]),
+                    "core_points": chapter_concepts[chap["id"]],
                     "expected_difficulty": prof["level"],
                 })
 
@@ -124,7 +138,7 @@ def build_cases(seed: int = 42) -> list[dict]:
                 "message": _topic_message(topic, "code_case"),
                 "resource_type": "code_case",
                 "chapter": chap["id"],
-                "core_points": list(chap["topics"]),
+                "core_points": chapter_concepts[chap["id"]],
                 "expected_difficulty": prof["level"],
             })
 
@@ -144,7 +158,7 @@ def build_cases(seed: int = 42) -> list[dict]:
                 "message": _topic_message(topic, "exercises"),
                 "resource_type": "exercises",
                 "chapter": chap["id"],
-                "core_points": list(chap["topics"]),
+                "core_points": chapter_concepts[chap["id"]],
                 "expected_difficulty": prof["level"],
             })
 
