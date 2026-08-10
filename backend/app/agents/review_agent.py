@@ -41,6 +41,13 @@ class ReviewAgent(BaseAgent):
 - reject：打回重写，必须列出 1-3 条具体修改理由
 - degrade：降级修正，缩小范围或简化表述，必须说明降级方向
 
+P1-1 交叉决策（硬规则）：
+若质疑专家标记了 high 风险质疑 ≥1 条，你**必须**：
+(a) 逐条回应：接受（认可质疑成立）/ 反驳（说明为何不成立 + 证据）
+(b) 不得无视质疑直接 pass
+(c) reasons 中显式列出对每条 high 质疑的裁决（接受/反驳 + 1 句理由）
+违反以上任一规则 → 你的审核被判定为未完成，强制 reject。
+
 输出严格 JSON：
 {
   "status": "pass" | "reject" | "degrade",
@@ -48,6 +55,9 @@ class ReviewAgent(BaseAgent):
     "fact_check": [...],
     "norm_check": [...],
     "fit_check": [...],
+    "challenge_responses": [   // P1-1：逐条回应质疑
+      {"challenge_idx": 1, "verdict": "accepted|rejected", "reason": "..."}
+    ]
   },
   "reasons": ["..."],   // reject/degrade 时必填，至少 1 条
   "evidence": ["..."]   // 引用知识库来源
@@ -63,11 +73,15 @@ class ReviewAgent(BaseAgent):
         - kb_hits: list[dict]  knowledge_base.search() 返回的检索片段
         - profile: dict       学生画像（用于学情适配校验）
 
+        input_data 可选字段（P1-1）：
+        - challenges: list[dict] 质疑专家产出的质疑列表（含 quote/issue/risk）
+
         返回 dict：status / report / reasons / evidence（结构见系统提示词）
         """
         content = input_data.get("content", "")
         kb_hits = input_data.get("kb_hits", [])
         profile = input_data.get("profile", {})
+        challenges = input_data.get("challenges", [])  # P1-1
 
         if not content:
             return {
@@ -85,6 +99,21 @@ class ReviewAgent(BaseAgent):
 
         profile_text = self._format_profile(profile)
 
+        # P1-1：高风险质疑列表注入 prompt
+        high_challenges = [
+            c for c in challenges
+            if str(c.get("risk", "")).lower() == "high"
+        ]
+        challenges_block = ""
+        if challenges:
+            challenges_block = "\n\n---\n\n质疑专家提出的质疑（其中 high 必须回应）：\n"
+            for i, ch in enumerate(challenges, 1):
+                challenges_block += (
+                    f"{i}. [{ch.get('risk', 'medium')}] "
+                    f"quote: {ch.get('quote', '')}\n"
+                    f"   issue: {ch.get('issue', '')}\n"
+                )
+
         user_message = f"""待审核内容：
 {content}
 
@@ -97,6 +126,7 @@ class ReviewAgent(BaseAgent):
 
 目标学习者画像（用于学情适配校验）：
 {profile_text}
+{challenges_block}
 
 请按系统提示词定义的 JSON 结构给出裁决。"""
 
@@ -130,5 +160,27 @@ class ReviewAgent(BaseAgent):
         if parsed["status"] in (STATUS_REJECT, STATUS_DEGRADE) and not parsed["reasons"]:
             parsed["status"] = STATUS_REJECT
             parsed["reasons"] = ["LLM 未给出具体理由，保守打回"]
+
+        # P1-1 硬规则兜底：若有 high 质疑且 review 给了 pass → 强制 reject
+        challenge_responses = (parsed.get("report") or {}).get("challenge_responses") or []
+        responded_idx = {r.get("challenge_idx") for r in challenge_responses}
+        high_idx = list(range(1, len(challenges) + 1))[
+            :len(challenges)
+        ]
+        # 计算真正有 high 的下标
+        high_indices = [
+            i + 1 for i, c in enumerate(challenges)
+            if str(c.get("risk", "")).lower() == "high"
+        ]
+        missing = [i for i in high_indices if i not in responded_idx]
+        if high_indices and (
+            not challenge_responses
+            or missing
+        ):
+            parsed["status"] = STATUS_REJECT
+            parsed["reasons"] = list(parsed.get("reasons", [])) + [
+                f"未逐条回应质疑专家的 {len(high_indices)} 条 high 风险质疑"
+                + (f"（漏回应下标 {missing}）" if missing else "")
+            ]
 
         return parsed

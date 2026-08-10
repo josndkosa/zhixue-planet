@@ -207,6 +207,8 @@ class AgentOrchestrator:
     ) -> dict:
         """处理资源生成请求 - 注入画像 + 知识库检索"""
         profile = context.get("profile", {})
+        # P1-1：质疑列表（低风险类型走完后保持空 list）
+        challenges: list[dict] = []
 
         # 如果上下文中没有画像，先获取
         if not profile:
@@ -292,6 +294,7 @@ class AgentOrchestrator:
                 "content": result["content"],
                 "kb_hits": search_results,
                 "profile": profile,
+                "challenges": challenges,  # P1-1：把质疑喂给 review
             })
             if review.get("status") == STATUS_REJECT:
                 # 打回：将审核理由喂给 resource_agent.process 重生
@@ -310,6 +313,7 @@ class AgentOrchestrator:
                         "content": retried["content"],
                         "kb_hits": search_results,
                         "profile": profile,
+                        "challenges": challenges,  # P1-1：review2 也吃质疑
                     })
                     review = review2
                     result = retried
