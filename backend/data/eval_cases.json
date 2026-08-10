@@ -1,0 +1,1298 @@
+[
+  {
+    "id": "P1_chapter_1_提示词结构_document",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "提示词结构",
+    "message": "帮我生成一份「提示词结构」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_1",
+    "core_points": [
+      "提示词结构",
+      "角色设定",
+      "约束生成",
+      "评测方法"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_chapter_1_角色设定_document",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "角色设定",
+    "message": "帮我生成一份「角色设定」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_1",
+    "core_points": [
+      "提示词结构",
+      "角色设定",
+      "约束生成",
+      "评测方法"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_chapter_1_约束生成_document",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "约束生成",
+    "message": "帮我生成一份「约束生成」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_1",
+    "core_points": [
+      "提示词结构",
+      "角色设定",
+      "约束生成",
+      "评测方法"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_chapter_1_评测方法_document",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "评测方法",
+    "message": "帮我生成一份「评测方法」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_1",
+    "core_points": [
+      "提示词结构",
+      "角色设定",
+      "约束生成",
+      "评测方法"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_chapter_2_检索链路_document",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "检索链路",
+    "message": "帮我生成一份「检索链路」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索链路",
+      "分块策略",
+      "重排序",
+      "评估指标"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_chapter_2_分块策略_document",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "分块策略",
+    "message": "帮我生成一份「分块策略」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索链路",
+      "分块策略",
+      "重排序",
+      "评估指标"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_chapter_2_重排序_document",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "重排序",
+    "message": "帮我生成一份「重排序」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索链路",
+      "分块策略",
+      "重排序",
+      "评估指标"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_chapter_2_评估指标_document",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "评估指标",
+    "message": "帮我生成一份「评估指标」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索链路",
+      "分块策略",
+      "重排序",
+      "评估指标"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_chapter_3_数据准备_document",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "数据准备",
+    "message": "帮我生成一份「数据准备」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_3",
+    "core_points": [
+      "数据准备",
+      "LoRA 配置",
+      "训练监控",
+      "评测与上线"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_chapter_3_LoRA 配置_document",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "LoRA 配置",
+    "message": "帮我生成一份「LoRA 配置」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_3",
+    "core_points": [
+      "数据准备",
+      "LoRA 配置",
+      "训练监控",
+      "评测与上线"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_chapter_3_训练监控_document",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "训练监控",
+    "message": "帮我生成一份「训练监控」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_3",
+    "core_points": [
+      "数据准备",
+      "LoRA 配置",
+      "训练监控",
+      "评测与上线"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_chapter_3_评测与上线_document",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "评测与上线",
+    "message": "帮我生成一份「评测与上线」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_3",
+    "core_points": [
+      "数据准备",
+      "LoRA 配置",
+      "训练监控",
+      "评测与上线"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P2_chapter_1_提示词结构_document",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科生，零基础、需要逐步引导、怕抽象",
+      "dimensions": {
+        "education": "本科 工科（非CS）",
+        "experience": "零",
+        "goal": "理解概念",
+        "learning_style": "循序渐进+具体例子"
+      }
+    },
+    "topic": "提示词结构",
+    "message": "帮我生成一份「提示词结构」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_1",
+    "core_points": [
+      "提示词结构",
+      "角色设定",
+      "约束生成",
+      "评测方法"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_chapter_1_角色设定_document",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科生，零基础、需要逐步引导、怕抽象",
+      "dimensions": {
+        "education": "本科 工科（非CS）",
+        "experience": "零",
+        "goal": "理解概念",
+        "learning_style": "循序渐进+具体例子"
+      }
+    },
+    "topic": "角色设定",
+    "message": "帮我生成一份「角色设定」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_1",
+    "core_points": [
+      "提示词结构",
+      "角色设定",
+      "约束生成",
+      "评测方法"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_chapter_1_约束生成_document",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科生，零基础、需要逐步引导、怕抽象",
+      "dimensions": {
+        "education": "本科 工科（非CS）",
+        "experience": "零",
+        "goal": "理解概念",
+        "learning_style": "循序渐进+具体例子"
+      }
+    },
+    "topic": "约束生成",
+    "message": "帮我生成一份「约束生成」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_1",
+    "core_points": [
+      "提示词结构",
+      "角色设定",
+      "约束生成",
+      "评测方法"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_chapter_1_评测方法_document",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科生，零基础、需要逐步引导、怕抽象",
+      "dimensions": {
+        "education": "本科 工科（非CS）",
+        "experience": "零",
+        "goal": "理解概念",
+        "learning_style": "循序渐进+具体例子"
+      }
+    },
+    "topic": "评测方法",
+    "message": "帮我生成一份「评测方法」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_1",
+    "core_points": [
+      "提示词结构",
+      "角色设定",
+      "约束生成",
+      "评测方法"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_chapter_2_检索链路_document",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科生，零基础、需要逐步引导、怕抽象",
+      "dimensions": {
+        "education": "本科 工科（非CS）",
+        "experience": "零",
+        "goal": "理解概念",
+        "learning_style": "循序渐进+具体例子"
+      }
+    },
+    "topic": "检索链路",
+    "message": "帮我生成一份「检索链路」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索链路",
+      "分块策略",
+      "重排序",
+      "评估指标"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_chapter_2_分块策略_document",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科生，零基础、需要逐步引导、怕抽象",
+      "dimensions": {
+        "education": "本科 工科（非CS）",
+        "experience": "零",
+        "goal": "理解概念",
+        "learning_style": "循序渐进+具体例子"
+      }
+    },
+    "topic": "分块策略",
+    "message": "帮我生成一份「分块策略」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索链路",
+      "分块策略",
+      "重排序",
+      "评估指标"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_chapter_2_重排序_document",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科生，零基础、需要逐步引导、怕抽象",
+      "dimensions": {
+        "education": "本科 工科（非CS）",
+        "experience": "零",
+        "goal": "理解概念",
+        "learning_style": "循序渐进+具体例子"
+      }
+    },
+    "topic": "重排序",
+    "message": "帮我生成一份「重排序」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索链路",
+      "分块策略",
+      "重排序",
+      "评估指标"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_chapter_2_评估指标_document",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科生，零基础、需要逐步引导、怕抽象",
+      "dimensions": {
+        "education": "本科 工科（非CS）",
+        "experience": "零",
+        "goal": "理解概念",
+        "learning_style": "循序渐进+具体例子"
+      }
+    },
+    "topic": "评估指标",
+    "message": "帮我生成一份「评估指标」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索链路",
+      "分块策略",
+      "重排序",
+      "评估指标"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_chapter_3_数据准备_document",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科生，零基础、需要逐步引导、怕抽象",
+      "dimensions": {
+        "education": "本科 工科（非CS）",
+        "experience": "零",
+        "goal": "理解概念",
+        "learning_style": "循序渐进+具体例子"
+      }
+    },
+    "topic": "数据准备",
+    "message": "帮我生成一份「数据准备」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_3",
+    "core_points": [
+      "数据准备",
+      "LoRA 配置",
+      "训练监控",
+      "评测与上线"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_chapter_3_LoRA 配置_document",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科生，零基础、需要逐步引导、怕抽象",
+      "dimensions": {
+        "education": "本科 工科（非CS）",
+        "experience": "零",
+        "goal": "理解概念",
+        "learning_style": "循序渐进+具体例子"
+      }
+    },
+    "topic": "LoRA 配置",
+    "message": "帮我生成一份「LoRA 配置」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_3",
+    "core_points": [
+      "数据准备",
+      "LoRA 配置",
+      "训练监控",
+      "评测与上线"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_chapter_3_训练监控_document",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科生，零基础、需要逐步引导、怕抽象",
+      "dimensions": {
+        "education": "本科 工科（非CS）",
+        "experience": "零",
+        "goal": "理解概念",
+        "learning_style": "循序渐进+具体例子"
+      }
+    },
+    "topic": "训练监控",
+    "message": "帮我生成一份「训练监控」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_3",
+    "core_points": [
+      "数据准备",
+      "LoRA 配置",
+      "训练监控",
+      "评测与上线"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_chapter_3_评测与上线_document",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科生，零基础、需要逐步引导、怕抽象",
+      "dimensions": {
+        "education": "本科 工科（非CS）",
+        "experience": "零",
+        "goal": "理解概念",
+        "learning_style": "循序渐进+具体例子"
+      }
+    },
+    "topic": "评测与上线",
+    "message": "帮我生成一份「评测与上线」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_3",
+    "core_points": [
+      "数据准备",
+      "LoRA 配置",
+      "训练监控",
+      "评测与上线"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P3_chapter_1_提示词结构_document",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职转岗硕士，有业务经验、缺系统理论、要实操",
+      "dimensions": {
+        "education": "硕士 管理",
+        "experience": "丰富",
+        "goal": "转岗 AI 工程",
+        "learning_style": "案例驱动"
+      }
+    },
+    "topic": "提示词结构",
+    "message": "帮我生成一份「提示词结构」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_1",
+    "core_points": [
+      "提示词结构",
+      "角色设定",
+      "约束生成",
+      "评测方法"
+    ],
+    "expected_difficulty": "中高级"
+  },
+  {
+    "id": "P3_chapter_1_角色设定_document",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职转岗硕士，有业务经验、缺系统理论、要实操",
+      "dimensions": {
+        "education": "硕士 管理",
+        "experience": "丰富",
+        "goal": "转岗 AI 工程",
+        "learning_style": "案例驱动"
+      }
+    },
+    "topic": "角色设定",
+    "message": "帮我生成一份「角色设定」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_1",
+    "core_points": [
+      "提示词结构",
+      "角色设定",
+      "约束生成",
+      "评测方法"
+    ],
+    "expected_difficulty": "中高级"
+  },
+  {
+    "id": "P3_chapter_1_约束生成_document",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职转岗硕士，有业务经验、缺系统理论、要实操",
+      "dimensions": {
+        "education": "硕士 管理",
+        "experience": "丰富",
+        "goal": "转岗 AI 工程",
+        "learning_style": "案例驱动"
+      }
+    },
+    "topic": "约束生成",
+    "message": "帮我生成一份「约束生成」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_1",
+    "core_points": [
+      "提示词结构",
+      "角色设定",
+      "约束生成",
+      "评测方法"
+    ],
+    "expected_difficulty": "中高级"
+  },
+  {
+    "id": "P3_chapter_1_评测方法_document",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职转岗硕士，有业务经验、缺系统理论、要实操",
+      "dimensions": {
+        "education": "硕士 管理",
+        "experience": "丰富",
+        "goal": "转岗 AI 工程",
+        "learning_style": "案例驱动"
+      }
+    },
+    "topic": "评测方法",
+    "message": "帮我生成一份「评测方法」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_1",
+    "core_points": [
+      "提示词结构",
+      "角色设定",
+      "约束生成",
+      "评测方法"
+    ],
+    "expected_difficulty": "中高级"
+  },
+  {
+    "id": "P3_chapter_2_检索链路_document",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职转岗硕士，有业务经验、缺系统理论、要实操",
+      "dimensions": {
+        "education": "硕士 管理",
+        "experience": "丰富",
+        "goal": "转岗 AI 工程",
+        "learning_style": "案例驱动"
+      }
+    },
+    "topic": "检索链路",
+    "message": "帮我生成一份「检索链路」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索链路",
+      "分块策略",
+      "重排序",
+      "评估指标"
+    ],
+    "expected_difficulty": "中高级"
+  },
+  {
+    "id": "P3_chapter_2_分块策略_document",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职转岗硕士，有业务经验、缺系统理论、要实操",
+      "dimensions": {
+        "education": "硕士 管理",
+        "experience": "丰富",
+        "goal": "转岗 AI 工程",
+        "learning_style": "案例驱动"
+      }
+    },
+    "topic": "分块策略",
+    "message": "帮我生成一份「分块策略」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索链路",
+      "分块策略",
+      "重排序",
+      "评估指标"
+    ],
+    "expected_difficulty": "中高级"
+  },
+  {
+    "id": "P3_chapter_2_重排序_document",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职转岗硕士，有业务经验、缺系统理论、要实操",
+      "dimensions": {
+        "education": "硕士 管理",
+        "experience": "丰富",
+        "goal": "转岗 AI 工程",
+        "learning_style": "案例驱动"
+      }
+    },
+    "topic": "重排序",
+    "message": "帮我生成一份「重排序」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索链路",
+      "分块策略",
+      "重排序",
+      "评估指标"
+    ],
+    "expected_difficulty": "中高级"
+  },
+  {
+    "id": "P3_chapter_2_评估指标_document",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职转岗硕士，有业务经验、缺系统理论、要实操",
+      "dimensions": {
+        "education": "硕士 管理",
+        "experience": "丰富",
+        "goal": "转岗 AI 工程",
+        "learning_style": "案例驱动"
+      }
+    },
+    "topic": "评估指标",
+    "message": "帮我生成一份「评估指标」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索链路",
+      "分块策略",
+      "重排序",
+      "评估指标"
+    ],
+    "expected_difficulty": "中高级"
+  },
+  {
+    "id": "P3_chapter_3_数据准备_document",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职转岗硕士，有业务经验、缺系统理论、要实操",
+      "dimensions": {
+        "education": "硕士 管理",
+        "experience": "丰富",
+        "goal": "转岗 AI 工程",
+        "learning_style": "案例驱动"
+      }
+    },
+    "topic": "数据准备",
+    "message": "帮我生成一份「数据准备」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_3",
+    "core_points": [
+      "数据准备",
+      "LoRA 配置",
+      "训练监控",
+      "评测与上线"
+    ],
+    "expected_difficulty": "中高级"
+  },
+  {
+    "id": "P3_chapter_3_LoRA 配置_document",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职转岗硕士，有业务经验、缺系统理论、要实操",
+      "dimensions": {
+        "education": "硕士 管理",
+        "experience": "丰富",
+        "goal": "转岗 AI 工程",
+        "learning_style": "案例驱动"
+      }
+    },
+    "topic": "LoRA 配置",
+    "message": "帮我生成一份「LoRA 配置」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_3",
+    "core_points": [
+      "数据准备",
+      "LoRA 配置",
+      "训练监控",
+      "评测与上线"
+    ],
+    "expected_difficulty": "中高级"
+  },
+  {
+    "id": "P3_chapter_3_训练监控_document",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职转岗硕士，有业务经验、缺系统理论、要实操",
+      "dimensions": {
+        "education": "硕士 管理",
+        "experience": "丰富",
+        "goal": "转岗 AI 工程",
+        "learning_style": "案例驱动"
+      }
+    },
+    "topic": "训练监控",
+    "message": "帮我生成一份「训练监控」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_3",
+    "core_points": [
+      "数据准备",
+      "LoRA 配置",
+      "训练监控",
+      "评测与上线"
+    ],
+    "expected_difficulty": "中高级"
+  },
+  {
+    "id": "P3_chapter_3_评测与上线_document",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职转岗硕士，有业务经验、缺系统理论、要实操",
+      "dimensions": {
+        "education": "硕士 管理",
+        "experience": "丰富",
+        "goal": "转岗 AI 工程",
+        "learning_style": "案例驱动"
+      }
+    },
+    "topic": "评测与上线",
+    "message": "帮我生成一份「评测与上线」的学习文档",
+    "resource_type": "document",
+    "chapter": "chapter_3",
+    "core_points": [
+      "数据准备",
+      "LoRA 配置",
+      "训练监控",
+      "评测与上线"
+    ],
+    "expected_difficulty": "中高级"
+  },
+  {
+    "id": "P1_chapter_1_提示词结构_code_case",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "提示词结构",
+    "message": "帮我生成一份「提示词结构」的代码实操案例",
+    "resource_type": "code_case",
+    "chapter": "chapter_1",
+    "core_points": [
+      "提示词结构",
+      "角色设定",
+      "约束生成",
+      "评测方法"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_chapter_2_检索链路_code_case",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "检索链路",
+    "message": "帮我生成一份「检索链路」的代码实操案例",
+    "resource_type": "code_case",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索链路",
+      "分块策略",
+      "重排序",
+      "评估指标"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_chapter_3_训练监控_code_case",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "训练监控",
+    "message": "帮我生成一份「训练监控」的代码实操案例",
+    "resource_type": "code_case",
+    "chapter": "chapter_3",
+    "core_points": [
+      "数据准备",
+      "LoRA 配置",
+      "训练监控",
+      "评测与上线"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P2_chapter_1_角色设定_code_case",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科生，零基础、需要逐步引导、怕抽象",
+      "dimensions": {
+        "education": "本科 工科（非CS）",
+        "experience": "零",
+        "goal": "理解概念",
+        "learning_style": "循序渐进+具体例子"
+      }
+    },
+    "topic": "角色设定",
+    "message": "帮我生成一份「角色设定」的代码实操案例",
+    "resource_type": "code_case",
+    "chapter": "chapter_1",
+    "core_points": [
+      "提示词结构",
+      "角色设定",
+      "约束生成",
+      "评测方法"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_chapter_2_分块策略_code_case",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科生，零基础、需要逐步引导、怕抽象",
+      "dimensions": {
+        "education": "本科 工科（非CS）",
+        "experience": "零",
+        "goal": "理解概念",
+        "learning_style": "循序渐进+具体例子"
+      }
+    },
+    "topic": "分块策略",
+    "message": "帮我生成一份「分块策略」的代码实操案例",
+    "resource_type": "code_case",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索链路",
+      "分块策略",
+      "重排序",
+      "评估指标"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_chapter_3_LoRA 配置_code_case",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科生，零基础、需要逐步引导、怕抽象",
+      "dimensions": {
+        "education": "本科 工科（非CS）",
+        "experience": "零",
+        "goal": "理解概念",
+        "learning_style": "循序渐进+具体例子"
+      }
+    },
+    "topic": "LoRA 配置",
+    "message": "帮我生成一份「LoRA 配置」的代码实操案例",
+    "resource_type": "code_case",
+    "chapter": "chapter_3",
+    "core_points": [
+      "数据准备",
+      "LoRA 配置",
+      "训练监控",
+      "评测与上线"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P3_chapter_1_提示词结构_code_case",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职转岗硕士，有业务经验、缺系统理论、要实操",
+      "dimensions": {
+        "education": "硕士 管理",
+        "experience": "丰富",
+        "goal": "转岗 AI 工程",
+        "learning_style": "案例驱动"
+      }
+    },
+    "topic": "提示词结构",
+    "message": "帮我生成一份「提示词结构」的代码实操案例",
+    "resource_type": "code_case",
+    "chapter": "chapter_1",
+    "core_points": [
+      "提示词结构",
+      "角色设定",
+      "约束生成",
+      "评测方法"
+    ],
+    "expected_difficulty": "中高级"
+  },
+  {
+    "id": "P3_chapter_2_检索链路_code_case",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职转岗硕士，有业务经验、缺系统理论、要实操",
+      "dimensions": {
+        "education": "硕士 管理",
+        "experience": "丰富",
+        "goal": "转岗 AI 工程",
+        "learning_style": "案例驱动"
+      }
+    },
+    "topic": "检索链路",
+    "message": "帮我生成一份「检索链路」的代码实操案例",
+    "resource_type": "code_case",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索链路",
+      "分块策略",
+      "重排序",
+      "评估指标"
+    ],
+    "expected_difficulty": "中高级"
+  },
+  {
+    "id": "P3_chapter_3_评测与上线_code_case",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职转岗硕士，有业务经验、缺系统理论、要实操",
+      "dimensions": {
+        "education": "硕士 管理",
+        "experience": "丰富",
+        "goal": "转岗 AI 工程",
+        "learning_style": "案例驱动"
+      }
+    },
+    "topic": "评测与上线",
+    "message": "帮我生成一份「评测与上线」的代码实操案例",
+    "resource_type": "code_case",
+    "chapter": "chapter_3",
+    "core_points": [
+      "数据准备",
+      "LoRA 配置",
+      "训练监控",
+      "评测与上线"
+    ],
+    "expected_difficulty": "中高级"
+  },
+  {
+    "id": "P1_chapter_1_提示词结构_exercises",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "提示词结构",
+    "message": "帮我生成一份「提示词结构」的练习题目",
+    "resource_type": "exercises",
+    "chapter": "chapter_1",
+    "core_points": [
+      "提示词结构",
+      "角色设定",
+      "约束生成",
+      "评测方法"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_chapter_2_检索链路_exercises",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "检索链路",
+    "message": "帮我生成一份「检索链路」的练习题目",
+    "resource_type": "exercises",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索链路",
+      "分块策略",
+      "重排序",
+      "评估指标"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_chapter_3_数据准备_exercises",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "数据准备",
+    "message": "帮我生成一份「数据准备」的练习题目",
+    "resource_type": "exercises",
+    "chapter": "chapter_3",
+    "core_points": [
+      "数据准备",
+      "LoRA 配置",
+      "训练监控",
+      "评测与上线"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P2_chapter_1_角色设定_exercises",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科生，零基础、需要逐步引导、怕抽象",
+      "dimensions": {
+        "education": "本科 工科（非CS）",
+        "experience": "零",
+        "goal": "理解概念",
+        "learning_style": "循序渐进+具体例子"
+      }
+    },
+    "topic": "角色设定",
+    "message": "帮我生成一份「角色设定」的练习题目",
+    "resource_type": "exercises",
+    "chapter": "chapter_1",
+    "core_points": [
+      "提示词结构",
+      "角色设定",
+      "约束生成",
+      "评测方法"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_chapter_2_分块策略_exercises",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科生，零基础、需要逐步引导、怕抽象",
+      "dimensions": {
+        "education": "本科 工科（非CS）",
+        "experience": "零",
+        "goal": "理解概念",
+        "learning_style": "循序渐进+具体例子"
+      }
+    },
+    "topic": "分块策略",
+    "message": "帮我生成一份「分块策略」的练习题目",
+    "resource_type": "exercises",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索链路",
+      "分块策略",
+      "重排序",
+      "评估指标"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_chapter_3_数据准备_exercises",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科生，零基础、需要逐步引导、怕抽象",
+      "dimensions": {
+        "education": "本科 工科（非CS）",
+        "experience": "零",
+        "goal": "理解概念",
+        "learning_style": "循序渐进+具体例子"
+      }
+    },
+    "topic": "数据准备",
+    "message": "帮我生成一份「数据准备」的练习题目",
+    "resource_type": "exercises",
+    "chapter": "chapter_3",
+    "core_points": [
+      "数据准备",
+      "LoRA 配置",
+      "训练监控",
+      "评测与上线"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P3_chapter_1_角色设定_exercises",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职转岗硕士，有业务经验、缺系统理论、要实操",
+      "dimensions": {
+        "education": "硕士 管理",
+        "experience": "丰富",
+        "goal": "转岗 AI 工程",
+        "learning_style": "案例驱动"
+      }
+    },
+    "topic": "角色设定",
+    "message": "帮我生成一份「角色设定」的练习题目",
+    "resource_type": "exercises",
+    "chapter": "chapter_1",
+    "core_points": [
+      "提示词结构",
+      "角色设定",
+      "约束生成",
+      "评测方法"
+    ],
+    "expected_difficulty": "中高级"
+  },
+  {
+    "id": "P3_chapter_2_评估指标_exercises",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职转岗硕士，有业务经验、缺系统理论、要实操",
+      "dimensions": {
+        "education": "硕士 管理",
+        "experience": "丰富",
+        "goal": "转岗 AI 工程",
+        "learning_style": "案例驱动"
+      }
+    },
+    "topic": "评估指标",
+    "message": "帮我生成一份「评估指标」的练习题目",
+    "resource_type": "exercises",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索链路",
+      "分块策略",
+      "重排序",
+      "评估指标"
+    ],
+    "expected_difficulty": "中高级"
+  },
+  {
+    "id": "P3_chapter_3_LoRA 配置_exercises",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职转岗硕士，有业务经验、缺系统理论、要实操",
+      "dimensions": {
+        "education": "硕士 管理",
+        "experience": "丰富",
+        "goal": "转岗 AI 工程",
+        "learning_style": "案例驱动"
+      }
+    },
+    "topic": "LoRA 配置",
+    "message": "帮我生成一份「LoRA 配置」的练习题目",
+    "resource_type": "exercises",
+    "chapter": "chapter_3",
+    "core_points": [
+      "数据准备",
+      "LoRA 配置",
+      "训练监控",
+      "评测与上线"
+    ],
+    "expected_difficulty": "中高级"
+  }
+]
