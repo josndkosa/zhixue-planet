@@ -104,8 +104,8 @@ class AgentOrchestrator:
 
         # 根据意图路由到相应的智能体
         if intent["type"] == "learning_question":
-            # 从知识库检索相关内容（P1-2：按核心点分路检索）
-            search_results = kb.search_topics(message)
+            # 从知识库检索相关内容
+            search_results = kb.search(message, top_k=3)
             kb_context = ""
             if search_results:
                 kb_context = "\n\n".join(
@@ -225,8 +225,8 @@ class AgentOrchestrator:
         # 确定资源类型
         resource_type = self._detect_resource_type(message)
 
-        # 从知识库检索相关内容（P1-2：按核心点分路检索）
-        search_results = kb.search_topics(message)
+        # 从知识库检索相关内容
+        search_results = kb.search(message, top_k=3)
         kb_context = ""
         if search_results:
             kb_context = "\n\n".join(
