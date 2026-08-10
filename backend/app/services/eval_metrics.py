@@ -29,8 +29,9 @@ STATUS_PASS = "pass"
 
 # 主题词 → 同义词/变体表（P1-1 覆盖率重定义）
 # 至少一个变体在 content 中出现即视为该 topic 被覆盖
-# 涵盖 KB index.json 的 12 个 topics，含中英文、大小写、单复数
+# 涵盖 KB index.json 的 12 个 topics + P1-2 抽取的核心概念术语
 TOPIC_KEYWORDS: dict[str, tuple[str, ...]] = {
+    # 旧 topics
     "提示词结构": ("提示词", "prompt", "结构", "构成", "骨架"),
     "角色设定": ("角色", "设定", "role", "persona"),
     "约束生成": ("约束", "constraint", "限制"),
@@ -43,6 +44,20 @@ TOPIC_KEYWORDS: dict[str, tuple[str, ...]] = {
     "LoRA 配置": ("lora", "LoRA", "低秩", "适配", "adapter", "配置"),
     "训练监控": ("训练", "训练监控", "监控", "loss", "日志", "tensorboard"),
     "评测与上线": ("评测", "上线", "部署", "deployment", "evaluat"),
+    # P1-2：chapter_1 核心概念
+    "system prompt": ("system prompt", "系统提示", "系统提示词", "角色设定"),
+    "few-shot": ("few-shot", "few shot", "少样本", "少样本学习", "示例"),
+    "温度": ("温度", "temperature", "temperature 参数", "采样温度", "temperature参数"),
+    # P1-2：chapter_2 核心概念
+    "检索增强生成": ("检索增强生成", "RAG", "rag", "Retrieval-Augmented Generation"),
+    "分块": ("分块", "chunking", "切块", "文档切片", "chunk"),
+    "嵌入": ("嵌入", "embedding", "向量", "向量化"),
+    "重排序": ("重排序", "重排", "rerank", "re-rank", "排序"),
+    "检索评估": ("检索评估", "评估", "指标", "metric"),
+    # P1-2：chapter_3 核心概念
+    "全量微调": ("全量微调", "full fine-tuning", "全参数微调", "完整微调"),
+    "QLoRA": ("QLoRA", "qlora", "4-bit 量化", "4bit 量化", "量化"),
+    "指令微调": ("指令微调", "SFT", "sft", "instruction tuning", "指令对齐"),
 }
 
 
