@@ -164,23 +164,35 @@ P1-1 交叉决策（硬规则）：
         # P1-1 硬规则兜底：若有 high 质疑且 review 给了 pass → 强制 reject
         challenge_responses = (parsed.get("report") or {}).get("challenge_responses") or []
         responded_idx = {r.get("challenge_idx") for r in challenge_responses}
-        high_idx = list(range(1, len(challenges) + 1))[
-            :len(challenges)
-        ]
         # 计算真正有 high 的下标
         high_indices = [
             i + 1 for i, c in enumerate(challenges)
             if str(c.get("risk", "")).lower() == "high"
         ]
         missing = [i for i in high_indices if i not in responded_idx]
+        # P1-1 强化：若 LLM 对 high 质疑 verdict=accepted（承认问题成立）但仍 pass → 矛盾，强制 reject
+        accepted_high = [
+            r.get("challenge_idx") for r in challenge_responses
+            if str(r.get("verdict", "")).lower() == "accepted"
+            and r.get("challenge_idx") in high_indices
+        ]
+        contradiction = bool(accepted_high) and parsed["status"] == STATUS_PASS
         if high_indices and (
             not challenge_responses
             or missing
+            or contradiction
         ):
             parsed["status"] = STATUS_REJECT
-            parsed["reasons"] = list(parsed.get("reasons", [])) + [
-                f"未逐条回应质疑专家的 {len(high_indices)} 条 high 风险质疑"
-                + (f"（漏回应下标 {missing}）" if missing else "")
-            ]
+            extra = []
+            if not challenge_responses or missing:
+                extra.append(
+                    f"未逐条回应质疑专家的 {len(high_indices)} 条 high 风险质疑"
+                    + (f"（漏回应下标 {missing}）" if missing else "")
+                )
+            if contradiction:
+                extra.append(
+                    f"承认了 {len(accepted_high)} 条 high 质疑成立但仍判 pass（自相矛盾）"
+                )
+            parsed["reasons"] = list(parsed.get("reasons", [])) + extra
 
         return parsed

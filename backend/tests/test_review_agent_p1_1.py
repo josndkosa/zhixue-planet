@@ -113,3 +113,43 @@ async def test_multiple_high_with_partial_response_is_force_rejected(review_agen
     assert result["status"] == "reject"
     joined = " ".join(result["reasons"])
     assert "3" in joined or "high" in joined  # 提示有 3 条 high
+
+
+async def test_accepted_high_with_pass_is_contradiction_force_rejected(review_agent, mock_xinghuo):
+    """P1-1 强化：LLM 对 high 说 'accepted'（承认问题）但仍给 pass → 自相矛盾 → 强制 reject"""
+    _, mock = mock_xinghuo
+    mock.return_value = _ok("pass", report={
+        "challenge_responses": [
+            {"challenge_idx": 1, "verdict": "accepted", "reason": "该质疑成立"},
+        ],
+    })
+    result = await review_agent.process({
+        "content": "x",
+        "kb_hits": [],
+        "profile": {},
+        "challenges": [
+            {"quote": "事实错误", "issue": "与 KB 矛盾", "risk": "high"},
+        ],
+    })
+    assert result["status"] == "reject"
+    joined = " ".join(result["reasons"])
+    assert "矛盾" in joined or "accepted" in joined or "承认" in joined
+
+
+async def test_rejected_high_with_pass_is_not_contradiction(review_agent, mock_xinghuo):
+    """P1-1 强化：LLM 对 high 说 'rejected'（反驳成立）且给 pass → 不矛盾，合法"""
+    _, mock = mock_xinghuo
+    mock.return_value = _ok("pass", report={
+        "challenge_responses": [
+            {"challenge_idx": 1, "verdict": "rejected", "reason": "该质疑与 KB 不符，是误报"},
+        ],
+    })
+    result = await review_agent.process({
+        "content": "x",
+        "kb_hits": [],
+        "profile": {},
+        "challenges": [
+            {"quote": "质疑", "issue": "声称矛盾", "risk": "high"},
+        ],
+    })
+    assert result["status"] == "pass"
