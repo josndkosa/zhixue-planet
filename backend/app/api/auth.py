@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_db
 from app.models.user import User
+from app.models.profile import StudentProfile, ProfileDimension
 from app.core.security import hash_password, verify_password, create_access_token, get_current_user
 
 router = APIRouter()
@@ -24,6 +25,7 @@ class RegisterRequest(BaseModel):
     email: str | None = None
     major: str | None = None
     grade: str | None = None
+    education_level: str | None = None  # P0-4：学历背景（专科/本科/研究生）
 
 
 class ForgotPasswordRequest(BaseModel):
@@ -78,6 +80,20 @@ async def register(req: RegisterRequest, db: AsyncSession = Depends(get_db)):
     db.add(user)
     await db.flush()
     await db.refresh(user)
+
+    # P0-4：写入 prior_education 维度（结构化先验）
+    if req.education_level:
+        profile = StudentProfile(user_id=user.id, summary="")
+        db.add(profile)
+        await db.flush()
+        await db.refresh(profile)
+        db.add(ProfileDimension(
+            profile_id=profile.id,
+            dimension_type="prior_education",
+            value=req.education_level,
+            confidence=1.0,
+            evidence="register_form",
+        ))
 
     token = create_access_token({"sub": str(user.id), "username": user.username})
     return TokenResponse(access_token=token, user_id=user.id, username=user.username)

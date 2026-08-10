@@ -18,6 +18,7 @@ from app.core.security import get_current_user
 from app.agents.orchestrator import orchestrator
 from app.services.knowledge_base import kb
 from app.services.learning_stats import collect_learning_data
+from app.services.profile_merge import merge_profile_dimensions
 from app.core.safety import check, BLOCK_MSG
 
 router = APIRouter()
@@ -61,7 +62,11 @@ manager = ConnectionManager()
 
 
 async def _save_profile_dimensions(user_id: int, profile_data: dict, db: AsyncSession):
-    """将画像分析结果保存到数据库"""
+    """将画像分析结果保存到数据库
+
+    P0-4 融合：对话抽取的 prior_* 维度会被忽略（结构化永远赢）。
+    入学测评在 submit endpoint 直接覆盖 prior_*。
+    """
     dimensions = profile_data.get("dimensions", [])
     summary = profile_data.get("summary", "")
 
@@ -78,33 +83,64 @@ async def _save_profile_dimensions(user_id: int, profile_data: dict, db: AsyncSe
     elif summary:
         profile.summary = summary
 
-    for dim_data in dimensions:
-        dim_type = dim_data.get("type", "")
-        dim_value = dim_data.get("value", "")
-        if not dim_type or not dim_value:
-            continue
+    # 加载已有维度（用于 merge：prior_* 永不覆盖）
+    existing_result = await db.execute(
+        select(ProfileDimension).where(ProfileDimension.profile_id == profile.id)
+    )
+    existing = [
+        {
+            "dimension_type": d.dimension_type,
+            "value": d.value,
+            "confidence": d.confidence,
+            "evidence": d.evidence,
+        }
+        for d in existing_result.scalars().all()
+    ]
 
-        # 更新或创建维度
+    # 标准化 new_dims 字段名为 dimension_type（profile_agent 输出是 "type"）
+    new_dims = [
+        {
+            "type": d.get("type", ""),
+            "value": d.get("value", ""),
+            "confidence": d.get("confidence", 0.5),
+            "evidence": d.get("evidence"),
+        }
+        for d in dimensions
+        if d.get("type") and d.get("value")
+    ]
+
+    merged = merge_profile_dimensions(existing, new_dims)
+
+    # 写入合并后的维度（已有则更新 value/confidence/evidence，新增则 insert）
+    existing_by_type = {
+        d["dimension_type"]: next(
+            (x for x in existing if x["dimension_type"] == d["dimension_type"]),
+            None,
+        )
+        for d in merged
+    }
+    for dim in merged:
+        dim_type = dim["dimension_type"]
+        # 已有 → update
         result = await db.execute(
             select(ProfileDimension).where(
                 ProfileDimension.profile_id == profile.id,
                 ProfileDimension.dimension_type == dim_type,
             )
         )
-        dim = result.scalar_one_or_none()
-        if dim:
-            dim.value = dim_value
-            dim.confidence = dim_data.get("confidence", dim.confidence)
-            dim.evidence = dim_data.get("evidence", dim.evidence)
+        row = result.scalar_one_or_none()
+        if row:
+            row.value = dim["value"]
+            row.confidence = dim["confidence"]
+            row.evidence = dim["evidence"]
         else:
-            dim = ProfileDimension(
+            db.add(ProfileDimension(
                 profile_id=profile.id,
                 dimension_type=dim_type,
-                value=dim_value,
-                confidence=dim_data.get("confidence", 0.5),
-                evidence=dim_data.get("evidence"),
-            )
-            db.add(dim)
+                value=dim["value"],
+                confidence=dim["confidence"],
+                evidence=dim["evidence"],
+            ))
 
 
 async def _build_orchestrator_context(user_id: int, db: AsyncSession) -> dict:

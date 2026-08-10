@@ -1,0 +1,52 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "chapter": "chapter_1",
+      "topic": "提示词结构",
+      "stem": "下面哪个不是构成 Prompt 的核心要素？",
+      "options": ["角色设定", "上下文", "模型参数", "约束生成"],
+      "answer": "C"
+    },
+    {
+      "id": "q2",
+      "chapter": "chapter_1",
+      "topic": "约束生成",
+      "stem": "Few-shot 提示属于以下哪一类技巧？",
+      "options": ["零样本推理", "少样本示例引导", "链式思考", "工具调用"],
+      "answer": "B"
+    },
+    {
+      "id": "q3",
+      "chapter": "chapter_2",
+      "topic": "检索链路",
+      "stem": "RAG 系统中，生成答案前最重要的步骤是？",
+      "options": ["分块存储", "向量检索 + 重排序", "微调模型", "清洗语料"],
+      "answer": "B"
+    },
+    {
+      "id": "q4",
+      "chapter": "chapter_2",
+      "topic": "分块策略",
+      "stem": "以下哪种分块策略最适合长文档保留语义完整？",
+      "options": ["固定长度切分", "按段落 + 重叠窗口", "整篇不分块", "随机切分"],
+      "answer": "B"
+    },
+    {
+      "id": "q5",
+      "chapter": "chapter_3",
+      "topic": "LoRA 配置",
+      "stem": "LoRA 微调的核心思想是？",
+      "options": ["全参数微调", "冻结原参数 + 注入低秩适配", "蒸馏大模型", "重训练 Embedding"],
+      "answer": "B"
+    },
+    {
+      "id": "q6",
+      "chapter": "chapter_3",
+      "topic": "训练监控",
+      "stem": "训练过程中 loss 不降反升，最可能的原因是？",
+      "options": ["学习率过大", "数据量太少", "GPU 太慢", "epoch 太短"],
+      "answer": "A"
+    }
+  ]
+}

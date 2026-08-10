@@ -4,13 +4,15 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional
 
 from app.db import get_db
 from app.models.user import User
 from app.models.profile import StudentProfile, ProfileDimension
 from app.core.security import get_current_user
+from app.services.entrance_test import load_questions, grade_full
+from app.services.profile_merge import PRIOR_PREFIX
 
 router = APIRouter()
 
@@ -199,3 +201,122 @@ async def remove_avatar(
     current_user.avatar_url = None
     await db.flush()
     return {"avatar_url": None}
+
+
+# ---------- P0-4 入学测评 ----------
+
+PRIOR_DIMENSIONS = [
+    "prior_education",
+    "prior_knowledge_level",
+    "prior_strength",
+    "prior_weakness",
+    "prior_learning_style",
+    "prior_major_alignment",
+]
+
+
+class EntranceAnswer(BaseModel):
+    question_id: str
+    answer: str
+
+
+class DynamicQA(BaseModel):
+    stem: str
+    answer: str
+
+
+class EntranceSubmitRequest(BaseModel):
+    static_answers: list[EntranceAnswer] = Field(default_factory=list)
+    dynamic_qa: list[DynamicQA] = Field(default_factory=list)
+
+
+@router.get("/{user_id}/entrance-test/questions")
+async def get_entrance_test_questions(
+    user_id: int,
+    current_user: User = Depends(get_current_user),
+):
+    """返回 6 题静态（不含答案字段）+ 追问位数 + 维度列表"""
+    if current_user.id != user_id and not current_user.is_admin:
+        raise HTTPException(status_code=403, detail="无权访问")
+    questions = load_questions()
+    # 隐藏 answer（不让前端拿到）
+    public = [{k: v for k, v in q.items() if k != "answer"} for q in questions]
+    return {
+        "static_questions": public,
+        "dynamic_prompts_count": 2,
+        "prior_dimensions": PRIOR_DIMENSIONS,
+    }
+
+
+@router.post("/{user_id}/entrance-test/submit")
+async def submit_entrance_test(
+    user_id: int,
+    request: EntranceSubmitRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """评分 → 维度映射 → 写入 ProfileDimension(prior_*)"""
+    if current_user.id != user_id and not current_user.is_admin:
+        raise HTTPException(status_code=403, detail="无权访问")
+    uid = current_user.id
+
+    questions = load_questions()
+    answers = {a.question_id: a.answer for a in request.static_answers}
+    # profile 摘要从既有 StudentProfile 取（用户可能已通过对话累积维度）
+    profile_result = await db.execute(
+        select(StudentProfile).where(StudentProfile.user_id == uid)
+    )
+    profile_obj = profile_result.scalar_one_or_none()
+    dims_result = await db.execute(
+        select(ProfileDimension).where(
+            ProfileDimension.profile_id == profile_obj.id
+        ) if profile_obj else select(ProfileDimension).where(False)
+    )
+    existing_dims = dims_result.scalars().all() if profile_obj else []
+    profile_summary = profile_obj.summary if profile_obj and profile_obj.summary else ""
+    profile_for_grade = {
+        "summary": profile_summary,
+        "dimensions": {d.dimension_type: d.value for d in existing_dims},
+    }
+
+    score, total, prior_knowledge = grade_full(questions, answers, profile_for_grade)
+
+    # 获取或创建 profile
+    if not profile_obj:
+        profile_obj = StudentProfile(user_id=uid, summary="")
+        db.add(profile_obj)
+        await db.flush()
+        await db.refresh(profile_obj)
+
+    # 写 prior_* 维度（强制覆盖，因为这是首次写入）
+    for dim_type, value in prior_knowledge.items():
+        if not dim_type.startswith(PRIOR_PREFIX):
+            continue
+        result = await db.execute(
+            select(ProfileDimension).where(
+                ProfileDimension.profile_id == profile_obj.id,
+                ProfileDimension.dimension_type == dim_type,
+            )
+        )
+        dim = result.scalar_one_or_none()
+        if dim:
+            dim.value = value
+            dim.confidence = 1.0
+            dim.evidence = "entrance-test + user_form"
+        else:
+            dim = ProfileDimension(
+                profile_id=profile_obj.id,
+                dimension_type=dim_type,
+                value=value,
+                confidence=1.0,
+                evidence="entrance-test + user_form",
+            )
+            db.add(dim)
+
+    await db.flush()
+    return {
+        "score": score,
+        "total": total,
+        "prior_knowledge": prior_knowledge,
+        "saved_dimensions": list(prior_knowledge.keys()),
+    }
