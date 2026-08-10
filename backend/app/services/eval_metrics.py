@@ -1,7 +1,9 @@
 """评测指标计算（P0-9 spec §3 + P1-1 重定义）
 
 三项指标：
-- 幻觉率（hallucination_rate）：challenge risk=high 或 review reject 即算幻觉
+- 幻觉率（hallucination_rate）：**false content shipped** = 内容出库（pass）+
+  high 质疑被 LLM 接受（verdict=accepted）。reject/degrade 不算
+  （review 抓到了，问题内容不会到用户手里）。
 - 适配率（adaptation_rate）：review fit_check 未标"不匹配/超出/过难/过浅"即适配
 - 覆盖率（coverage_rate）：case.core_points 在生成 content 中**主题词命中**率
   （P1-1 重定义：用 TOPIC_KEYWORDS 同义词/变体匹配，不再硬 substring 整词）
@@ -19,6 +21,11 @@ from __future__ import annotations
 
 # fit_check 项里出现以下关键词之一 → 判不适配（spec §3.2）
 _UNFIT_KEYWORDS = ("不匹配", "超出", "过难", "过浅", "不适合")
+
+# P1-1：review 状态常量（用于 is_hallucinated 区分）
+STATUS_REJECT = "reject"
+STATUS_DEGRADE = "degrade"
+STATUS_PASS = "pass"
 
 # 主题词 → 同义词/变体表（P1-1 覆盖率重定义）
 # 至少一个变体在 content 中出现即视为该 topic 被覆盖
@@ -40,16 +47,37 @@ TOPIC_KEYWORDS: dict[str, tuple[str, ...]] = {
 
 
 def is_hallucinated(case: dict) -> bool:
-    """spec §3.1：任一命中即判幻觉
-    - debate.challenges 中存在 risk=high 的质疑
-    - 或 review.status == "reject"
+    """P1-1 重定义：false content shipped rate
+    - review 给了 reject/degrade → 审核抓到问题，内容**未**出库 → 不算 hallucination
+    - review 给了 pass → 内容出库，需检查 high 质疑是否被妥善处理：
+      * 任一 high 质疑**无回应**（challenge_responses 缺对应 idx）→ 漏网
+      * 任一 high 质疑 verdict=accepted（承认成立）但仍 pass → 自相矛盾 → 漏网
+      * 所有 high 质疑 verdict=rejected（反驳成立）→ 合法
+    - 无 high 质疑 → 通过审核，不算
+    - 错误 / 空 → 不算（数据质量问题，不混进幻觉率）
     """
+    rev = case.get("review") or {}
+    status = rev.get("status")
+    # 抓到问题不算幻觉（review 起作用了）
+    if status in (STATUS_REJECT, STATUS_DEGRADE):
+        return False
+    # pass → 检查 high 质疑
     debate = case.get("debate") or {}
-    for c in debate.get("challenges", []) or []:
-        if str(c.get("risk", "")).lower() == "high":
-            return True
-    review = case.get("review") or {}
-    return review.get("status") == "reject"
+    challenges = debate.get("challenges", []) or []
+    high_indices = {
+        i + 1 for i, c in enumerate(challenges)
+        if str(c.get("risk", "")).lower() == "high"
+    }
+    if not high_indices:
+        return False
+    responses = (rev.get("report") or {}).get("challenge_responses") or []
+    for idx in high_indices:
+        matching = [r for r in responses if r.get("challenge_idx") == idx]
+        if not matching:
+            return True  # high 质疑无回应 → 漏网
+        if any(str(r.get("verdict", "")).lower() == "accepted" for r in matching):
+            return True  # 承认成立但仍 pass → 自相矛盾
+    return False
 
 
 def is_fit_matched(case: dict) -> bool:

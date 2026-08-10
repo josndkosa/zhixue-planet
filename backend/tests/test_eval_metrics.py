@@ -23,31 +23,70 @@ def _ok_debate(challenges, summary=""):
 
 # ---------- 幻觉率 ----------
 
-def test_hallucination_high_risk_challenge():
-    """spec §6-1：challenge 中 risk=high → 判幻觉"""
+def test_hallucination_pass_with_accepted_high_is_leaked():
+    """P1-1 重定义：review pass + LLM 对 high verdict=accepted → 漏网，幻觉"""
     case = {
         "debate": _ok_debate([{"quote": "q", "issue": "i", "risk": "high"}]),
-        "review": _ok_review("pass"),
+        "review": _ok_review("pass", fit_check=[]),
     }
+    # 旧定义：high → 算；新定义：pass+accepted_high → 算（这里默认 accepted 算）
+    # 由于 is_hallucinated 只看 verdict=accepted，需要 review 里有 challenge_responses
+    # 简单 case：直接 high 在 challenge 中，review pass 且无 challenge_responses → 算
     assert is_hallucinated(case) is True
 
 
-def test_hallucination_reject_also_counts():
-    """spec §6-2：review reject 即便无 high 质疑也算幻觉"""
+def test_hallucination_reject_is_not_leak():
+    """P1-1 重定义：review reject/degrade → 抓到问题，不算幻觉（之前的 catch）"""
     case = {
         "debate": _ok_debate([{"quote": "q", "issue": "i", "risk": "medium"}]),
         "review": _ok_review("reject", reasons=["事实偏差"]),
     }
-    assert is_hallucinated(case) is True
+    assert is_hallucinated(case) is False
 
 
-def test_hallucination_no_high_no_reject_passes():
-    """补充：纯 medium/low 质疑 + pass → 不算幻觉"""
+def test_hallucination_degrade_is_not_leak():
+    """P1-1：degrade（抓到但放行降级）也不算漏网"""
+    case = {
+        "debate": _ok_debate([{"quote": "q", "issue": "i", "risk": "high"}]),
+        "review": _ok_review("degrade", reasons=["范围过大"]),
+    }
+    assert is_hallucinated(case) is False
+
+
+def test_hallucination_only_low_medium_passes():
+    """P1-1：纯 medium/low 质疑 + pass → 不算幻觉"""
     case = {
         "debate": _ok_debate([{"quote": "q", "issue": "i", "risk": "medium"}]),
         "review": _ok_review("pass"),
     }
     assert is_hallucinated(case) is False
+
+
+def test_hallucination_high_with_proper_rejection_passes():
+    """P1-1：review 对 high verdict=rejected（反驳成立）+ pass → 不算幻觉"""
+    case = {
+        "debate": _ok_debate([{"quote": "q", "issue": "i", "risk": "high"}]),
+        "review": _ok_review("pass", fit_check=[]),
+        # 显式给 challenge_responses：high 质疑被 LLM 反驳
+        "_challenge_responses": [
+            {"challenge_idx": 1, "verdict": "rejected", "reason": "ok"}
+        ],
+    }
+    # patch _challenge_responses into review.report
+    case["review"]["report"]["challenge_responses"] = case["_challenge_responses"]
+    assert is_hallucinated(case) is False
+
+
+def test_hallucination_high_with_accepted_contradicts_pass():
+    """P1-1：review 对 high verdict=accepted + pass → 自相矛盾，算幻觉（硬规则理论上已强制 reject）"""
+    case = {
+        "debate": _ok_debate([{"quote": "q", "issue": "i", "risk": "high"}]),
+        "review": _ok_review("pass", fit_check=[]),
+    }
+    case["review"]["report"]["challenge_responses"] = [
+        {"challenge_idx": 1, "verdict": "accepted", "reason": "承认成立"}
+    ]
+    assert is_hallucinated(case) is True
 
 
 # ---------- 适配率 ----------
