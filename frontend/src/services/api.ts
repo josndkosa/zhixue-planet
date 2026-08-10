@@ -22,8 +22,8 @@ export const authAPI = {
   login: (username: string, password: string) =>
     api.post('/auth/login', { username, password }),
 
-  register: (username: string, password: string, email?: string, major?: string, grade?: string) =>
-    api.post('/auth/register', { username, password, email, major, grade }),
+  register: (username: string, password: string, email?: string, major?: string, grade?: string, educationLevel?: string) =>
+    api.post('/auth/register', { username, password, email, major, grade, education_level: educationLevel }),
 
   forgotPassword: (username: string, newPassword: string) =>
     api.post('/auth/forgot-password', { username, new_password: newPassword }),
@@ -115,6 +115,20 @@ export const profileAPI = {
 
   removeAvatar: () =>
     api.delete('/profile/avatar'),
+
+  // P0-4 入学测评
+  getEntranceQuestions: (userId: number) =>
+    api.get(`/profile/${userId}/entrance-test/questions`),
+
+  submitEntranceTest: (
+    userId: number,
+    staticAnswers: Array<{ question_id: string; answer: string }>,
+    dynamicQa: Array<{ stem: string; answer: string }> = []
+  ) =>
+    api.post(`/profile/${userId}/entrance-test/submit`, {
+      static_answers: staticAnswers,
+      dynamic_qa: dynamicQa,
+    }),
 }
 
 // 资源API

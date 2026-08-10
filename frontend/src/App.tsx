@@ -13,6 +13,7 @@ import ReportPage from './pages/ReportPage'
 import StudentDashboardPage from './pages/DashboardPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+import EntranceTestPage from './pages/EntranceTestPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import DashboardPage from './pages/Admin/DashboardPage'
 import UsersPage from './pages/Admin/UsersPage'
@@ -64,6 +65,7 @@ function AppContent() {
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/entrance-test" element={<RequireAuth><EntranceTestPage /></RequireAuth>} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       </Routes>
     )

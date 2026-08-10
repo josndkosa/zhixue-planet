@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { Eye, EyeOff, UserPlus, ArrowRight, Zap } from 'lucide-react'
+import { Eye, EyeOff, UserPlus, ArrowRight, Zap, GraduationCap } from 'lucide-react'
 import { useStore } from '../store/useStore'
 import { authAPI } from '../services/api'
 
@@ -17,6 +17,9 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('')
   const [major, setMajor] = useState('')
   const [grade, setGrade] = useState('')
+  // P0-4：先验信息（结构化）
+  const [educationLevel, setEducationLevel] = useState('本科')
+  const [doEntranceTest, setDoEntranceTest] = useState(true)
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -40,11 +43,13 @@ export default function RegisterPage() {
         email || undefined,
         major || undefined,
         grade || undefined,
+        educationLevel || undefined,
       )
       const { access_token, user_id, username: name } = res.data
       localStorage.setItem('token', access_token)
       storeLogin(user_id, name)
-      navigate('/chat', { replace: true })
+      // P0-4：勾选测评则跳 /entrance-test，否则直进 chat
+      navigate(doEntranceTest ? '/entrance-test' : '/chat', { replace: true })
     } catch (err: any) {
       setError(err.response?.data?.detail || '注册失败，请重试')
     } finally {
@@ -136,7 +141,7 @@ export default function RegisterPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3 mb-6">
+            <div className="grid grid-cols-2 gap-3 mb-4">
               <div>
                 <label className="block text-xs font-medium mb-2" style={{ color: 'var(--color-text-secondary)' }}>专业 <span style={{ color: 'var(--color-text-muted)' }}>(选填)</span></label>
                 <input
@@ -157,6 +162,45 @@ export default function RegisterPage() {
                   className="input"
                 />
               </div>
+            </div>
+
+            {/* P0-4：先验信息结构化入口 */}
+            <div className="mb-4">
+              <label className="flex items-center gap-1.5 text-xs font-medium mb-2" style={{ color: 'var(--color-text-secondary)' }}>
+                <GraduationCap size={14} /> 学历背景 <span style={{ color: 'var(--color-text-muted)' }}>(必填，写入画像)</span>
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {['专科', '本科', '研究生'].map((lvl) => (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => setEducationLevel(lvl)}
+                    className="py-2 rounded-lg text-sm transition-colors"
+                    style={{
+                      background: educationLevel === lvl ? 'var(--color-tint-lavender)' : 'var(--color-bg-secondary)',
+                      border: `1px solid ${educationLevel === lvl ? 'var(--color-primary)' : 'var(--color-border)'}`,
+                      color: 'var(--color-text)',
+                    }}
+                  >
+                    {lvl}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mb-6 flex items-start gap-2 p-3 rounded-lg" style={{ background: 'var(--color-tint-mint)' }}>
+              <input
+                type="checkbox"
+                id="entrance-test"
+                checked={doEntranceTest}
+                onChange={(e) => setDoEntranceTest(e.target.checked)}
+                className="mt-0.5"
+              />
+              <label htmlFor="entrance-test" className="text-xs cursor-pointer" style={{ color: 'var(--color-text-secondary)' }}>
+                <span className="font-medium" style={{ color: 'var(--color-text)' }}>注册后做 6 题入学摸底测评</span>
+                <br />
+                <span style={{ color: 'var(--color-text-muted)' }}>帮你生成差异化画像，让 AI 推荐更准</span>
+              </label>
             </div>
 
             <button
