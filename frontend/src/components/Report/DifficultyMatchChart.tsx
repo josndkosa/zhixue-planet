@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import {
   Bar,
   BarChart,
@@ -40,9 +41,16 @@ export default function DifficultyMatchChart({ records }: DifficultyMatchChartPr
     return (
       <div className="text-center py-12">
         <Target size={32} className="mx-auto mb-2 opacity-20" style={{ color: 'var(--color-text-muted)' }} />
-        <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
+        <p className="text-sm mb-3" style={{ color: 'var(--color-text-secondary)' }}>
           完成一次智能考试后生成难度匹配曲线
         </p>
+        <Link
+          to="/exam"
+          className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg"
+          style={{ background: 'var(--color-tint-lavender)', color: 'var(--color-primary)' }}
+        >
+          去考试中心 →
+        </Link>
       </div>
     )
   }

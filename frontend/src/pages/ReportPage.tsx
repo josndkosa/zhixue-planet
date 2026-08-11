@@ -1,27 +1,34 @@
 import { useEffect, useState } from 'react'
-import { Brain, Target, Route, Loader2 } from 'lucide-react'
+import { Brain, Target, Route, Loader2, BookOpen, Layers, Clock, CheckCircle2 } from 'lucide-react'
 import BlindspotRadar from '../components/Report/BlindspotRadar'
 import DifficultyMatchChart, {
   type DifficultyRecord,
 } from '../components/Report/DifficultyMatchChart'
-import PathGraph, { type PathStep } from '../components/Report/PathGraph'
+import PathGraph, { type PathData } from '../components/Report/PathGraph'
 import { useStore } from '../store/useStore'
 import { learningAPI } from '../services/api'
 import { getExamHistory, type ExamRecord } from '../utils/examHistory'
 
-interface PathData {
-  id: number
-  title: string
-  steps: PathStep[]
-  progress: number
-  status: string
+interface ReportStats {
+  total_records: number
+  total_resources: number
+  total_paths: number
+  completed_paths: number
+  total_time: number
 }
 
 export default function ReportPage() {
   const userId = useStore((s) => s.userId)
   const [loading, setLoading] = useState(true)
   const [examHistory, setExamHistory] = useState<ExamRecord[]>([])
-  const [pathSteps, setPathSteps] = useState<PathStep[]>([])
+  const [paths, setPaths] = useState<PathData[]>([])
+  const [stats, setStats] = useState<ReportStats>({
+    total_records: 0,
+    total_resources: 0,
+    total_paths: 0,
+    completed_paths: 0,
+    total_time: 0,
+  })
 
   useEffect(() => {
     if (!userId) {
@@ -29,14 +36,22 @@ export default function ReportPage() {
       return
     }
     setExamHistory(getExamHistory(userId))
-    learningAPI
-      .getPath(userId)
-      .then((res) => {
-        const paths = (res.data?.paths || []) as PathData[]
-        const active = paths.find((p) => p.status === 'active') || paths[0]
-        setPathSteps((active?.steps || []) as PathStep[])
+    Promise.all([
+      learningAPI.getPath(userId).catch(() => ({ data: { paths: [] } })),
+      learningAPI.getReport(userId).catch(() => ({ data: { report: {} } })),
+    ])
+      .then(([pathRes, reportRes]) => {
+        const pathList = (pathRes.data?.paths || []) as PathData[]
+        setPaths(pathList)
+        const r = reportRes.data?.report || {}
+        setStats({
+          total_records: r.total_records ?? 0,
+          total_resources: r.total_resources ?? 0,
+          total_paths: r.total_paths ?? pathList.length,
+          completed_paths: r.completed_paths ?? 0,
+          total_time: r.total_time ?? 0,
+        })
       })
-      .catch(() => setPathSteps([]))
       .finally(() => setLoading(false))
   }, [userId])
 
@@ -50,12 +65,26 @@ export default function ReportPage() {
     }
   }
 
-  // 难度匹配：所有记录转 DifficultyRecord
+  // 难度匹配
   const difficultyRecords: DifficultyRecord[] = examHistory.map((r) => ({
     difficulty: r.difficulty,
     correctCount: r.correctCount,
     totalQuestions: r.totalQuestions,
   }))
+
+  const formatTime = (sec: number) => {
+    if (sec < 60) return `${sec}秒`
+    const min = Math.round(sec / 60)
+    if (min < 60) return `${min} 分钟`
+    return `${(min / 60).toFixed(1)} 小时`
+  }
+
+  const statCards = [
+    { label: '考试次数', value: stats.total_records, icon: BookOpen, color: 'var(--color-chart-1)' },
+    { label: '已生成资源', value: stats.total_resources, icon: Layers, color: 'var(--color-chart-2, var(--color-chart-1))' },
+    { label: '学习时长', value: formatTime(stats.total_time), icon: Clock, color: 'var(--color-warning)' },
+    { label: '完成路径', value: `${stats.completed_paths}/${stats.total_paths}`, icon: CheckCircle2, color: 'var(--color-success)' },
+  ]
 
   return (
     <div className="p-6 max-w-6xl mx-auto">
@@ -67,9 +96,29 @@ export default function ReportPage() {
       {loading && (
         <div className="flex items-center justify-center py-8 gap-2" style={{ color: 'var(--color-text-muted)' }}>
           <Loader2 size={16} className="animate-spin" />
-          <span className="text-sm">加载路径数据中…</span>
+          <span className="text-sm">加载数据中…</span>
         </div>
       )}
+
+      {/* 顶部统计概览 */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+        {statCards.map((s) => {
+          const Icon = s.icon
+          return (
+            <div
+              key={s.label}
+              className="card-lift rounded-xl border p-4"
+              style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <Icon size={14} style={{ color: s.color }} />
+                <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{s.label}</span>
+              </div>
+              <p className="text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>{s.value}</p>
+            </div>
+          )
+        })}
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="card p-6">
@@ -94,7 +143,7 @@ export default function ReportPage() {
           <Route size={16} style={{ color: 'var(--color-chart-1)' }} />
           学习路径规划图
         </h3>
-        <PathGraph steps={pathSteps} />
+        <PathGraph paths={paths} />
       </div>
     </div>
   )

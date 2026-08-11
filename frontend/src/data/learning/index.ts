@@ -1,5 +1,6 @@
 /** 学习中心课程数据索引 */
 import aiBasics from './ai-basics.json'
+import aiEngineering from './ai-engineering.json'
 import pythonBasics from './python-basics.json'
 import dataStructures from './data-structures.json'
 import machineLearning from './machine-learning.json'
@@ -29,6 +30,7 @@ export interface Course {
 
 const courses: Record<string, Course> = {
   'ai-basics': aiBasics as Course,
+  'ai-engineering': aiEngineering as Course,
   'python-basics': pythonBasics as Course,
   'data-structures': dataStructures as Course,
   'machine-learning': machineLearning as Course,

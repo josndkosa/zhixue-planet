@@ -1,0 +1,40 @@
+{
+  "id": "ai-engineering",
+  "title": "AI 工程应用技能",
+  "description": "面向 AI 工程应用岗位的实操技能培训，覆盖 Prompt 工程、RAG 系统搭建、模型微调、部署运维等可执行流程。",
+  "lessons": [
+    {
+      "id": "aieng-prompt",
+      "title": "Prompt 工程规范",
+      "description": "结构化提示词编写：四要素模板、约束生成、防幻觉闸门与验证方法。",
+      "source": "智学星球知识库 · AI 工程应用技能",
+      "url": "",
+      "duration": "1 章",
+      "level": "中级",
+      "type": "document",
+      "content": "# Prompt 工程规范\n\n## 1.1 学习目标\n\n- 能按\"角色 + 任务 + 约束 + 输出格式\"四要素编写结构化提示词\n- 能识别并修正导致幻觉/答非所问的常见提示词缺陷\n- 能为生成内容设计可执行的验证步骤\n\n## 1.2 前置条件\n\n- 一个可调用的大模型 API（如 DeepSeek Chat），或本地部署模型\n- 基础的 Python 环境（用于后续脚本验证）\n- 了解 token、温度（temperature）、上下文窗口的基本概念\n\n## 1.3 核心概念\n\n- **system prompt（系统提示）**：设定角色与全局规则，优先级高于用户消息\n- **few-shot（少样本）**：在提示中给出 2-3 个输入输出示例，约束输出风格\n- **约束生成**：用\"必须/禁止/输出 JSON\"等明确指令限制生成边界，是防幻觉的第一道闸\n- **温度（temperature）**：主流厂商通常 0-1，越接近 0 越确定，事实性任务用 0-0.3\n\n## 1.4 实操步骤：编写一个可复用的结构化提示词\n\n**步骤 1：明确任务类型**\n\n判断任务属于：事实问答 / 内容生成 / 代码 / 结构化抽取。不同任务给不同的约束（事实问答要加\"基于给定材料回答\"）。\n\n**步骤 2：套用四要素模板**\n\n```\n【角色】你是{领域}专家，{资质或经验}。\n【任务】请完成{具体任务}，输出{成果形式}。\n【约束】只基于以下材料回答；不确定时明确说明；禁止编造数据。\n【输出格式】使用 Markdown，结构为：概述 / 要点 / 示例 / 局限。\n```\n\n**步骤 3：注入参考材料与示例**\n\n- 事实性任务必须附检索材料，否则模型倾向编造\n- 给 1 个理想输出的 few-shot 示例，比 10 条口头描述有效\n\n**步骤 4：设置生成参数**\n\n事实性任务：`temperature=0.2`、`max_tokens` 按输出上限设置、不开启流式时加超时。\n\n## 1.5 验证方法\n\n- 同一提示词跑 3 次，核对关键事实是否一致（不一致 = 约束不足）\n- 逐条检查输出中的**数字、专有名词、命令**是否来自参考材料，而非凭空出现\n- 用脚本断言输出包含必需字段（如 JSON 的 key 齐全）\n\n## 1.6 常见错误与排查\n\n| 现象 | 原因 | 解决 |\n|---|---|---|\n| 答非所问 | 任务指令模糊 | 补\"任务\"要素，写明输出对象 |\n| 编造引用/数据 | 缺约束 + 无参考材料 | 加\"只基于材料\"，注入检索片段 |\n| 输出格式漂移 | 只描述不示范 | 给 few-shot 示例 + 固定 JSON 输出 schema |\n| 内容过长截断 | max_tokens 不足 | 按输出量级上调，或要求分段返回 |\n\n## 1.7 安全与合规注意事项\n\n- 禁止将系统提示词作为越权指令（防注入：隔离用户输入与系统指令）\n- 涉及个人信息/企业数据时，脱敏后再送入模型；输出合规审查\n- 高风险领域（医疗/金融/法律）的生成结果必须人工复核，不得直接采信"
+    },
+    {
+      "id": "aieng-rag",
+      "title": "RAG 系统搭建",
+      "description": "端到端 RAG 链路：文档加载 → 分块 → 嵌入 → 检索 → 生成，含评估方法与常见错误排查。",
+      "source": "智学星球知识库 · AI 工程应用技能",
+      "url": "",
+      "duration": "1 章",
+      "level": "中级",
+      "type": "document",
+      "content": "# RAG 系统搭建\n\n> ⚠️ AI 草稿——待人工事实校对（spec §7 风险 #2）。\n> 命令、版本号、库名必须人工核验后再用于生产。\n\n## 2.1 学习目标\n\n- 能独立搭建\"文档加载 → 分块 → 嵌入 → 检索 → 生成\"的端到端 RAG 链路\n- 能根据场景选择合适的分块策略与重排方式\n- 能用 recall@k / MRR / 答案准确率评估 RAG 质量\n\n## 2.2 前置条件\n\n- Python 3.10+（推荐 3.11+）与 pip\n- 一个可调用的 embedding API（如 OpenAI text-embedding-3-small 或开源 bge-m3）\n- 一个生成模型 API（与第 1 章同源）\n- 向量数据库：本地可用 Chroma，集群部署可用 Milvus/Qdrant/Weaviate\n- 待检索的领域文档（PDF / Markdown / HTML）\n\n## 2.3 核心概念\n\n- **检索增强生成（Retrieval-Augmented Generation, RAG）**：生成前先从知识库检索相关片段塞进 prompt\n- **分块（chunking）**：长文档切成 200-800 token 的小块，影响召回粒度\n- **嵌入（embedding）**：把文本映射成高维向量，相似度靠向量距离度量\n- **重排序（rerank）**：初筛 top-k 后用更强的模型对片段重排，提升 precision\n- **检索评估**：recall@k（top-k 召回率）、MRR（首个相关片段的倒数排名均值）、faithfulness（答案与检索片段的忠实度）\n\n## 2.4 实操步骤：最小可用 RAG 链路\n\n**步骤 1：装依赖**\n\n```\npip install langchain-core langchain-community langchain-text-splitters chromadb openai tiktoken\n```\n\n（版本以官方最新稳定版为准，安装时不要锁死小版本；本文列出版本号需人工校）\n\n**步骤 2：文档加载与分块**\n\n- PDF：`from langchain_community.document_loaders import PyPDFLoader` 或 `pdfplumber`\n- Markdown：`from langchain_community.document_loaders import UnstructuredMarkdownLoader`\n- 切块：`RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)`（单位为字符，按需转 token 用 `Encoding.from_name('cl100k_base')`）\n\n**步骤 3：建向量索引**\n\n```\nimport chromadb\nclient = chromadb.PersistentClient(path=\"./chroma_db\")\ncollection = client.create_collection(\"kb\")\ncollection.add(documents=chunks, ids=[f\"id-{i}\" for i in range(len(chunks))])\n```\n\n**步骤 4：检索 + 拼 prompt**\n\n- 用户问题 → embedding → top-k=4 检索\n- 拼到 system prompt：\"基于以下材料回答：[片段1] [片段2] ...\"\n- 调生成模型，限制\"只基于材料\"\n\n**步骤 5：评估集 + 指标**\n\n- 准备 ≥20 组\"问题 + 期望答案\"评估集\n- 自动算 recall@4、faithfulness\n- 人工抽 5 组看答案是否引用正确片段\n\n## 2.5 验证方法\n\n- 端到端 smoke test：丢入 1 个 PDF，问一个文档里有的问题，答案应引用正确片段\n- 检查 retrieval latency p95 < 500ms（本地 Chroma）\n- 离线评估集跑分，recall@4 ≥ 0.8 视为可用\n\n## 2.6 常见错误与排查\n\n| 现象 | 原因 | 解决 |\n|---|---|---|\n| 答非所问 | 检索 top-k 没召回到相关片段 | 改分块策略（句子级 / 段落级）+ 加大 top-k |\n| 编造内容 | prompt 没强约束\"只基于材料\" | 加 system prompt 显式约束 + 校验答案来源 |\n| 检索太慢 | 向量索引未建 ANN | Chroma 默认 HNSW；千万级向量换 Milvus/Qdrant 走 IVF/PQ 等更省内存 |\n| 文档解析乱码 | PDF 扫描件无 OCR 层 | 预处理：tesseract OCR 后再喂 RAG |\n\n## 2.7 安全与合规注意事项\n\n- 知识库文档含个人/企业敏感信息时，embedding 入库前先做 PII 检测与脱敏\n- 检索片段不能直接暴露给终端用户（除非合规审核通过）\n- RAG 不能完全替代人工审计：高风险领域输出必须人工复核\n- 向量数据库本身的访问控制不能省：高敏感领域考虑 embedding inversion 风险"
+    },
+    {
+      "id": "aieng-finetune",
+      "title": "模型微调流程",
+      "description": "LoRA / QLoRA 微调 7B 量级模型的完整流程：数据准备、训练配置、评测上线。",
+      "source": "智学星球知识库 · AI 工程应用技能",
+      "url": "",
+      "duration": "1 章",
+      "level": "中高级",
+      "type": "document",
+      "content": "# 模型微调流程\n\n> ⚠️ AI 草稿——待人工事实校对（spec §7 风险 #2）。\n> 命令、版本号、库名、显存估算必须人工核验后再用于生产。\n\n## 3.1 学习目标\n\n- 能判断一个任务\"该不该微调\"（vs 提示词工程 vs RAG）\n- 能用 LoRA 在单卡 24G 显存上微调 7B 量级基座模型\n- 能用 held-out 评测集 + 人工抽检验证微调效果\n\n## 3.2 前置条件\n\n- 1 张 ≥24G 显存的 GPU：7B **QLoRA** 24G 可跑；7B **full LoRA** 推荐 40G+（A100 80G / A6000 48G）；3090 24G 类似 4090\n- Python 3.10+、PyTorch 2.1+（推荐 2.4+）、CUDA 11.8+（推荐 12.x）\n- 训练框架：LLaMA-Factory / Axolotl / ms-swift 任一\n- 基座模型（如 Qwen2-7B、Llama-3-8B、ChatGLM3-6B）\n- 训练数据 ≥1k 高质量指令样本（场景化标注）\n\n## 3.3 核心概念\n\n- **全量微调（full fine-tuning）**：更新全部参数，效果好但显存大、易灾难性遗忘\n- **LoRA（Low-Rank Adaptation）**：冻结原参数，注入低秩矩阵训练，显存省 10x+\n- **QLoRA**：4-bit 量化基座 + LoRA，33B 通常 48G+；7B/13B 在 24G 安全\n- **指令微调（SFT）**：用 (instruction, response) 对训练，让模型学会遵循指令\n- **过拟合 / 灾难性遗忘**：数据少 / 轮数多会让模型丢掉通用能力，需要 early stopping + 通用能力评测\n\n## 3.4 实操步骤：LoRA 微调 7B 基座\n\n**步骤 1：判断是否需要微调**\n\n- 先用 Prompt 工程 + RAG 跑通 → 仍不达标 → 再考虑微调\n- 微调成本高（数据 + 算力 + 评测），不是首选\n\n**步骤 2：数据准备**\n\n- 格式：JSONL，每行 `{\"instruction\": \"...\", \"input\": \"...\", \"output\": \"...\"}`\n- 质量 > 数量：1k 高质量 > 100k 噪声\n- 划分：train 80% / eval 10% / test 10%（test 不能进训练）\n- 去重：相似度 > 0.9 的样本合并或删除\n\n**步骤 3：选框架 + 写配置**\n\n- LLaMA-Factory：单卡友好，YAML 配 LoRA r=16, alpha=32, target_modules=q_proj, k_proj, v_proj, o_proj（推荐全 attention/MLP）\n- 训练参数：epochs=3, lr=2e-4（实际需 sweep，常用 1e-4 到 5e-4）, batch_size=4, grad_accum=4（即等效 batch=16）\n\n**步骤 4：启动训练 + 监控**\n\n- 监控 loss 曲线：train loss 平滑下降、eval loss 在 1-2 epoch 后开始回升 = 过拟合信号\n- 显存监控：`nvidia-smi` 看 peak 显存 < 90% 卡容量\n- 训练时长估算：7B + LoRA + 1k 样本 + 3 epoch ≈ 30-90 分钟（A100 80G）\n\n**步骤 5：评测 + 上线**\n\n- 自动评测：跑 held-out test 集，算 ROUGE-L / 任务特定指标\n- 人工评测：抽 20 组比对微调前后答案\n- 通用能力回归：跑 MMLU / C-Eval 子集，确认没灾难性遗忘\n- 合并 LoRA 权重到基座（可选，看部署框架支持）\n\n## 3.5 验证方法\n\n- 训练 loss 收敛、eval loss 不爆炸\n- held-out test 集任务指标比基座 + Prompt 高 ≥10%\n- 通用能力退化幅度 < 5%\n- 抽 5 组让领域专家盲评\"基座 vs 微调\"，微调胜率 ≥70%\n\n## 3.6 常见错误与排查\n\n| 现象 | 原因 | 解决 |\n|---|---|---|\n| 显存 OOM | batch 太大或序列太长 | 减小 batch、启用 gradient checkpointing、QLoRA |\n| loss 不下降 | lr 太小 / 数据格式错 | 验证 JSONL schema 正确；lr 提到 5e-4 试 |\n| eval loss 上升 | 过拟合 | 早停、加大数据、降低 epochs |\n| 模型\"忘掉\"通用能力 | 微调数据太窄 / 轮数多 | 混入 5-10% 通用指令数据、3 epoch 内 |\n| 输出还是基座风格 | LoRA rank 太小 / 没训够 | rank 提到 32-64（实际需 sweep）、增加 epochs |\n\n## 3.7 安全与合规注意事项\n\n- 微调数据若含用户隐私，训练前必须脱敏（删除姓名/手机/身份证等）\n- 微调后的模型若用于医疗/金融/法律，必须做红队测试（对抗性输入）和合规审查\n- 训练数据来源必须有合法授权（用户授权 / 公开数据集 / 自有数据）\n- 部署上线前做 model card：训练数据来源、已知偏差、适用与不适用场景\n- 不得用微调绕过厂商内容政策（OpenAI/Anthropic 允许微调但禁止违法/有害/隐私侵犯内容）"
+    }
+  ]
+}

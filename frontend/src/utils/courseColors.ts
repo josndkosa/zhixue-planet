@@ -27,6 +27,7 @@ export const courseColors: Record<string, string> = {
   'nlp': '#1aae39',
   'computer-vision': '#d4a035',
   'recommend-search': '#e05090',
+  'ai-engineering': '#00b4d8',
 }
 
 export function getCourseColor(courseId: string): string {
