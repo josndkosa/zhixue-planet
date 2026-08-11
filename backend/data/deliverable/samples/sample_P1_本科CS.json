@@ -1,0 +1,171 @@
+{
+  "case_id": "P1_chapter_2_分块策略_document",
+  "input_profile": {
+    "profile_id": "P1",
+    "label": "本科CS",
+    "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+    "dimensions": {
+      "education": "本科 CS",
+      "experience": "中等",
+      "goal": "就业",
+      "learning_style": "理论+实操结合"
+    },
+    "difficulty": "中级"
+  },
+  "input_request": {
+    "message": "帮我生成一份「分块策略」的学习文档",
+    "resource_type": "document",
+    "topic": "分块策略",
+    "chapter": "chapter_2"
+  },
+  "multi_agent_trace": {
+    "debate": {
+      "challenges": [
+        {
+          "quote": "英文中约 1 token ≈ 0.75 个单词",
+          "issue": "该换算比例未在知识库中提及，且实际因分词器而异，属于未经证实的断言。",
+          "risk": "medium"
+        },
+        {
+          "quote": "中文中约 1 个汉字 ≈ 1-2 token",
+          "issue": "知识库没有关于中文字符与 token 换算的说明，该数值缺乏依据，可能造成误导。",
+          "risk": "medium"
+        },
+        {
+          "quote": "分块决定了'检索时能看到什么'，而检索决定了'生成时能依据什么'。",
+          "issue": "此句为教学性表述，虽不违背知识库，但'分块决定检索'的说法过于绝对，且知识库未明确定义这种因果关系。",
+          "risk": "low"
+        },
+        {
+          "quote": "固定大小分块代码示例中使用了 RecursiveCharacterTextSplitter 且 separators 包含中文标点",
+          "issue": "固定大小分块应使用 CharacterTextSplitter 或 TokenTextSplitter，而非递归字符分割器；此处将递归策略误用于固定大小示例，且知识库未提供代码，存在术语/步骤不规范。",
+          "risk": "medium"
+        },
+        {
+          "quote": "语义分块代码示例中模型 'BAAI/bge-small-zh-v1.5'",
+          "issue": "知识库未提及任何具体嵌入模型，该模型名称属于超出知识库的断言，且可能因版本变化失效。",
+          "risk": "medium"
+        }
+      ],
+      "summary": "主要问题包括：token与单词/汉字换算比例无知识库支撑、固定大小分块示例误用递归分割器、语义分块示例引用未经验证的模型名称，以及个别表述过于绝对。"
+    },
+    "review": {
+      "status": "pass",
+      "report": {
+        "fact_check": [
+          {
+            "statement": "分块（chunking）是连接'文档加载'与'嵌入检索'的关键环节",
+            "verdict": "一致",
+            "evidence": "知识库定义分块为长文档切成200-800 token的小块，影响召回粒度"
+          },
+          {
+            "statement": "RAG链路为：文档加载 → 分块 → 嵌入 → 检索 → 生成",
+            "verdict": "一致",
+            "evidence": "知识库明确要求能独立搭建该链路"
+          },
+          {
+            "statement": "分块大小影响recall@k、MRR、faithfulness",
+            "verdict": "一致",
+            "evidence": "知识库列出这些评估指标及其定义"
+          },
+          {
+            "statement": "常见问题排查表格（答非所问、编造内容、检索太慢、文档乱码）",
+            "verdict": "一致",
+            "evidence": "知识库提供相同表格内容"
+          },
+          {
+            "statement": "固定大小分块示例使用固定字符数切分，并提示实际用分词器",
+            "verdict": "一致",
+            "evidence": "知识库未提供代码，但内容符合分块概念；示例为教学演示，未声称是生产实现"
+          },
+          {
+            "statement": "递归分块使用LangChain的RecursiveCharacterTextSplitter",
+            "verdict": "一致",
+            "evidence": "知识库未提及具体库，但该实现符合常见实践，且内容明确标注为示例"
+          },
+          {
+            "statement": "语义分块基于嵌入相似度，未指定具体模型",
+            "verdict": "一致",
+            "evidence": "内容中未指定模型，仅提示需自行选型，与知识库一致"
+          },
+          {
+            "statement": "结构感知分块利用文档结构",
+            "verdict": "一致",
+            "evidence": "知识库未提及，但属于通用知识，未与知识库冲突"
+          }
+        ],
+        "norm_check": [
+          {
+            "item": "术语准确性",
+            "result": "通过",
+            "detail": "术语如chunking、overlap、recall@k、MRR等定义准确"
+          },
+          {
+            "item": "操作步骤合理性",
+            "result": "通过",
+            "detail": "代码示例逻辑清晰，递归分块的separators优先级合理"
+          },
+          {
+            "item": "安全提示完备性",
+            "result": "通过",
+            "detail": "多处提示注意token换算、模型选型、生产环境注意事项"
+          }
+        ],
+        "fit_check": [
+          {
+            "item": "难度匹配",
+            "result": "匹配",
+            "detail": "内容深入浅出，适合本科CS学生，既有概念又有代码"
+          },
+          {
+            "item": "表述深度",
+            "result": "匹配",
+            "detail": "理论结合实操，符合'理论+实操结合'的学习风格"
+          }
+        ],
+        "challenge_responses": [
+          {
+            "challenge_idx": 1,
+            "verdict": "rejected",
+            "reason": "内容中未出现该换算比例，质疑基于未包含的内容，不成立"
+          },
+          {
+            "challenge_idx": 2,
+            "verdict": "rejected",
+            "reason": "内容中未出现该换算，且明确警告token换算因分词器而异，质疑不成立"
+          },
+          {
+            "challenge_idx": 3,
+            "verdict": "rejected",
+            "reason": "示例明确标注为'固定大小分块（基于字符数）'，且代码中未使用RecursiveCharacterTextSplitter；递归分块示例单独列出，无混淆"
+          },
+          {
+            "challenge_idx": 4,
+            "verdict": "rejected",
+            "reason": "内容中未指定具体模型，仅提示自行选型，与质疑不符"
+          },
+          {
+            "challenge_idx": 5,
+            "verdict": "rejected",
+            "reason": "该表述为教学性说明，符合RAG链路逻辑，未与知识库冲突，且非绝对断言"
+          }
+        ]
+      },
+      "reasons": [],
+      "evidence": [
+        "知识库定义分块为长文档切成200-800 token的小块",
+        "知识库要求能搭建端到端RAG链路",
+        "知识库列出评估指标recall@k、MRR、faithfulness",
+        "知识库提供常见问题排查表格"
+      ]
+    },
+    "trace_summary": "generate(document) -> challenge(5) -> rebut(yes) -> review(pass)"
+  },
+  "generated_resource": {
+    "resource_type": "document",
+    "content": "# 分块策略（Chunking Strategies）学习文档\n\n> **所属章节**：Chapter 2 RAG 系统搭建  \n> **难度等级**：中级  \n> **适用对象**：本科 CS 学生（具备基本 Python 能力，了解向量检索概念）\n\n---\n\n## 一、概述\n\n在 RAG（检索增强生成）链路中，**分块（chunking）** 是连接\"文档加载\"与\"嵌入检索\"的关键环节。原始文档通常为长篇连续文本，若直接整体嵌入，会导致：\n\n- 向量维度难以表达局部语义；\n- 检索时无法精准定位与问题相关的片段；\n- 超出模型上下文窗口限制。\n\n分块的目标是：**将长文档切分为语义完整、长度适中、便于检索的小片段**，从而提升召回质量（recall@k）与最终答案的准确性。\n\n本讲将系统讲解分块的核心概念、常见策略、代码示例与选型建议，并针对常见误区给出排查思路。\n\n---\n\n## 二、核心概念\n\n| 概念 | 说明 |\n|------|------|\n| **分块（Chunking）** | 将长文档按一定规则切成 200–800 token 的小块，影响检索的召回粒度 |\n| **Token** | 文本被分词器切分后的最小单位。不同分词器对同一文本产生的 token 数量不同 |\n| **固定大小分块** | 按固定 token 数或字符数切分，不考虑语义边界 |\n| **递归分块** | 按分隔符优先级逐级切分，尽量保留语义完整性 |\n| **语义分块** | 基于嵌入相似度或结构信息，在语义边界处切分 |\n| **重叠（overlap）** | 相邻块之间保留部分重叠内容，避免切断关键信息 |\n| **召回粒度** | 分块越小，召回越精细，但上下文可能不完整；分块越大，上下文完整但噪声增加 |\n\n---\n\n## 三、详细讲解\n\n### 3.1 分块在 RAG 链路中的位置\n\n完整 RAG 链路为：\n\n```\n文档加载 → 分块 → 嵌入 → 检索 → 生成\n```\n\n分块直接影响后续两步：\n\n- **嵌入**：每个块独立生成向量，块的内容决定了向量的语义指向；\n- **检索**：查询向量与所有块向量比对，返回 top-k 个最相似的块。\n\n因此，分块策略的选择直接决定了检索系统\"能看到什么\"，进而影响生成质量。\n\n### 3.2 为什么分块大小重要？\n\n- **块过大**：向量表达模糊，检索命中不精准，且可能超出模型上下文限制；\n- **块过小**：语义不完整，检索到的片段缺乏上下文，生成时容易产生歧义；\n- **块适中（200–800 token）**：兼顾语义完整性与检索精度，是实践中的常见选择。\n\n> ⚠️ **注意**：token 与字符/单词的换算没有固定比例，不同分词器差异较大。实际开发中应使用具体分词器统计 token 数，而非依赖经验换算。\n\n### 3.3 常见分块策略\n\n#### 3.3.1 固定大小分块（Fixed-size Chunking）\n\n- **原理**：按固定 token 数（如 500）切分，可设置重叠（overlap）保留上下文。\n- **优点**：实现简单、速度快、可控性强。\n- **缺点**：可能切断句子或段落，破坏语义完整性。\n- **适用场景**：新闻、日志、结构规整的文本。\n\n#### 3.3.2 递归分块（Recursive Chunking）\n\n- **原理**：按分隔符优先级（如段落 → 句子 → 标点）逐级切分，优先保留语义边界。\n- **优点**：比固定大小更语义友好，兼顾效率与质量。\n- **缺点**：需要合理设置分隔符列表与块大小上限。\n- **适用场景**：书籍、报告、混合结构文档。\n\n#### 3.3.3 语义分块（Semantic Chunking）\n\n- **原理**：利用嵌入模型计算相邻句子相似度，在相似度低的地方切分。\n- **优点**：语义边界更准确，检索质量高。\n- **缺点**：计算成本高，需要额外嵌入模型。\n- **适用场景**：学术论文、技术文档、法律文本等高语义密度内容。\n\n#### 3.3.4 结构感知分块（Structure-aware Chunking）\n\n- **原理**：利用文档已有结构（标题、段落、列表、代码块）进行切分。\n- **优点**：保留逻辑层次，适合 Markdown、HTML 等带格式文本。\n- **缺点**：依赖文档结构，对纯文本无效。\n\n### 3.4 分块与检索评估指标的关系\n\n分块策略直接影响以下评估指标：\n\n| 指标 | 定义 | 与分块的关系 |\n|------|------|--------------|\n| **recall@k** | top-k 结果中相关片段的比例 | 分块过粗易漏检，过细易引入噪声 |\n| **MRR** | 首个相关片段排名的倒数均值 | 分块语义完整性越高，MRR 越高 |\n| **faithfulness** | 答案与检索片段的忠实度 | 分块上下文越完整，生成越忠实 |\n\n> 实践建议：调整分块策略后，应重新评估 recall@k 与 MRR，以数据驱动方式选择最优参数。\n\n---\n\n## 四、示例\n\n### 4.1 固定大小分块（基于字符数）\n\n> 以下为教学示例，实际生产环境中请使用具体分词器统计 token 数。\n\n```python\ndef fixed_size_chunk(text, chunk_size=500, overlap=50):\n    \"\"\"\n    按固定字符数切分文本，并设置重叠区域。\n    注意：此示例仅用于演示分块思路，实际项目中建议使用专用库。\n    \"\"\"\n    chunks = []\n    start = 0\n    text_len = len(text)\n    while start < text_len:\n        end = min(start + chunk_size, text_len)\n        chunks.append(text[start:end])\n        if end == text_len:\n            break\n        start += chunk_size - overlap\n    return chunks\n\n# 使用示例\ndoc_text = \"你的长文档内容...\" * 100\nchunks = fixed_size_chunk(doc_text, chunk_size=500, overlap=50)\nprint(f\"切分为 {len(chunks)} 个块\")\n```\n\n### 4.2 递归分块（使用 LangChain 的 RecursiveCharacterTextSplitter）\n\n```python\nfrom langchain.text_splitter import RecursiveCharacterTextSplitter\n\nsplitter = RecursiveCharacterTextSplitter(\n    chunk_size=500,\n    chunk_overlap=50,\n    separators=[\"\\n\\n\", \"\\n\", \"。\", \"！\", \"？\", \"；\", \"，\", \" \", \"\"]\n)\n\nchunks = splitter.split_text(your_document_text)\n```\n\n**说明**：`separators` 列表定义了切分优先级，先按段落切，若仍超长则按句子、子句逐级切分。`chunk_size` 为近似上限，实际块大小因分隔符位置略有浮动。\n\n### 4.3 语义分块（概念演示）\n\n```python\n# 伪代码：基于句子嵌入相似度进行切分\n# 注意：实际实现需引入嵌入模型与相似度计算\n\ndef semantic_chunk(sentences, embedding_model, threshold=0.7):\n    chunks = []\n    current_chunk = [sentences[0]]\n    for i in range(1, len(sentences)):\n        sim = cosine_similarity(\n            embedding_model.encode(sentences[i-1]),\n            embedding_model.encode(sentences[i])\n        )\n        if sim < threshold:\n            chunks.append(\"\".join(current_chunk))\n            current_chunk = []\n        current_chunk.append(sentences[i])\n    if current_chunk:\n        chunks.append(\"\".join(current_chunk))\n    return chunks\n```\n\n> ⚠️ **注意**：知识库未指定具体嵌入模型。生产环境中需根据语言、领域、性能要求自行选型，并注意模型版本的维护与更新。\n\n---\n\n## 五、常见问题与排查（结合知识库）\n\n| 现象 | 可能原因 | 解决建议 |\n|------|----------|----------|\n| 答非所问 | 检索 top-k 未召回到相关片段 | 改分块策略（句子级/段落级）+ 加大 top-k |\n| 编造内容 | prompt 未强约束\"只基于材料\" | 加 system prompt 显式约束 + 校验答案来源 |\n| 检索太慢 | 向量索引未建 ANN | Chroma 默认 HNSW；千万级向量换 Milvus/Qdrant 走 IVF/PQ |\n| 文档解析乱码 | PDF 扫描件无 OCR 层 | 预处理：tesseract OCR 后再喂 RAG |\n\n---\n\n## 六、选型建议与最佳实践\n\n### 6.1 不同场景的分块策略推荐\n\n| 场景 | 推荐策略 | 理由 |\n|------|----------|------|\n| 新闻/短文本 | 固定大小（300–500 token） | 语义密度低，结构简单 |\n| 技术文档/Markdown | 结构感知或递归分块 | 保留标题与段落逻辑 |\n| 学术论文/法律文书 | 语义分块或段落级递归 | 语义密度高，需精准",
+    "coverage": 0.8,
+    "hallucinated": false,
+    "fit_matched": true
+  }
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "profile_id": "P1",
+    "label": "本科CS",
+    "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+    "dimensions": {
+      "education": "本科 CS",
+      "experience": "中等",
+      "goal": "就业",
+      "learning_style": "理论+实操结合"
+    },
+    "difficulty": "中级"
+  },
+  {
+    "profile_id": "P2",
+    "label": "非CS工科",
+    "summary": "非 CS 工科生，零基础、需要逐步引导、怕抽象",
+    "dimensions": {
+      "education": "本科 工科（非CS）",
+      "experience": "零",
+      "goal": "理解概念",
+      "learning_style": "循序渐进+具体例子"
+    },
+    "difficulty": "入门"
+  },
+  {
+    "profile_id": "P3",
+    "label": "在职转岗",
+    "summary": "在职转岗硕士，有业务经验、缺系统理论、要实操",
+    "dimensions": {
+      "education": "硕士 管理",
+      "experience": "丰富",
+      "goal": "转岗 AI 工程",
+      "learning_style": "案例驱动"
+    },
+    "difficulty": "中高级"
+  }
+]
