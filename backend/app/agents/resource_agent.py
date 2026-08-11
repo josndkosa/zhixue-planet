@@ -61,16 +61,28 @@ class ResourceAgent(BaseAgent):
         kb_context = input_data.get("kb_context", "")
         review_feedback = input_data.get("review_feedback") or []
         challenges = input_data.get("challenges") or []
+        # P0-5：动态迭代模式——覆盖 difficulty + 追加 directive
+        adapt_mode = input_data.get("adapt_mode")
+        if adapt_mode == "degrade":
+            difficulty = "easy"
+            adapt_directive = "用更简单直白的语言重新解释，增加具体例子和类比，避免抽象术语。"
+        elif adapt_mode == "advance":
+            difficulty = "hard"
+            adapt_directive = "生成进阶挑战任务，包含有深度的问题、扩展应用和开放式思考题。"
+        else:
+            adapt_directive = ""
 
         if resource_type not in self.resource_types:
             return {"status": "error", "message": f"不支持的资源类型: {resource_type}"}
 
-        # 把审核反馈 + 质疑意见合并成"修正意见"块拼到 kb_context 末尾
+        # 把审核反馈 + 质疑意见 + 动态迭代 directive 合并成"修正意见"块
         feedback_items = [
             *[f"审核意见：{r}" for r in review_feedback],
             *[f"质疑意见：[{c.get('risk', '')}] {c.get('quote', '')} —— {c.get('issue', '')}"
               for c in challenges],
         ]
+        if adapt_directive:
+            feedback_items.append(f"动态迭代指令：{adapt_directive}")
         if feedback_items:
             feedback_block = (
                 "\n\n---\n以下为需要修正的意见，请逐条回应并输出修正后的完整内容：\n"

@@ -163,6 +163,10 @@ export const learningAPI = {
       current_level: currentLevel
     }),
 
+  // P0-5 动态迭代决策
+  adaptiveDecide: (dimensionScores: Record<string, { correct: number; total: number }>) =>
+    api.post('/learning/adaptive/decide', { dimension_scores: dimensionScores }),
+
   updateProgress: (pathId: number, stepId: string, completed: boolean) =>
     api.put('/learning/progress', {
       path_id: pathId,

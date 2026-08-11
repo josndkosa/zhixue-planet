@@ -28,6 +28,10 @@ class PathGenerateRequest(BaseModel):
     current_level: Optional[str] = None
 
 
+class AdaptiveDecideRequest(BaseModel):
+    dimension_scores: dict = {}
+
+
 class PathSaveRequest(BaseModel):
     title: str
     description: Optional[str] = ""
@@ -293,4 +297,23 @@ async def get_learning_report(
             "completed_paths": completed_paths,
             "total_time": sum(r.duration or 0 for r in records),
         },
+    }
+
+
+@router.post("/adaptive/decide")
+async def adaptive_decide(
+    req: AdaptiveDecideRequest,
+    current_user: User = Depends(get_current_user),
+):
+    """P0-5 动态迭代决策：根据答题正确率给每个 topic 分配动作"""
+    from app.services.adaptive import decide_actions, summarize
+
+    decisions = decide_actions(req.dimension_scores or {})
+    orchestrator._trace(
+        "adaptive", "decide", f"{len(decisions)} actions",
+        summarize(decisions),
+    )
+    return {
+        "decisions": decisions,
+        "summary": summarize(decisions),
     }

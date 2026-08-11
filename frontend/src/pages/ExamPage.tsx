@@ -1,14 +1,21 @@
 import { useState, useRef } from 'react'
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts'
-import { BookOpen, CheckCircle2, XCircle, ChevronRight, RotateCcw, ClipboardCheck, Trophy, AlertCircle, Camera } from 'lucide-react'
+import { BookOpen, CheckCircle2, XCircle, ChevronRight, RotateCcw, ClipboardCheck, Trophy, AlertCircle, Camera, Sparkles, Loader2, Lightbulb, Zap } from 'lucide-react'
 import allQuestions from '../data/exam-questions.json'
 import { saveExamRecord } from '../utils/examHistory'
 import { getCourseColor } from '../utils/courseColors'
 import { useStore } from '../store/useStore'
 import { EXAM_POSTURE_API } from '../config'
-import { examAPI } from '../services/api'
+import { examAPI, resourceAPI, learningAPI } from '../services/api'
 import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
+
+interface AdaptiveDecision {
+  topic: string
+  mastery: number
+  action: 'degrade' | 'consolidate' | 'advance'
+  rationale: string
+}
 
 interface Question {
   id: string
@@ -65,6 +72,9 @@ export default function ExamPage() {
   const [shortAnswerInput, setShortAnswerInput] = useState('')
   const [postureScore, setPostureScore] = useState<number>(80)
   const [fetchingPosture, setFetchingPosture] = useState(false)
+  const [decisions, setDecisions] = useState<AdaptiveDecision[]>([])
+  const [generating, setGenerating] = useState<string | null>(null)
+  const [generated, setGenerated] = useState<Record<string, string>>({})
   const resultScoresRef = useRef<HTMLDivElement>(null)
 
   // Result 阶段 3 张大数字 count-up — §4.6（无 ScrollTrigger，phase 切换即触发）
@@ -206,6 +216,36 @@ export default function ExamPage() {
       composite_score: compositeScore,
       dimension_scores: dimScores,
     }).catch(() => {})
+
+    // P0-5：拉取动态迭代决策
+    learningAPI
+      .adaptiveDecide(dimScores)
+      .then((res) => setDecisions((res.data?.decisions || []) as AdaptiveDecision[]))
+      .catch(() => setDecisions([]))
+  }
+
+  const handleGenerateAdapt = async (topic: string, action: 'degrade' | 'advance') => {
+    if (!userId) return
+    setGenerating(`${topic}:${action}`)
+    try {
+      const res = await resourceAPI.generateResource(
+        userId,
+        'document',
+        topic,
+        { adapt_mode: action }
+      )
+      setGenerated((prev) => ({
+        ...prev,
+        [`${topic}:${action}`]: res.data?.content || '（生成失败）',
+      }))
+    } catch {
+      setGenerated((prev) => ({
+        ...prev,
+        [`${topic}:${action}`]: '（生成失败，请稍后重试）',
+      }))
+    } finally {
+      setGenerating(null)
+    }
   }
 
   const resetExam = () => {
@@ -527,6 +567,78 @@ export default function ExamPage() {
               ))}
             </div>
           </div>
+
+          {questions.some(q => !isCorrect(q, answers[q.id])) && (
+            <div className="rounded-xl border p-6 mb-6" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>
+              <h3 className="text-base font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
+                <Sparkles size={16} style={{ color: 'var(--color-primary)' }} />
+                动态迭代建议（基于答题表现）
+              </h3>
+              {decisions.length === 0 ? (
+                <p className="text-xs text-center py-3" style={{ color: 'var(--color-text-muted)' }}>
+                  暂无需要调整的知识点
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {decisions.map((d) => {
+                    const badge =
+                      d.action === 'degrade'
+                        ? { label: '建议降维', bg: 'var(--color-tint-rose)', fg: 'var(--color-danger-text)' }
+                        : d.action === 'advance'
+                        ? { label: '建议进阶', bg: 'var(--color-tint-mint)', fg: 'var(--color-success-text)' }
+                        : { label: '巩固', bg: 'var(--color-tint-peach)', fg: 'var(--color-warning-text)' }
+                    const key = `${d.topic}:${d.action === 'advance' ? 'advance' : 'degrade'}`
+                    const content = generated[key]
+                    return (
+                      <div key={d.topic}>
+                        <div className="flex items-center gap-3 p-3 rounded-lg flex-wrap" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
+                          <span className="text-sm font-medium w-24 shrink-0" style={{ color: 'var(--color-text)' }}>{d.topic}</span>
+                          <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{Math.round(d.mastery * 100)}%</span>
+                          <span
+                            className="text-xs px-2 py-0.5 rounded-full font-medium"
+                            style={{ background: badge.bg, color: badge.fg }}
+                          >
+                            {badge.label}
+                          </span>
+                          <span className="text-xs flex-1 min-w-[120px]" style={{ color: 'var(--color-text-secondary)' }}>{d.rationale}</span>
+                          {d.action !== 'consolidate' && (
+                            <button
+                              onClick={() => handleGenerateAdapt(d.topic, d.action as 'degrade' | 'advance')}
+                              disabled={generating === key}
+                              className="text-xs px-3 py-1 rounded-lg flex items-center gap-1 disabled:opacity-40"
+                              style={{
+                                background: d.action === 'degrade' ? 'var(--color-danger-tint)' : 'var(--color-success-tint)',
+                                color: d.action === 'degrade' ? 'var(--color-danger-text)' : 'var(--color-success-text)',
+                              }}
+                            >
+                              {generating === key ? (
+                                <Loader2 size={12} className="animate-spin" />
+                              ) : d.action === 'degrade' ? (
+                                <Lightbulb size={12} />
+                              ) : (
+                                <Zap size={12} />
+                              )}
+                              {d.action === 'degrade' ? '生成降维版' : '生成进阶任务'}
+                            </button>
+                          )}
+                        </div>
+                        {content && (
+                          <div className="mt-2 p-4 rounded-lg" style={{ background: 'var(--color-tint-mint)' }}>
+                            <p className="text-xs font-medium mb-2" style={{ color: 'var(--color-success)' }}>
+                              {d.action === 'degrade' ? '降维版' : '进阶任务'} · {d.topic}
+                            </p>
+                            <div className="text-sm whitespace-pre-wrap" style={{ color: 'var(--color-text)' }}>
+                              {content}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )}
 
           {questions.some(q => !isCorrect(q, answers[q.id])) && (
             <div className="rounded-xl border p-6 mb-6" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>

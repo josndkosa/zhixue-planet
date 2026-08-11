@@ -28,6 +28,7 @@ class ResourceGenerateRequest(BaseModel):
     topic: str
     chapter: Optional[str] = None
     difficulty: Optional[str] = "medium"
+    adapt_mode: Optional[str] = None  # P0-5：动态迭代模式 degrade/advance
 
 
 @router.post("/generate")
@@ -46,6 +47,7 @@ async def generate_resource(
         "topic": request.topic,
         "chapter": request.chapter or "",
         "difficulty": request.difficulty or "medium",
+        "adapt_mode": request.adapt_mode,  # P0-5 透传
     })
 
     content = result.get("content", "")
