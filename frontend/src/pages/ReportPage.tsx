@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Brain, Target, Route, Loader2, BookOpen, Layers, Clock, CheckCircle2 } from 'lucide-react'
+import { Brain, Target, Route, Loader2, BookOpen, Layers, Clock, CheckCircle2, Sparkles, Lightbulb, Zap, ListChecks } from 'lucide-react'
 import BlindspotRadar from '../components/Report/BlindspotRadar'
 import DifficultyMatchChart, {
   type DifficultyRecord,
@@ -86,6 +86,73 @@ export default function ReportPage() {
     { label: '完成路径', value: `${stats.completed_paths}/${stats.total_paths}`, icon: CheckCircle2, color: 'var(--color-success)' },
   ]
 
+  // B5：下一步建议（数据驱动）
+  type Suggestion = {
+    icon: typeof Sparkles
+    tint: string
+    iconColor: string
+    title: string
+    text: string
+  }
+  const suggestions: Suggestion[] = []
+  // 盲区维度（mastery < 60%）
+  const blindspots = Object.entries(dimensionScores)
+    .map(([dim, s]) => ({ dim, mastery: s.total > 0 ? s.correct / s.total : 0 }))
+    .filter((d) => d.mastery < 0.6)
+    .sort((a, b) => a.mastery - b.mastery)
+  if (blindspots.length > 0) {
+    const top = blindspots[0]
+    suggestions.push({
+      icon: Lightbulb,
+      tint: 'var(--color-tint-rose)',
+      iconColor: 'var(--color-danger)',
+      title: '优先巩固薄弱维度',
+      text: `「${top.dim}」掌握度仅 ${Math.round(top.mastery * 100)}%，建议先复习再做相关练习。`,
+    })
+  }
+  // 未完成路径（progress < 100%）
+  const unfinished = paths.filter((p) => (p.progress || 0) < 100)
+  if (unfinished.length > 0) {
+    const next = unfinished[0]
+    const nextStep = (next.steps || []).find((s) => !s.completed)
+    suggestions.push({
+      icon: ListChecks,
+      tint: 'var(--color-tint-lavender)',
+      iconColor: 'var(--color-primary)',
+      title: '继续当前学习路径',
+      text: nextStep
+        ? `「${next.title}」进度 ${Math.round(next.progress || 0)}%，下一步：${nextStep.title}`
+        : `「${next.title}」进度 ${Math.round(next.progress || 0)}%`,
+    })
+  }
+  // 掌握度高（mastery >= 85%）— 建议进阶
+  const strong = Object.entries(dimensionScores)
+    .map(([dim, s]) => ({ dim, mastery: s.total > 0 ? s.correct / s.total : 0 }))
+    .filter((d) => d.mastery >= 0.85)
+    .sort((a, b) => b.mastery - a.mastery)
+  if (strong.length > 0) {
+    const top = strong[0]
+    suggestions.push({
+      icon: Zap,
+      tint: 'var(--color-tint-mint)',
+      iconColor: 'var(--color-success)',
+      title: '可挑战更高难度',
+      text: `「${top.dim}」掌握度 ${Math.round(top.mastery * 100)}%，可生成进阶任务或学习新章节。`,
+    })
+  }
+  // 资源未生成但有路径
+  if (paths.length > 0 && stats.total_resources === 0) {
+    suggestions.push({
+      icon: BookOpen,
+      tint: 'var(--color-tint-sky)',
+      iconColor: 'var(--agent-resource-ink, var(--color-primary))',
+      title: '开始第一次资源生成',
+      text: '你已有学习路径，回到对话中按路径生成配套学习文档。',
+    })
+  }
+  // 限制 3-5 条
+  const finalSuggestions = suggestions.slice(0, 5)
+
   return (
     <div className="p-6 max-w-6xl mx-auto">
       <h1 className="text-2xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>学情报告</h1>
@@ -144,6 +211,47 @@ export default function ReportPage() {
           学习路径规划图
         </h3>
         <PathGraph paths={paths} />
+      </div>
+
+      {/* B5：下一步建议（数据驱动，3-5 条） */}
+      <div className="card p-6 mt-6">
+        <h3 className="text-base font-semibold mb-3 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
+          <Sparkles size={16} style={{ color: 'var(--color-chart-1)' }} />
+          下一步建议
+        </h3>
+        {finalSuggestions.length === 0 ? (
+          <p className="text-sm text-center py-4" style={{ color: 'var(--color-text-muted)' }}>
+            完成更多学习后，这里会出现数据驱动的下一步建议
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {finalSuggestions.map((s, i) => {
+              const Icon = s.icon
+              return (
+                <div
+                  key={i}
+                  className="flex items-start gap-3 p-3 rounded-lg"
+                  style={{ background: s.tint }}
+                >
+                  <div
+                    className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+                    style={{ background: 'var(--color-bg)' }}
+                  >
+                    <Icon size={14} style={{ color: s.iconColor }} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>
+                      {s.title}
+                    </p>
+                    <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-secondary)' }}>
+                      {s.text}
+                    </p>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
       </div>
     </div>
   )

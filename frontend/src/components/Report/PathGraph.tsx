@@ -44,11 +44,19 @@ function SinglePath({ path }: { path: PathData }) {
           {progressPct}%
         </span>
       </div>
-      <div className="h-1.5 rounded-full mb-3" style={{ background: 'var(--color-border)' }}>
-        <div
-          className="h-full rounded-full transition-all"
-          style={{ width: `${progressPct}%`, background: 'var(--color-success)' }}
-        />
+      <div className="flex items-center gap-2 mb-2">
+        <div className="flex-1 h-1.5 rounded-full" style={{ background: 'var(--color-border)' }}>
+          <div
+            className="h-full rounded-full transition-all"
+            style={{ width: `${progressPct}%`, background: 'var(--color-success)' }}
+          />
+        </div>
+        {progressPct >= 100 && (
+          <span className="text-xs px-2 py-0.5 rounded-full font-medium shrink-0"
+            style={{ background: 'var(--color-tint-mint)', color: 'var(--color-success)' }}>
+            已完成 ✓
+          </span>
+        )}
       </div>
       <div className="flex items-start gap-3 overflow-x-auto pb-2">
         {steps.map((step, idx) => {
