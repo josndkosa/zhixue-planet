@@ -81,7 +81,8 @@
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "温度"
+      "评测方法",
+      "评估指标"
     ],
     "expected_difficulty": "中级"
   },
@@ -190,8 +191,8 @@
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "指令微调",
-      "过拟合 / 灾难性遗忘"
+      "数据准备",
+      "数据质量"
     ],
     "expected_difficulty": "中级"
   },
@@ -342,7 +343,8 @@
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "温度"
+      "评测方法",
+      "评估指标"
     ],
     "expected_difficulty": "入门"
   },
@@ -451,8 +453,8 @@
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "指令微调",
-      "过拟合 / 灾难性遗忘"
+      "数据准备",
+      "数据质量"
     ],
     "expected_difficulty": "入门"
   },
@@ -603,7 +605,8 @@
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "温度"
+      "评测方法",
+      "评估指标"
     ],
     "expected_difficulty": "中高级"
   },
@@ -712,8 +715,8 @@
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "指令微调",
-      "过拟合 / 灾难性遗忘"
+      "数据准备",
+      "数据质量"
     ],
     "expected_difficulty": "中高级"
   },
@@ -1042,8 +1045,8 @@
     "resource_type": "exercises",
     "chapter": "chapter_3",
     "core_points": [
-      "指令微调",
-      "过拟合 / 灾难性遗忘"
+      "数据准备",
+      "数据质量"
     ],
     "expected_difficulty": "中级"
   },
@@ -1107,8 +1110,8 @@
     "resource_type": "exercises",
     "chapter": "chapter_3",
     "core_points": [
-      "指令微调",
-      "过拟合 / 灾难性遗忘"
+      "数据准备",
+      "数据质量"
     ],
     "expected_difficulty": "入门"
   },
