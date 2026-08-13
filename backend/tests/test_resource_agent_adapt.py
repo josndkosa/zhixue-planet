@@ -18,7 +18,7 @@ async def test_adapt_mode_degrade_forces_easy_and_adds_directive(resource_agent)
     """adapt_mode=degrade → difficulty=easy + prompt 含"更简单直白" """
     captured = {}
 
-    async def fake_gen(topic, profile, chapter, difficulty, kb_context):
+    async def fake_gen(topic, profile, chapter, difficulty, kb_context, *args):
         captured["difficulty"] = difficulty
         captured["kb_context"] = kb_context
         return "降维版内容"
@@ -40,7 +40,7 @@ async def test_adapt_mode_advance_forces_hard_and_adds_directive(resource_agent)
     """adapt_mode=advance → difficulty=hard + prompt 含"进阶挑战" """
     captured = {}
 
-    async def fake_gen(topic, profile, chapter, difficulty, kb_context):
+    async def fake_gen(topic, profile, chapter, difficulty, kb_context, *args):
         captured["difficulty"] = difficulty
         captured["kb_context"] = kb_context
         return "进阶版内容"
@@ -62,7 +62,7 @@ async def test_no_adapt_mode_leaves_difficulty_unchanged(resource_agent):
     """无 adapt_mode → 不覆盖 difficulty（向后兼容）"""
     captured = {}
 
-    async def fake_gen(topic, profile, chapter, difficulty, kb_context):
+    async def fake_gen(topic, profile, chapter, difficulty, kb_context, *args):
         captured["difficulty"] = difficulty
         captured["kb_context"] = kb_context
         return "内容"

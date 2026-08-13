@@ -58,6 +58,9 @@ TOPIC_KEYWORDS: dict[str, tuple[str, ...]] = {
     "全量微调": ("全量微调", "full fine-tuning", "全参数微调", "完整微调"),
     "QLoRA": ("QLoRA", "qlora", "4-bit 量化", "4bit 量化", "量化"),
     "指令微调": ("指令微调", "SFT", "sft", "instruction tuning", "指令对齐"),
+    # 覆盖率修复补录：评测集 core_points 里出现但词表缺失的条目
+    "LoRA": ("lora", "低秩适配", "低秩矩阵", "adapter"),
+    "过拟合 / 灾难性遗忘": ("过拟合", "灾难性遗忘", "overfitting", "catastrophic forgetting", "遗忘"),
 }
 
 

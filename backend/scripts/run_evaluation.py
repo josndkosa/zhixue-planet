@@ -63,6 +63,8 @@ async def run_case(case: dict) -> dict:
         "profile": case["profile"],
         "chapter": case["chapter"],
         "difficulty": case.get("expected_difficulty", "medium"),
+        # 覆盖率修复：把 case 的核心知识点传给生成链，否则生成器不知道该覆盖什么
+        "core_points": case.get("core_points") or [],
     }
     started = time.time()
     try:

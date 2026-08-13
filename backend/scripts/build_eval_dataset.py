@@ -69,7 +69,10 @@ PROFILES = [
 
 
 def _topic_message(topic: str, resource_type: str) -> str:
-    """生成给 orchestrator 的用户消息（与 smoke 一致的口吻）"""
+    """生成给 orchestrator 的用户消息（与 smoke 一致的口吻）
+
+    P0-9 修复 v2：末尾加显式 directive 堵 LLM 注水冲动（之前跑 adaptation 80% 掉原因：生成器强制覆盖全章 4 概念 → 跑偏用户问题）
+    """
     type_to_phrase = {
         "document": "学习文档",
         "code_case": "代码实操案例",
@@ -77,7 +80,7 @@ def _topic_message(topic: str, resource_type: str) -> str:
         "mind_map": "思维导图",
     }
     phrase = type_to_phrase.get(resource_type, "学习资源")
-    return f"帮我生成一份「{topic}」的{phrase}"
+    return f"帮我生成一份「{topic}」的{phrase}。请只讲解用户指定的主题本身，不要扩展或提及无关概念。"
 
 
 def build_cases(seed: int = 42) -> list[dict]:
@@ -102,6 +105,26 @@ def build_cases(seed: int = 42) -> list[dict]:
         else:
             chapter_concepts[chap["id"]] = list(chap["topics"])  # 兜底
 
+    # 覆盖率修复：topic → 相关概念的人工核对映射（避免"整章 4 概念覆盖"逼生成器注水）
+    # 12 个 topic 各 1-3 个相关概念；metric 同步按此口径
+    topic_to_concepts: dict[str, list[str]] = {
+        # chapter_1: [system prompt, few-shot, 约束生成, 温度]
+        "提示词结构": ["system prompt", "few-shot"],
+        "角色设定": ["system prompt"],
+        "约束生成": ["约束生成", "system prompt"],
+        "评测方法": ["温度"],
+        # chapter_2: [检索增强生成, 分块, 嵌入, 重排序, 检索评估]
+        "检索链路": ["检索增强生成", "分块", "嵌入"],
+        "分块策略": ["分块", "检索增强生成"],
+        "重排序": ["重排序", "检索增强生成"],
+        "评估指标": ["检索评估"],
+        # chapter_3: [全量微调, LoRA, QLoRA, 指令微调, 过拟合 / 灾难性遗忘]
+        "数据准备": ["指令微调", "过拟合 / 灾难性遗忘"],
+        "LoRA 配置": ["LoRA", "QLoRA"],
+        "训练监控": ["过拟合 / 灾难性遗忘"],
+        "评测与上线": ["过拟合 / 灾难性遗忘", "全量微调"],
+    }
+
     # 1) document 全覆盖：3 画像 × 3 章 × 4 知识点 = 36
     for prof in PROFILES:
         for chap in chapters:
@@ -118,7 +141,7 @@ def build_cases(seed: int = 42) -> list[dict]:
                     "message": _topic_message(topic, "document"),
                     "resource_type": "document",
                     "chapter": chap["id"],
-                    "core_points": chapter_concepts[chap["id"]],
+                    "core_points": topic_to_concepts.get(topic, chapter_concepts[chap["id"]]),
                     "expected_difficulty": prof["level"],
                 })
 
@@ -138,7 +161,7 @@ def build_cases(seed: int = 42) -> list[dict]:
                 "message": _topic_message(topic, "code_case"),
                 "resource_type": "code_case",
                 "chapter": chap["id"],
-                "core_points": chapter_concepts[chap["id"]],
+                "core_points": topic_to_concepts.get(topic, chapter_concepts[chap["id"]]),
                 "expected_difficulty": prof["level"],
             })
 
@@ -158,7 +181,7 @@ def build_cases(seed: int = 42) -> list[dict]:
                 "message": _topic_message(topic, "exercises"),
                 "resource_type": "exercises",
                 "chapter": chap["id"],
-                "core_points": chapter_concepts[chap["id"]],
+                "core_points": topic_to_concepts.get(topic, chapter_concepts[chap["id"]]),
                 "expected_difficulty": prof["level"],
             })
 

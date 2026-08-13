@@ -12,14 +12,12 @@
       }
     },
     "topic": "提示词结构",
-    "message": "帮我生成一份「提示词结构」的学习文档",
+    "message": "帮我生成一份「提示词结构」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
       "system prompt",
-      "few-shot",
-      "约束生成",
-      "温度"
+      "few-shot"
     ],
     "expected_difficulty": "中级"
   },
@@ -36,14 +34,11 @@
       }
     },
     "topic": "角色设定",
-    "message": "帮我生成一份「角色设定」的学习文档",
+    "message": "帮我生成一份「角色设定」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "system prompt",
-      "few-shot",
-      "约束生成",
-      "温度"
+      "system prompt"
     ],
     "expected_difficulty": "中级"
   },
@@ -60,14 +55,12 @@
       }
     },
     "topic": "约束生成",
-    "message": "帮我生成一份「约束生成」的学习文档",
+    "message": "帮我生成一份「约束生成」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "system prompt",
-      "few-shot",
       "约束生成",
-      "温度"
+      "system prompt"
     ],
     "expected_difficulty": "中级"
   },
@@ -84,13 +77,10 @@
       }
     },
     "topic": "评测方法",
-    "message": "帮我生成一份「评测方法」的学习文档",
+    "message": "帮我生成一份「评测方法」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "system prompt",
-      "few-shot",
-      "约束生成",
       "温度"
     ],
     "expected_difficulty": "中级"
@@ -108,15 +98,13 @@
       }
     },
     "topic": "检索链路",
-    "message": "帮我生成一份「检索链路」的学习文档",
+    "message": "帮我生成一份「检索链路」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
       "检索增强生成",
       "分块",
-      "嵌入",
-      "重排序",
-      "检索评估"
+      "嵌入"
     ],
     "expected_difficulty": "中级"
   },
@@ -133,15 +121,12 @@
       }
     },
     "topic": "分块策略",
-    "message": "帮我生成一份「分块策略」的学习文档",
+    "message": "帮我生成一份「分块策略」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索增强生成",
       "分块",
-      "嵌入",
-      "重排序",
-      "检索评估"
+      "检索增强生成"
     ],
     "expected_difficulty": "中级"
   },
@@ -158,15 +143,12 @@
       }
     },
     "topic": "重排序",
-    "message": "帮我生成一份「重排序」的学习文档",
+    "message": "帮我生成一份「重排序」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索增强生成",
-      "分块",
-      "嵌入",
       "重排序",
-      "检索评估"
+      "检索增强生成"
     ],
     "expected_difficulty": "中级"
   },
@@ -183,14 +165,10 @@
       }
     },
     "topic": "评估指标",
-    "message": "帮我生成一份「评估指标」的学习文档",
+    "message": "帮我生成一份「评估指标」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索增强生成",
-      "分块",
-      "嵌入",
-      "重排序",
       "检索评估"
     ],
     "expected_difficulty": "中级"
@@ -208,13 +186,10 @@
       }
     },
     "topic": "数据准备",
-    "message": "帮我生成一份「数据准备」的学习文档",
+    "message": "帮我生成一份「数据准备」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "全量微调",
-      "LoRA",
-      "QLoRA",
       "指令微调",
       "过拟合 / 灾难性遗忘"
     ],
@@ -233,15 +208,12 @@
       }
     },
     "topic": "LoRA 配置",
-    "message": "帮我生成一份「LoRA 配置」的学习文档",
+    "message": "帮我生成一份「LoRA 配置」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "全量微调",
       "LoRA",
-      "QLoRA",
-      "指令微调",
-      "过拟合 / 灾难性遗忘"
+      "QLoRA"
     ],
     "expected_difficulty": "中级"
   },
@@ -258,14 +230,10 @@
       }
     },
     "topic": "训练监控",
-    "message": "帮我生成一份「训练监控」的学习文档",
+    "message": "帮我生成一份「训练监控」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "全量微调",
-      "LoRA",
-      "QLoRA",
-      "指令微调",
       "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "中级"
@@ -283,15 +251,12 @@
       }
     },
     "topic": "评测与上线",
-    "message": "帮我生成一份「评测与上线」的学习文档",
+    "message": "帮我生成一份「评测与上线」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "全量微调",
-      "LoRA",
-      "QLoRA",
-      "指令微调",
-      "过拟合 / 灾难性遗忘"
+      "过拟合 / 灾难性遗忘",
+      "全量微调"
     ],
     "expected_difficulty": "中级"
   },
@@ -308,14 +273,12 @@
       }
     },
     "topic": "提示词结构",
-    "message": "帮我生成一份「提示词结构」的学习文档",
+    "message": "帮我生成一份「提示词结构」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
       "system prompt",
-      "few-shot",
-      "约束生成",
-      "温度"
+      "few-shot"
     ],
     "expected_difficulty": "入门"
   },
@@ -332,14 +295,11 @@
       }
     },
     "topic": "角色设定",
-    "message": "帮我生成一份「角色设定」的学习文档",
+    "message": "帮我生成一份「角色设定」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "system prompt",
-      "few-shot",
-      "约束生成",
-      "温度"
+      "system prompt"
     ],
     "expected_difficulty": "入门"
   },
@@ -356,14 +316,12 @@
       }
     },
     "topic": "约束生成",
-    "message": "帮我生成一份「约束生成」的学习文档",
+    "message": "帮我生成一份「约束生成」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "system prompt",
-      "few-shot",
       "约束生成",
-      "温度"
+      "system prompt"
     ],
     "expected_difficulty": "入门"
   },
@@ -380,13 +338,10 @@
       }
     },
     "topic": "评测方法",
-    "message": "帮我生成一份「评测方法」的学习文档",
+    "message": "帮我生成一份「评测方法」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "system prompt",
-      "few-shot",
-      "约束生成",
       "温度"
     ],
     "expected_difficulty": "入门"
@@ -404,15 +359,13 @@
       }
     },
     "topic": "检索链路",
-    "message": "帮我生成一份「检索链路」的学习文档",
+    "message": "帮我生成一份「检索链路」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
       "检索增强生成",
       "分块",
-      "嵌入",
-      "重排序",
-      "检索评估"
+      "嵌入"
     ],
     "expected_difficulty": "入门"
   },
@@ -429,15 +382,12 @@
       }
     },
     "topic": "分块策略",
-    "message": "帮我生成一份「分块策略」的学习文档",
+    "message": "帮我生成一份「分块策略」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索增强生成",
       "分块",
-      "嵌入",
-      "重排序",
-      "检索评估"
+      "检索增强生成"
     ],
     "expected_difficulty": "入门"
   },
@@ -454,15 +404,12 @@
       }
     },
     "topic": "重排序",
-    "message": "帮我生成一份「重排序」的学习文档",
+    "message": "帮我生成一份「重排序」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索增强生成",
-      "分块",
-      "嵌入",
       "重排序",
-      "检索评估"
+      "检索增强生成"
     ],
     "expected_difficulty": "入门"
   },
@@ -479,14 +426,10 @@
       }
     },
     "topic": "评估指标",
-    "message": "帮我生成一份「评估指标」的学习文档",
+    "message": "帮我生成一份「评估指标」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索增强生成",
-      "分块",
-      "嵌入",
-      "重排序",
       "检索评估"
     ],
     "expected_difficulty": "入门"
@@ -504,13 +447,10 @@
       }
     },
     "topic": "数据准备",
-    "message": "帮我生成一份「数据准备」的学习文档",
+    "message": "帮我生成一份「数据准备」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "全量微调",
-      "LoRA",
-      "QLoRA",
       "指令微调",
       "过拟合 / 灾难性遗忘"
     ],
@@ -529,15 +469,12 @@
       }
     },
     "topic": "LoRA 配置",
-    "message": "帮我生成一份「LoRA 配置」的学习文档",
+    "message": "帮我生成一份「LoRA 配置」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "全量微调",
       "LoRA",
-      "QLoRA",
-      "指令微调",
-      "过拟合 / 灾难性遗忘"
+      "QLoRA"
     ],
     "expected_difficulty": "入门"
   },
@@ -554,14 +491,10 @@
       }
     },
     "topic": "训练监控",
-    "message": "帮我生成一份「训练监控」的学习文档",
+    "message": "帮我生成一份「训练监控」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "全量微调",
-      "LoRA",
-      "QLoRA",
-      "指令微调",
       "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "入门"
@@ -579,15 +512,12 @@
       }
     },
     "topic": "评测与上线",
-    "message": "帮我生成一份「评测与上线」的学习文档",
+    "message": "帮我生成一份「评测与上线」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "全量微调",
-      "LoRA",
-      "QLoRA",
-      "指令微调",
-      "过拟合 / 灾难性遗忘"
+      "过拟合 / 灾难性遗忘",
+      "全量微调"
     ],
     "expected_difficulty": "入门"
   },
@@ -604,14 +534,12 @@
       }
     },
     "topic": "提示词结构",
-    "message": "帮我生成一份「提示词结构」的学习文档",
+    "message": "帮我生成一份「提示词结构」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
       "system prompt",
-      "few-shot",
-      "约束生成",
-      "温度"
+      "few-shot"
     ],
     "expected_difficulty": "中高级"
   },
@@ -628,14 +556,11 @@
       }
     },
     "topic": "角色设定",
-    "message": "帮我生成一份「角色设定」的学习文档",
+    "message": "帮我生成一份「角色设定」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "system prompt",
-      "few-shot",
-      "约束生成",
-      "温度"
+      "system prompt"
     ],
     "expected_difficulty": "中高级"
   },
@@ -652,14 +577,12 @@
       }
     },
     "topic": "约束生成",
-    "message": "帮我生成一份「约束生成」的学习文档",
+    "message": "帮我生成一份「约束生成」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "system prompt",
-      "few-shot",
       "约束生成",
-      "温度"
+      "system prompt"
     ],
     "expected_difficulty": "中高级"
   },
@@ -676,13 +599,10 @@
       }
     },
     "topic": "评测方法",
-    "message": "帮我生成一份「评测方法」的学习文档",
+    "message": "帮我生成一份「评测方法」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_1",
     "core_points": [
-      "system prompt",
-      "few-shot",
-      "约束生成",
       "温度"
     ],
     "expected_difficulty": "中高级"
@@ -700,15 +620,13 @@
       }
     },
     "topic": "检索链路",
-    "message": "帮我生成一份「检索链路」的学习文档",
+    "message": "帮我生成一份「检索链路」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
       "检索增强生成",
       "分块",
-      "嵌入",
-      "重排序",
-      "检索评估"
+      "嵌入"
     ],
     "expected_difficulty": "中高级"
   },
@@ -725,15 +643,12 @@
       }
     },
     "topic": "分块策略",
-    "message": "帮我生成一份「分块策略」的学习文档",
+    "message": "帮我生成一份「分块策略」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索增强生成",
       "分块",
-      "嵌入",
-      "重排序",
-      "检索评估"
+      "检索增强生成"
     ],
     "expected_difficulty": "中高级"
   },
@@ -750,15 +665,12 @@
       }
     },
     "topic": "重排序",
-    "message": "帮我生成一份「重排序」的学习文档",
+    "message": "帮我生成一份「重排序」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索增强生成",
-      "分块",
-      "嵌入",
       "重排序",
-      "检索评估"
+      "检索增强生成"
     ],
     "expected_difficulty": "中高级"
   },
@@ -775,14 +687,10 @@
       }
     },
     "topic": "评估指标",
-    "message": "帮我生成一份「评估指标」的学习文档",
+    "message": "帮我生成一份「评估指标」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_2",
     "core_points": [
-      "检索增强生成",
-      "分块",
-      "嵌入",
-      "重排序",
       "检索评估"
     ],
     "expected_difficulty": "中高级"
@@ -800,13 +708,10 @@
       }
     },
     "topic": "数据准备",
-    "message": "帮我生成一份「数据准备」的学习文档",
+    "message": "帮我生成一份「数据准备」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "全量微调",
-      "LoRA",
-      "QLoRA",
       "指令微调",
       "过拟合 / 灾难性遗忘"
     ],
@@ -825,15 +730,12 @@
       }
     },
     "topic": "LoRA 配置",
-    "message": "帮我生成一份「LoRA 配置」的学习文档",
+    "message": "帮我生成一份「LoRA 配置」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "全量微调",
       "LoRA",
-      "QLoRA",
-      "指令微调",
-      "过拟合 / 灾难性遗忘"
+      "QLoRA"
     ],
     "expected_difficulty": "中高级"
   },
@@ -850,14 +752,10 @@
       }
     },
     "topic": "训练监控",
-    "message": "帮我生成一份「训练监控」的学习文档",
+    "message": "帮我生成一份「训练监控」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "全量微调",
-      "LoRA",
-      "QLoRA",
-      "指令微调",
       "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "中高级"
@@ -875,15 +773,12 @@
       }
     },
     "topic": "评测与上线",
-    "message": "帮我生成一份「评测与上线」的学习文档",
+    "message": "帮我生成一份「评测与上线」的学习文档。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "document",
     "chapter": "chapter_3",
     "core_points": [
-      "全量微调",
-      "LoRA",
-      "QLoRA",
-      "指令微调",
-      "过拟合 / 灾难性遗忘"
+      "过拟合 / 灾难性遗忘",
+      "全量微调"
     ],
     "expected_difficulty": "中高级"
   },
@@ -900,14 +795,12 @@
       }
     },
     "topic": "提示词结构",
-    "message": "帮我生成一份「提示词结构」的代码实操案例",
+    "message": "帮我生成一份「提示词结构」的代码实操案例。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "code_case",
     "chapter": "chapter_1",
     "core_points": [
       "system prompt",
-      "few-shot",
-      "约束生成",
-      "温度"
+      "few-shot"
     ],
     "expected_difficulty": "中级"
   },
@@ -924,15 +817,13 @@
       }
     },
     "topic": "检索链路",
-    "message": "帮我生成一份「检索链路」的代码实操案例",
+    "message": "帮我生成一份「检索链路」的代码实操案例。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "code_case",
     "chapter": "chapter_2",
     "core_points": [
       "检索增强生成",
       "分块",
-      "嵌入",
-      "重排序",
-      "检索评估"
+      "嵌入"
     ],
     "expected_difficulty": "中级"
   },
@@ -949,14 +840,10 @@
       }
     },
     "topic": "训练监控",
-    "message": "帮我生成一份「训练监控」的代码实操案例",
+    "message": "帮我生成一份「训练监控」的代码实操案例。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "code_case",
     "chapter": "chapter_3",
     "core_points": [
-      "全量微调",
-      "LoRA",
-      "QLoRA",
-      "指令微调",
       "过拟合 / 灾难性遗忘"
     ],
     "expected_difficulty": "中级"
@@ -974,14 +861,11 @@
       }
     },
     "topic": "角色设定",
-    "message": "帮我生成一份「角色设定」的代码实操案例",
+    "message": "帮我生成一份「角色设定」的代码实操案例。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "code_case",
     "chapter": "chapter_1",
     "core_points": [
-      "system prompt",
-      "few-shot",
-      "约束生成",
-      "温度"
+      "system prompt"
     ],
     "expected_difficulty": "入门"
   },
@@ -998,15 +882,12 @@
       }
     },
     "topic": "分块策略",
-    "message": "帮我生成一份「分块策略」的代码实操案例",
+    "message": "帮我生成一份「分块策略」的代码实操案例。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "code_case",
     "chapter": "chapter_2",
     "core_points": [
-      "检索增强生成",
       "分块",
-      "嵌入",
-      "重排序",
-      "检索评估"
+      "检索增强生成"
     ],
     "expected_difficulty": "入门"
   },
@@ -1023,15 +904,12 @@
       }
     },
     "topic": "LoRA 配置",
-    "message": "帮我生成一份「LoRA 配置」的代码实操案例",
+    "message": "帮我生成一份「LoRA 配置」的代码实操案例。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "code_case",
     "chapter": "chapter_3",
     "core_points": [
-      "全量微调",
       "LoRA",
-      "QLoRA",
-      "指令微调",
-      "过拟合 / 灾难性遗忘"
+      "QLoRA"
     ],
     "expected_difficulty": "入门"
   },
@@ -1048,14 +926,12 @@
       }
     },
     "topic": "提示词结构",
-    "message": "帮我生成一份「提示词结构」的代码实操案例",
+    "message": "帮我生成一份「提示词结构」的代码实操案例。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "code_case",
     "chapter": "chapter_1",
     "core_points": [
       "system prompt",
-      "few-shot",
-      "约束生成",
-      "温度"
+      "few-shot"
     ],
     "expected_difficulty": "中高级"
   },
@@ -1072,15 +948,13 @@
       }
     },
     "topic": "检索链路",
-    "message": "帮我生成一份「检索链路」的代码实操案例",
+    "message": "帮我生成一份「检索链路」的代码实操案例。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "code_case",
     "chapter": "chapter_2",
     "core_points": [
       "检索增强生成",
       "分块",
-      "嵌入",
-      "重排序",
-      "检索评估"
+      "嵌入"
     ],
     "expected_difficulty": "中高级"
   },
@@ -1097,15 +971,12 @@
       }
     },
     "topic": "评测与上线",
-    "message": "帮我生成一份「评测与上线」的代码实操案例",
+    "message": "帮我生成一份「评测与上线」的代码实操案例。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "code_case",
     "chapter": "chapter_3",
     "core_points": [
-      "全量微调",
-      "LoRA",
-      "QLoRA",
-      "指令微调",
-      "过拟合 / 灾难性遗忘"
+      "过拟合 / 灾难性遗忘",
+      "全量微调"
     ],
     "expected_difficulty": "中高级"
   },
@@ -1122,14 +993,12 @@
       }
     },
     "topic": "提示词结构",
-    "message": "帮我生成一份「提示词结构」的练习题目",
+    "message": "帮我生成一份「提示词结构」的练习题目。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "exercises",
     "chapter": "chapter_1",
     "core_points": [
       "system prompt",
-      "few-shot",
-      "约束生成",
-      "温度"
+      "few-shot"
     ],
     "expected_difficulty": "中级"
   },
@@ -1146,15 +1015,13 @@
       }
     },
     "topic": "检索链路",
-    "message": "帮我生成一份「检索链路」的练习题目",
+    "message": "帮我生成一份「检索链路」的练习题目。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "exercises",
     "chapter": "chapter_2",
     "core_points": [
       "检索增强生成",
       "分块",
-      "嵌入",
-      "重排序",
-      "检索评估"
+      "嵌入"
     ],
     "expected_difficulty": "中级"
   },
@@ -1171,13 +1038,10 @@
       }
     },
     "topic": "数据准备",
-    "message": "帮我生成一份「数据准备」的练习题目",
+    "message": "帮我生成一份「数据准备」的练习题目。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "exercises",
     "chapter": "chapter_3",
     "core_points": [
-      "全量微调",
-      "LoRA",
-      "QLoRA",
       "指令微调",
       "过拟合 / 灾难性遗忘"
     ],
@@ -1196,14 +1060,11 @@
       }
     },
     "topic": "角色设定",
-    "message": "帮我生成一份「角色设定」的练习题目",
+    "message": "帮我生成一份「角色设定」的练习题目。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "exercises",
     "chapter": "chapter_1",
     "core_points": [
-      "system prompt",
-      "few-shot",
-      "约束生成",
-      "温度"
+      "system prompt"
     ],
     "expected_difficulty": "入门"
   },
@@ -1220,15 +1081,12 @@
       }
     },
     "topic": "分块策略",
-    "message": "帮我生成一份「分块策略」的练习题目",
+    "message": "帮我生成一份「分块策略」的练习题目。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "exercises",
     "chapter": "chapter_2",
     "core_points": [
-      "检索增强生成",
       "分块",
-      "嵌入",
-      "重排序",
-      "检索评估"
+      "检索增强生成"
     ],
     "expected_difficulty": "入门"
   },
@@ -1245,13 +1103,10 @@
       }
     },
     "topic": "数据准备",
-    "message": "帮我生成一份「数据准备」的练习题目",
+    "message": "帮我生成一份「数据准备」的练习题目。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "exercises",
     "chapter": "chapter_3",
     "core_points": [
-      "全量微调",
-      "LoRA",
-      "QLoRA",
       "指令微调",
       "过拟合 / 灾难性遗忘"
     ],
@@ -1270,14 +1125,11 @@
       }
     },
     "topic": "角色设定",
-    "message": "帮我生成一份「角色设定」的练习题目",
+    "message": "帮我生成一份「角色设定」的练习题目。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "exercises",
     "chapter": "chapter_1",
     "core_points": [
-      "system prompt",
-      "few-shot",
-      "约束生成",
-      "温度"
+      "system prompt"
     ],
     "expected_difficulty": "中高级"
   },
@@ -1294,14 +1146,10 @@
       }
     },
     "topic": "评估指标",
-    "message": "帮我生成一份「评估指标」的练习题目",
+    "message": "帮我生成一份「评估指标」的练习题目。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "exercises",
     "chapter": "chapter_2",
     "core_points": [
-      "检索增强生成",
-      "分块",
-      "嵌入",
-      "重排序",
       "检索评估"
     ],
     "expected_difficulty": "中高级"
@@ -1319,15 +1167,12 @@
       }
     },
     "topic": "LoRA 配置",
-    "message": "帮我生成一份「LoRA 配置」的练习题目",
+    "message": "帮我生成一份「LoRA 配置」的练习题目。请只讲解用户指定的主题本身，不要扩展或提及无关概念。",
     "resource_type": "exercises",
     "chapter": "chapter_3",
     "core_points": [
-      "全量微调",
       "LoRA",
-      "QLoRA",
-      "指令微调",
-      "过拟合 / 灾难性遗忘"
+      "QLoRA"
     ],
     "expected_difficulty": "中高级"
   }

@@ -241,6 +241,7 @@ class AgentOrchestrator:
             "chapter": context.get("chapter", ""),
             "difficulty": context.get("difficulty", "medium"),
             "kb_context": kb_context,
+            "core_points": context.get("core_points") or [],
         })
 
         # 协同轨迹：资源生成完成
@@ -278,6 +279,7 @@ class AgentOrchestrator:
                     "difficulty": context.get("difficulty", "medium"),
                     "kb_context": kb_context,
                     "challenges": challenges,
+                    "core_points": context.get("core_points") or [],
                 })
                 self._trace(
                     "resource", "rebut", rebutted.get("status", "error"),
@@ -306,6 +308,7 @@ class AgentOrchestrator:
                     "difficulty": context.get("difficulty", "medium"),
                     "kb_context": kb_context,
                     "review_feedback": review.get("reasons", []),
+                    "core_points": context.get("core_points") or [],
                 })
                 # 重试后再审一次，result 替换为重试产物
                 if retried.get("status") == "success" and retried.get("content"):

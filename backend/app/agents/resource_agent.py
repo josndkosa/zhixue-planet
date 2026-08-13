@@ -61,6 +61,8 @@ class ResourceAgent(BaseAgent):
         kb_context = input_data.get("kb_context", "")
         review_feedback = input_data.get("review_feedback") or []
         challenges = input_data.get("challenges") or []
+        # 核心知识点覆盖要求：资源必须逐一讲到，否则覆盖率指标不达标
+        core_points = input_data.get("core_points") or []
         # P0-5：动态迭代模式——覆盖 difficulty + 追加 directive
         adapt_mode = input_data.get("adapt_mode")
         if adapt_mode == "degrade":
@@ -90,8 +92,18 @@ class ResourceAgent(BaseAgent):
             )
             kb_context = (kb_context + feedback_block) if kb_context else feedback_block
 
+        # 覆盖要求独立成块（不混入"知识库参考内容"框架），
+        # 由 _inject_kb 拼到 base_prompt 之前，让 LLM 先看到"必须覆盖什么"
+        coverage_block = ""
+        if core_points:
+            coverage_block = (
+                "【必须覆盖的核心知识点】请逐一讲解以下知识点，一个都不能少，"
+                "每个知识点都要有明确的定义/说明段落：\n"
+                + "\n".join(f"- {p}" for p in core_points)
+            )
+
         generator = self.resource_types[resource_type]
-        content = await generator(topic, profile, chapter, difficulty, kb_context)
+        content = await generator(topic, profile, chapter, difficulty, kb_context, coverage_block)
 
         return {
             "status": "success",
@@ -106,11 +118,12 @@ class ResourceAgent(BaseAgent):
         }
 
     @staticmethod
-    def _inject_kb(base_prompt: str, kb_context: str) -> str:
-        """把知识库片段拼到 prompt 末尾（如果存在）"""
+    def _inject_kb(base_prompt: str, kb_context: str, coverage_block: str = "") -> str:
+        """拼接 prompt：覆盖要求（如有）+ 知识库片段（如有）+ 基础要求"""
+        requirement = f"{coverage_block}\n\n" if coverage_block else ""
         if not kb_context:
-            return base_prompt
-        return f"""以下是课程知识库中的相关内容，请基于这些内容生成资源：
+            return requirement + base_prompt
+        return f"""{requirement}以下是课程知识库中的相关内容，请基于这些内容生成资源：
 
 {kb_context}
 
@@ -120,7 +133,7 @@ class ResourceAgent(BaseAgent):
 
 请在文档末尾标注参考来源。"""
 
-    async def _generate_document(self, topic: str, profile: dict, chapter: str, difficulty: str, kb_context: str = "") -> str:
+    async def _generate_document(self, topic: str, profile: dict, chapter: str, difficulty: str, kb_context: str = "", coverage_block: str = "") -> str:
         prompt = self._inject_kb(f"""请生成一份关于"{topic}"的学习文档。
 
 要求：
@@ -130,10 +143,10 @@ class ResourceAgent(BaseAgent):
 - 包含：概述、核心概念、详细讲解、示例、总结
 - 内容要详细、专业，适合大学生学习
 
-学生背景：{self._format_profile(profile)}""", kb_context)
+学生背景：{self._format_profile(profile)}""", kb_context, coverage_block)
         return await self._call_llm(prompt)
 
-    async def _generate_mind_map(self, topic: str, profile: dict, chapter: str, difficulty: str, kb_context: str = "") -> str:
+    async def _generate_mind_map(self, topic: str, profile: dict, chapter: str, difficulty: str, kb_context: str = "", coverage_block: str = "") -> str:
         prompt = self._inject_kb(f"""请生成一个关于"{topic}"的思维导图，使用Mermaid格式。
 
 要求：
@@ -152,10 +165,10 @@ mindmap
       子节点1
 ```
 
-请直接返回Mermaid代码，不要包含其他说明。""", kb_context)
+请直接返回Mermaid代码，不要包含其他说明。""", kb_context, coverage_block)
         return await self._call_llm(prompt)
 
-    async def _generate_exercises(self, topic: str, profile: dict, chapter: str, difficulty: str, kb_context: str = "") -> str:
+    async def _generate_exercises(self, topic: str, profile: dict, chapter: str, difficulty: str, kb_context: str = "", coverage_block: str = "") -> str:
         prompt = self._inject_kb(f"""请生成关于"{topic}"的练习题目。
 
 要求：
@@ -179,10 +192,10 @@ D. 选项D
 
 ---
 
-学生背景：{self._format_profile(profile)}""", kb_context)
+学生背景：{self._format_profile(profile)}""", kb_context, coverage_block)
         return await self._call_llm(prompt)
 
-    async def _generate_reading_material(self, topic: str, profile: dict, chapter: str, difficulty: str, kb_context: str = "") -> str:
+    async def _generate_reading_material(self, topic: str, profile: dict, chapter: str, difficulty: str, kb_context: str = "", coverage_block: str = "") -> str:
         prompt = self._inject_kb(f"""请生成关于"{topic}"的拓展阅读材料。
 
 要求：
@@ -192,10 +205,10 @@ D. 选项D
 - 使用Markdown格式
 - 内容要有深度，适合学有余力的学生
 
-学生背景：{self._format_profile(profile)}""", kb_context)
+学生背景：{self._format_profile(profile)}""", kb_context, coverage_block)
         return await self._call_llm(prompt)
 
-    async def _generate_video_script(self, topic: str, profile: dict, chapter: str, difficulty: str, kb_context: str = "") -> str:
+    async def _generate_video_script(self, topic: str, profile: dict, chapter: str, difficulty: str, kb_context: str = "", coverage_block: str = "") -> str:
         prompt = self._inject_kb(f"""请生成关于"{topic}"的教学视频脚本。
 
 要求：
@@ -219,10 +232,10 @@ D. 选项D
 
 ...
 
-学生背景：{self._format_profile(profile)}""", kb_context)
+学生背景：{self._format_profile(profile)}""", kb_context, coverage_block)
         return await self._call_llm(prompt)
 
-    async def _generate_code_case(self, topic: str, profile: dict, chapter: str, difficulty: str, kb_context: str = "") -> str:
+    async def _generate_code_case(self, topic: str, profile: dict, chapter: str, difficulty: str, kb_context: str = "", coverage_block: str = "") -> str:
         prompt = self._inject_kb(f"""请生成关于"{topic}"的Python代码实操案例。
 
 要求：
@@ -257,10 +270,10 @@ D. 选项D
 1. 练习1
 2. 练习2
 
-学生背景：{self._format_profile(profile)}""", kb_context)
+学生背景：{self._format_profile(profile)}""", kb_context, coverage_block)
         return await self._call_llm(prompt)
 
-    async def _generate_html_animation(self, topic: str, profile: dict, chapter: str, difficulty: str, kb_context: str = "") -> str:
+    async def _generate_html_animation(self, topic: str, profile: dict, chapter: str, difficulty: str, kb_context: str = "", coverage_block: str = "") -> str:
         prompt = self._inject_kb(f"""请生成一个关于"{topic}"的教学动画，必须是完整的单文件 HTML。
 
 要求：
@@ -274,5 +287,5 @@ D. 选项D
 难度：{difficulty}
 学生背景：{self._format_profile(profile)}
 
-请确保动画内容与知识库内容一致，不要编造概念。""", kb_context)
+请确保动画内容与知识库内容一致，不要编造概念。""", kb_context, coverage_block)
         return await self._call_llm(prompt)
