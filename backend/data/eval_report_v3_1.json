@@ -720,7 +720,7 @@
       },
       "elapsed_sec": 46.73,
       "hallucinated": true,
-      "fit_matched": false,
+      "fit_matched": true,
       "coverage": 1.0
     },
     {
@@ -2141,7 +2141,7 @@
       },
       "elapsed_sec": 53.18,
       "hallucinated": false,
-      "fit_matched": false,
+      "fit_matched": true,
       "coverage": 1.0
     },
     {
@@ -6973,9 +6973,9 @@
   "metrics": {
     "n_total": 54,
     "n_hallucinated": 1,
-    "n_unfit": 10,
+    "n_unfit": 8,
     "hallucination_rate": 0.018518518518518517,
-    "adaptation_rate": 0.8148148148148148,
+    "adaptation_rate": 0.8518518518518519,
     "coverage_rate": 0.9907407407407407
   }
 }

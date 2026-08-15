@@ -34,25 +34,22 @@ CASES_PATH = BACKEND_ROOT / "data" / "eval_cases.json"
 REPORT_PATH = BACKEND_ROOT / "data" / "eval_report.json"
 
 
-def _load_cases() -> list[dict]:
-    with CASES_PATH.open(encoding="utf-8") as f:
-        return json.load(f)
-
-
-def _load_report() -> dict:
+def _load_report(path: Path = None) -> dict:
     """已完成的 case 索引（id → entry），用于断点续跑"""
-    if not REPORT_PATH.exists():
+    path = path or REPORT_PATH
+    if not path.exists():
         return {"cases": [], "metrics": {}}
-    with REPORT_PATH.open(encoding="utf-8") as f:
+    with path.open(encoding="utf-8") as f:
         return json.load(f)
 
 
-def _save_report(report: dict) -> None:
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+def _save_report(report: dict, path: Path = None) -> None:
+    path = path or REPORT_PATH
+    path.parent.mkdir(parents=True, exist_ok=True)
     # 重算汇总指标
     cases = report.get("cases", [])
     report["metrics"] = aggregate_metrics(cases)
-    with REPORT_PATH.open("w", encoding="utf-8") as f:
+    with path.open("w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
 
 
@@ -131,22 +128,25 @@ def _print_metrics(metrics: dict) -> None:
 async def main():
     parser = argparse.ArgumentParser(description="P0-9 评测集批处理")
     parser.add_argument("--limit", type=int, default=0, help="只跑前 N 条（0 = 全量）")
-    parser.add_argument("--resume", action="store_true", help="跳过已完成的 case_id（基于 eval_report.json）")
+    parser.add_argument("--resume", action="store_true", help="跳过已完成的 case_id（基于 --report 指定的报告）")
     parser.add_argument("--cases", type=str, default=str(CASES_PATH), help="评测集路径")
     parser.add_argument("--report", type=str, default=str(REPORT_PATH), help="报告输出路径")
     args = parser.parse_args()
 
-    cases = _load_cases()
+    cases_path = Path(args.cases)
+    report_path = Path(args.report)
+    with cases_path.open(encoding="utf-8") as f:
+        cases = json.load(f)
     if args.limit > 0:
         cases = cases[: args.limit]
 
-    report = _load_report()
+    report = _load_report(report_path)
     done_ids = {c["id"] for c in report.get("cases", [])} if args.resume else set()
     todo = [c for c in cases if c["id"] not in done_ids]
 
     print(f"=== P0-9 评测执行 ===")
     print(f"用例数：{len(cases)}（待跑 {len(todo)}，已跳过 {len(done_ids)}）")
-    print(f"输出：  {args.report}")
+    print(f"输出：  {report_path}")
     print()
 
     started = time.time()
@@ -158,7 +158,7 @@ async def main():
         entry["fit_matched"] = is_fit_matched(entry)
         entry["coverage"] = compute_coverage(entry.get("content", ""), entry.get("core_points", []))
         report["cases"].append(entry)
-        _save_report(report)
+        _save_report(report, report_path)
         _print_one(i, entry)
 
     total_sec = time.time() - started

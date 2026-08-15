@@ -105,6 +105,67 @@ def test_adaptation_mismatch_marked_fails():
     assert is_fit_matched(case) is False
 
 
+def test_adaptation_negation_context_is_fit():
+    """v3.1 修正：'未…超出'否定语境 → review 实判适配，不算不适配
+    真实误伤案例：P1_chapter_2_检索链路_document（v3 run1，status=pass，
+    fit_check 原文'内容未过度简化或超出目标学生认知范围，学情适配良好'）"""
+    case = {"review": _ok_review("pass", fit_check=[
+        "内容未过度简化或超出目标学生认知范围，学情适配良好。"
+    ])}
+    assert is_fit_matched(case) is True
+
+
+def test_adaptation_negation_context_is_fit2():
+    """v3.1 修正：'未引入超出…'否定语境 → 适配
+    真实误伤案例：P2_chapter_2_检索链路_document（v3 run1，status=pass）"""
+    case = {"review": _ok_review("pass", fit_check=[
+        "难度适中，未引入超出入门范畴的复杂概念。"
+    ])}
+    assert is_fit_matched(case) is True
+
+
+def test_adaptation_real_exceed_still_unfit():
+    """v3.1 修正不能放走真实不适配：'可能超出零基础学习者的理解范围' 仍判不适配"""
+    case = {"review": _ok_review("degrade", fit_check=[
+        "部分内容（如递归/结构感知分块）可能超出零基础学习者的理解范围"
+    ])}
+    assert is_fit_matched(case) is False
+
+
+def test_adaptation_real_exceed_still_unfit2():
+    """v3.1：'QLoRA 介绍超出入门范围'（无否定词）仍判不适配"""
+    case = {"review": _ok_review("reject", fit_check=[
+        "第四节 QLoRA 介绍超出入门范围，可能增加认知负担"
+    ])}
+    assert is_fit_matched(case) is False
+
+
+def test_adaptation_negation_mismatch_is_fit():
+    """v3.1 修正：'未发现…不匹配…过深/过浅'否定语境 → 适配
+    真实复跑案例（status=pass）：'未发现难度不匹配或表述过深/过浅的问题'"""
+    case = {"review": _ok_review("pass", fit_check=[
+        "未发现难度不匹配或表述过深/过浅的问题。"
+    ])}
+    assert is_fit_matched(case) is True
+
+
+def test_adaptation_genuine_mismatch_keeps_unfit():
+    """v3.1：'与案例驱动学习风格略不匹配'（无否定词）仍判不适配"""
+    case = {"review": _ok_review("degrade", fit_check=[
+        "概念解释部分过于理论化，与案例驱动学习风格略不匹配"
+    ])}
+    assert is_fit_matched(case) is False
+
+
+def test_adaptation_keyword_own_zuo_bu_not_self_eaten():
+    """v3.1 边界：'不适合零基础学生'（关键词自带'不'）必须仍判不适配，
+    否定扫描不能把关键词自身首字当成否定词"""
+    case = {"review": _ok_review("degrade", fit_check=[
+        "内容难度不适合零基础学生，需简化"
+    ])}
+    assert is_fit_matched(case) is False
+
+
 # ---------- 覆盖率 ----------
 
 def test_coverage_3_of_4():

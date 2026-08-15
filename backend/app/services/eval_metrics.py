@@ -5,6 +5,7 @@
   high 质疑被 LLM 接受（verdict=accepted）。reject/degrade 不算
   （review 抓到了，问题内容不会到用户手里）。
 - 适配率（adaptation_rate）：review fit_check 未标"不匹配/超出/过难/过浅"即适配
+  （v3.1 修正：关键词出现在否定语境不计，如"未…超出"——review 实判适配时不再误伤）
 - 覆盖率（coverage_rate）：case.core_points 在生成 content 中**主题词命中**率
   （P1-1 重定义：用 TOPIC_KEYWORDS 同义词/变体匹配，不再硬 substring 整词）
 
@@ -21,6 +22,44 @@ from __future__ import annotations
 
 # fit_check 项里出现以下关键词之一 → 判不适配（spec §3.2）
 _UNFIT_KEYWORDS = ("不匹配", "超出", "过难", "过浅", "不适合")
+
+# v3.1 否定语境修正：关键词若出现在否定语境（如"未…超出"/"未发现…不匹配"），不算不适配。
+# 真实误伤案例（v3 run1 + 复跑）：
+#   - "内容未过度简化或超出目标学生认知范围，学情适配良好"（review 判 pass）
+#   - "未发现难度不匹配或表述过深/过浅的问题"（review 判 pass）
+# —— review 明判适配，但关键词裸匹配把整条判成不适配（测量误差）。
+# 对全部关键词做否定扫描：关键词自身的首字"不"（如"不匹配"）位于关键词位置、
+# 不在扫描区间内，不会自噬误放行（如"不适合零基础"仍判不适配）。
+_NEG_MARKS = ("没有", "不会", "并不", "并无", "避免", "不再", "未")
+_CLAUSE_SEP = "。！？；，、"
+
+
+def _is_negated(text: str, pos: int) -> bool:
+    """关键词位置之前、同一分句内（上一个标点之后）是否有否定词"""
+    head = text[:pos]
+    cut = max(head.rfind(c) for c in _CLAUSE_SEP)
+    seg = head[cut + 1:]
+    for m in _NEG_MARKS:
+        idx = seg.find(m)
+        if idx == -1:
+            continue
+        # "未"出现在"未来"等词中不算否定
+        if m == "未" and seg[idx + 1:].startswith("来"):
+            continue
+        return True
+    return False
+
+
+def _has_unnegated_keyword(text: str, kw: str) -> bool:
+    """text 中 kw 是否存在至少一处非否定语境的出现"""
+    pos = 0
+    while True:
+        idx = text.find(kw, pos)
+        if idx == -1:
+            return False
+        if not _is_negated(text, idx):
+            return True
+        pos = idx + len(kw)
 
 # P1-1：review 状态常量（用于 is_hallucinated 区分）
 STATUS_REJECT = "reject"
@@ -99,7 +138,11 @@ def is_hallucinated(case: dict) -> bool:
 
 
 def is_fit_matched(case: dict) -> bool:
-    """spec §3.2：fit_check 未标记难度不匹配即判适配"""
+    """spec §3.2：fit_check 未标记难度不匹配即判适配
+
+    v3.1 修正：关键词若处于否定语境（"未…超出"/"未发现…不匹配"）不算不适配——
+    review 实判"学情适配良好"时，裸关键词匹配会把结果反转（测量误差）。
+    """
     review = case.get("review") or {}
     fit = (review.get("report") or {}).get("fit_check") or []
     if not fit:
@@ -112,8 +155,9 @@ def is_fit_matched(case: dict) -> bool:
         else:
             text = str(item)
         for kw in _UNFIT_KEYWORDS:
-            if kw in text:
-                return False
+            if not _has_unnegated_keyword(text, kw):
+                continue
+            return False
     return True
 
 
