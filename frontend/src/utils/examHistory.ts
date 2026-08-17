@@ -34,3 +34,14 @@ export function getLatestExamRecord(userId: number | null): ExamRecord | null {
   const history = getExamHistory(userId)
   return history.length > 0 ? history[0] : null
 }
+
+/**
+ * 最近一次考试的整体掌握度（correctCount / totalQuestions）。
+ * 无考试历史或最近考试无题目 → 返回 null，让 ChatWindow 不传 mastery 字段。
+ * 范围 [0, 1]。
+ */
+export function getRecentMastery(userId: number | null): number | null {
+  const rec = getLatestExamRecord(userId)
+  if (!rec || !rec.totalQuestions) return null
+  return Math.max(0, Math.min(1, rec.correctCount / rec.totalQuestions))
+}

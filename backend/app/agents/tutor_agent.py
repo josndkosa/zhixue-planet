@@ -2,6 +2,13 @@
 import logging
 from app.agents.base import BaseAgent
 from app.services.xinghuo import XinghuoService
+from app.services.adaptive import (
+    DEGRADE_THRESHOLD,
+    ADVANCE_THRESHOLD,
+    ACTION_DEGRADE,
+    ACTION_CONSOLIDATE,
+    ACTION_ADVANCE,
+)
 
 
 class TutorAgent(BaseAgent):
@@ -79,8 +86,16 @@ class TutorAgent(BaseAgent):
             "suggestions": await self._generate_suggestions(question, profile),
         }
 
-    async def generate_hints(self, question: str, kb_context: str = "") -> dict:
-        """生成分层提示（苏格拉底式）"""
+    async def generate_hints(self, question: str, kb_context: str = "", level: int = 0) -> dict:
+        """生成分层提示（苏格拉底式）
+
+        level 控制返回层数（交互式逐层解锁）：
+        - level=1 → 只返 hint1
+        - level=2 → 返 hint1 + hint2
+        - level=3 → 返全部 3 层
+        - level=0 或省略 → 返全部 3 层（向后兼容）
+        内部仍一次生成 3 层，仅按 level 截断返回。
+        """
         prompt = f"""学生问题：{question}"""
 
         if kb_context:
@@ -102,19 +117,59 @@ class TutorAgent(BaseAgent):
 
         hints = self._extract_json(response)
         if hints is not None:
-            return {
-                "status": "success",
-                "hints": [hints.get("hint1", ""), hints.get("hint2", ""), hints.get("hint3", "")],
-            }
-
-        logging.warning("提示生成未解析出 JSON，原始响应: %s", response[:200])
-        return {
-            "status": "success",
-            "hints": [
+            hint_list = [hints.get("hint1", ""), hints.get("hint2", ""), hints.get("hint3", "")]
+        else:
+            logging.warning("提示生成未解析出 JSON，原始响应: %s", response[:200])
+            hint_list = [
                 "试着从基本概念入手，想想这个问题涉及哪些核心知识点。",
                 "回顾一下相关的定义和公式，尝试用具体例子来理解。",
                 "把问题分解成几个小步骤，逐一解决后再整合起来。",
-            ],
+            ]
+
+        if level and 0 < level < 3:
+            hint_list = hint_list[:level]
+
+        return {
+            "status": "success",
+            "hints": hint_list,
+        }
+
+    async def generate_hints_adaptive(self, question: str, kb_context: str = "", mastery: float = 0.7) -> dict:
+        """基于掌握度自适应生成提示层数（Batch 2.2 启发式追问闭环）
+
+        与 adaptive.py 同一套阈值（0.6 / 0.85）：
+        - mastery >= 0.85 → 只给 hint1（强学生只需小提示）→ action=advance
+        - 0.6 <= mastery < 0.85 → 给 hint1 + hint2（中等生）→ action=consolidate
+        - mastery < 0.6 → 给全部 3 层 + 自动降维讲解 → action=degrade
+
+        返回：{status, hints, level, mastery, action, rationale}
+        """
+        m = float(mastery)
+        m = max(0.0, min(1.0, m))
+
+        if m >= ADVANCE_THRESHOLD:
+            level, action = 1, ACTION_ADVANCE
+        elif m >= DEGRADE_THRESHOLD:
+            level, action = 2, ACTION_CONSOLIDATE
+        else:
+            level, action = 3, ACTION_DEGRADE
+
+        rationales = {
+            ACTION_DEGRADE: f"掌握度 {m:.0%}，已自动降维讲解并开放全部 3 层引导",
+            ACTION_CONSOLIDATE: f"掌握度 {m:.0%}，建议先巩固，开放前 2 层引导",
+            ACTION_ADVANCE: f"掌握度 {m:.0%}，掌握良好，仅给 1 层小提示",
+        }
+
+        result = await self.generate_hints(question, kb_context)
+        hints = result.get("hints", [])
+
+        return {
+            "status": "success",
+            "hints": hints[:level],
+            "level": level,
+            "mastery": round(m, 4),
+            "action": action,
+            "rationale": rationales[action],
         }
 
     async def _generate_suggestions(self, question: str, profile: dict) -> list[str]:

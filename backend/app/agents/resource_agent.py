@@ -1,6 +1,7 @@
 """资源生成智能体"""
 from app.agents.base import BaseAgent
-from app.services.xinghuo import XinghuoService
+from app.services.xinghuo import ConfigError, XinghuoService
+from app.services.adaptive import quiz_level_for_mastery
 
 
 class ResourceAgent(BaseAgent):
@@ -19,7 +20,9 @@ class ResourceAgent(BaseAgent):
             "reading_material": self._generate_reading_material,
             "video_script": self._generate_video_script,
             "code_case": self._generate_code_case,
-            "html_animation": self._generate_html_animation
+            "html_animation": self._generate_html_animation,
+            "lab_guide": self._generate_lab_guide,
+            "quiz": self._generate_quiz
         }
 
     def _build_system_prompt(self) -> str:
@@ -33,6 +36,8 @@ class ResourceAgent(BaseAgent):
 5. video_script - 多模态教学视频脚本
 6. code_case - 代码类实操案例（Python）
 7. html_animation - HTML5 教学动画（Canvas/SVG 交互演示）
+8. lab_guide - 五段式实操手册（目标/环境准备/分步操作/验证检查点/常见报错排错）
+9. quiz - 分阶测试题（按画像难度输出初/中/高三档试题，每档 ≥ 2 题，含答案与解析）
 
 生成要求：
 - 内容准确、专业
@@ -103,7 +108,25 @@ class ResourceAgent(BaseAgent):
             )
 
         generator = self.resource_types[resource_type]
-        content = await generator(topic, profile, chapter, difficulty, kb_context, coverage_block)
+        try:
+            content = await generator(topic, profile, chapter, difficulty, kb_context, coverage_block)
+        except ConfigError:
+            # 缺 key：明确返回 config_error，绝不把模板文案当"生成成功"
+            return {
+                "status": "config_error",
+                "agent": self.name,
+                "resource_type": resource_type,
+                "message": "LLM 服务未配置，请联系管理员",
+            }
+
+        # 401/403 降级模板（含"AI服务暂未配置"标志）同样视为配置错误，防"假成功"
+        if XinghuoService.is_fallback_response(content):
+            return {
+                "status": "config_error",
+                "agent": self.name,
+                "resource_type": resource_type,
+                "message": "LLM 服务未配置，请联系管理员",
+            }
 
         return {
             "status": "success",
@@ -288,4 +311,113 @@ D. 选项D
 学生背景：{self._format_profile(profile)}
 
 请确保动画内容与知识库内容一致，不要编造概念。""", kb_context, coverage_block)
+        return await self._call_llm(prompt)
+
+    async def _generate_lab_guide(self, topic: str, profile: dict, chapter: str, difficulty: str, kb_context: str = "", coverage_block: str = "") -> str:
+        # 难度档适配：easy 步骤更少，hard 增加扩展应用
+        if difficulty == "easy":
+            step_hint = "分步操作控制在 3-5 步，每步说明简短直接，避免复杂术语。"
+        elif difficulty == "hard":
+            step_hint = "分步操作控制在 6-10 步，并在末尾增加扩展应用（如真实场景变体、进阶优化建议、开放式思考题）。"
+        else:
+            step_hint = "分步操作控制在 5-8 步，每步说明完整。"
+
+        prompt = self._inject_kb(f"""请生成一份关于"{topic}"的实操指南，采用五段式结构。
+
+要求：
+- 难度等级：{difficulty}
+- 所属章节：{chapter}
+- 使用Markdown格式
+- 标题格式：# 实操指南：{topic}
+
+五段式结构（严格按此顺序输出）：
+## 目标
+说明本指南要解决什么问题、完成后能达到什么效果
+## 环境准备
+列出需要的工具、依赖、前置条件
+## 分步操作
+有序步骤，每步都要写清楚"做什么 + 为什么这样做"
+## 验证检查点
+针对分步操作的每一步给出可观察的判断标准（如"看到 XX 即表示正确"）
+## 常见报错排错
+3-5 条典型错误，每条给出排查思路和解决办法
+
+- {step_hint}
+- 内容末尾用"## 参考来源"列出知识库引用的来源（含来源名称），没有引用则不编造
+
+学生背景：{self._format_profile(profile)}""", kb_context, coverage_block)
+        return await self._call_llm(prompt)
+
+    @staticmethod
+    def _quiz_tier_emphasis(profile: dict, difficulty: str) -> str:
+        """决定 quiz 的重点难度档（beginner / intermediate / advanced）
+
+        优先级：
+        1. 画像里有数值 mastery → quiz_level_for_mastery（与动态迭代阈值一致）
+        2. 画像 level / knowledge_level（兼容中文"入门/中级/高级"与英文 beginner/intermediate/advanced）
+        3. 都没有 → fallback difficulty 参数（easy/hard 对应初/高，其余均衡）
+        """
+        mastery = profile.get("mastery") if isinstance(profile, dict) else None
+        if isinstance(mastery, (int, float)):
+            return quiz_level_for_mastery(float(mastery))
+
+        level = ""
+        if isinstance(profile, dict):
+            level = str(profile.get("level") or profile.get("knowledge_level") or "")
+        if "入门" in level or "beginner" in level.lower():
+            return "beginner"
+        if "高级" in level or "advanced" in level.lower():
+            return "advanced"
+
+        if difficulty == "easy":
+            return "beginner"
+        if difficulty == "hard":
+            return "advanced"
+        return "intermediate"
+
+    async def _generate_quiz(self, topic: str, profile: dict, chapter: str, difficulty: str, kb_context: str = "", coverage_block: str = "") -> str:
+        # 分阶自适应：不同画像/难度 → 不同重点档，体现"分阶差异化"
+        emphasis = self._quiz_tier_emphasis(profile, difficulty)
+        if emphasis == "beginner":
+            tier_rule = (
+                "本题重点档为「初级」：初级档题量最多（占一半以上），重点巩固基础概念与直接应用；"
+                "中级、高级档保留少量进阶题，方便基础薄弱的学生逐级挑战。"
+            )
+        elif emphasis == "advanced":
+            tier_rule = (
+                "本题重点档为「高级」：高级档题量最多（占一半以上），突出综合应用、拓展与开放式思考；"
+                "初级档只保留少量基础题，避免重复已掌握的内容。"
+            )
+        else:
+            tier_rule = (
+                "本题三档均衡：初级、中级、高级题量大致相同，全面检验各层次掌握情况。"
+            )
+
+        prompt = self._inject_kb(f"""请生成关于"{topic}"的分阶测试题。
+
+要求：
+- 难度等级：{difficulty}
+- 所属章节：{chapter}
+- 使用Markdown格式
+- 标题格式：# 分阶测试题：{topic}
+
+三个难度档（严格按此顺序输出，每档 ≥ 2 题）：
+## 初级
+考查基础概念与直接应用，每档 ≥ 2 题
+## 中级
+考查知识综合与中等难度推理，每档 ≥ 2 题
+## 高级
+考查综合应用、拓展与开放式思考，每档 ≥ 2 题
+
+每题格式（题型 + 题目 + 答案 + 解析）：
+**题型：** 选择 / 判断 / 简答
+**题目：** 题目内容
+**答案：** 正确答案（选择题给出选项与正确项）
+**解析：** 解题思路与涉及的知识点说明
+
+{tier_rule}
+
+- 内容末尾用"## 参考来源"列出知识库引用的来源（含来源名称），没有引用则不编造
+
+学生背景：{self._format_profile(profile)}""", kb_context, coverage_block)
         return await self._call_llm(prompt)

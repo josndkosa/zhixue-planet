@@ -17,6 +17,20 @@ ACTION_CONSOLIDATE = "consolidate"
 ACTION_ADVANCE = "advance"
 
 
+def quiz_level_for_mastery(mastery: float) -> str:
+    """掌握度 → quiz 分阶档位（与 decide_actions 阈值保持一致，spec §2）
+
+    mastery >= 0.85 → advanced（进阶）
+    0.6 <= mastery < 0.85 → intermediate（均衡）
+    mastery < 0.6 → beginner（基础）
+    """
+    if mastery >= ADVANCE_THRESHOLD:
+        return "advanced"
+    if mastery >= DEGRADE_THRESHOLD:
+        return "intermediate"
+    return "beginner"
+
+
 def decide_actions(dimension_scores: dict) -> list[dict]:
     """spec §2：根据掌握度返回每个 topic 的 action"""
     out: list[dict] = []

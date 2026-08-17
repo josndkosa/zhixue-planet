@@ -39,6 +39,10 @@ class SendMessageRequest(BaseModel):
 
 class HintRequest(BaseModel):
     question: str
+    # Batch 2.2：交互式逐层解锁 —— 前端按需调单层（level=1/2/3）
+    level: Optional[int] = 0
+    # 掌握度 ∈ [0,1]：提供则走 generate_hints_adaptive（与 level 同时提供时优先 mastery）
+    mastery: Optional[float] = None
 
 
 class ConnectionManager:
@@ -294,6 +298,7 @@ async def send_message(
                         "type": rd.get("resource_type", "document"),
                         "title": req.message[:50],
                         "content": rd.get("content", ""),
+                        "metadata": rd.get("metadata") or {},            # 难度档位等元信息（前端徽章）
                         "review": rd.get("review"),                       # 终审裁决（前端渲染徽章）
                         "debate": rd.get("debate"),                       # 辩论记录（质疑条数等）
                         "pipeline": orchestrator.get_trace()[trace_start:],  # 本次生成的协同轨迹
@@ -348,7 +353,13 @@ async def get_hint(
     req: HintRequest,
     current_user: User = Depends(get_current_user),
 ):
-    """获取分层提示（引导式教学）"""
+    """获取分层提示（引导式教学）
+
+    Batch 2.2 交互式逐层解锁：
+    - 仅 level（无 mastery）→ generate_hints(level=level)：按需取前 level 层
+    - 提供 mastery → generate_hints_adaptive：按掌握度决定给几层
+      （与 level 同时提供时优先 mastery）
+    """
     ok, _ = check(req.question)
     if not ok:
         raise HTTPException(status_code=400, detail=BLOCK_MSG)
@@ -361,7 +372,16 @@ async def get_hint(
             for r in search_results
         )
 
-    result = await orchestrator.tutor_agent.generate_hints(req.question, kb_context)
+    if req.mastery is not None:
+        result = await orchestrator.tutor_agent.generate_hints_adaptive(
+            req.question, kb_context, req.mastery
+        )
+    else:
+        # mastery 缺失时的中性默认：0.7 → 2 层（consolidate，巩固练习）
+        # 不走 0.5 → 3 层降维，避免无考试历史用户被误判为弱生
+        result = await orchestrator.tutor_agent.generate_hints_adaptive(
+            req.question, kb_context, 0.7
+        )
     return result
 
 

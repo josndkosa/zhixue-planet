@@ -1,21 +1,28 @@
 import { useState, useEffect, useRef, useId } from 'react'
 import mermaid from 'mermaid'
-import { FileText, GitBranch, BookOpen, Video, Code, Lightbulb, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react'
+import { FileText, GitBranch, BookOpen, Video, Code, Lightbulb, ListChecks, GraduationCap, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react'
+import { getBadgeText, getReviewBadge, getDebateBadge, getDifficultyBadge, type BadgeInfo } from './badgeLogic'
 
-mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'loose' })
+mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'strict' })
 
 interface Resource {
   id?: string
-  type: 'document' | 'mind_map' | 'exercises' | 'reading_material' | 'video_script' | 'code_case' | 'html_animation'
+  type: 'document' | 'mind_map' | 'exercises' | 'reading_material' | 'video_script' | 'code_case' | 'html_animation' | 'lab_guide' | 'quiz'
   title: string
   content: string
   metadata?: Record<string, any>
+  // Batch 2.1：终审裁决 + 辩论记录（后端 chat.py 已附到 resource 对象）
+  review?: { status?: string; reasons?: string[]; evidence?: any[] }
+  debate?: { challenges?: { risk: string; quote: string; issue: string }[]; summary?: string }
 }
 
 interface ResourceCardProps {
   resource: Resource
   compact?: boolean
   initialExpanded?: boolean
+  // Batch 2.1：允许从外层（MessageBubble）透传，避免依赖 resource 内嵌字段
+  review?: any
+  debate?: any
 }
 
 const resourceIcons: Record<string, any> = {
@@ -26,6 +33,8 @@ const resourceIcons: Record<string, any> = {
   video_script: Video,
   code_case: Code,
   html_animation: Video,
+  lab_guide: ListChecks,
+  quiz: GraduationCap,
 }
 
 // 色相与改造前逐类一致，仅从写死 hex 换成 token：
@@ -39,6 +48,9 @@ const resourceColors: Record<string, { color: string; tint: string }> = {
   video_script: { color: 'var(--agent-tutor-ink)', tint: 'var(--agent-tutor-tint)' },
   code_case: { color: 'var(--color-text-secondary)', tint: 'var(--color-tint-gray)' },
   html_animation: { color: 'var(--resource-html-ink)', tint: 'var(--resource-html-tint)' },
+  lab_guide: { color: 'var(--agent-tutor-ink)', tint: 'var(--agent-tutor-tint)' },
+  // Batch 1.2：quiz 与评估语义一致（评估/测验 → evaluate ink + peach tint）
+  quiz: { color: 'var(--agent-evaluate-ink)', tint: 'var(--color-tint-peach)' },
 }
 
 const resourceTypeNames: Record<string, string> = {
@@ -49,6 +61,8 @@ const resourceTypeNames: Record<string, string> = {
   video_script: '视频脚本',
   code_case: '代码案例',
   html_animation: '教学动画',
+  lab_guide: '实操指南',
+  quiz: '分阶测试题',
 }
 
 function MermaidDiagram({ code }: { code: string }) {
@@ -166,10 +180,144 @@ function renderContent(resource: Resource) {
   )
 }
 
-export default function ResourceCard({ resource, compact = false, initialExpanded = false }: ResourceCardProps) {
+// Batch 2.1：终审/辩论溯源徽章（Batch 2.3 起移入统一徽章行，仅展开时显示；组件本身未改）。
+// 终审通过 → 绿「✓ 通过终审」；终审打回 → 红「✗ 打回修改」；
+// 存在质疑记录 → 橙「经 X 轮交叉验证 · 修正 Y 处」。有质疑时点击徽章展开详情。
+function SourceBadge({
+  review,
+  debate,
+  onExpand,
+}: {
+  review: any
+  debate: any
+  onExpand: () => void
+}) {
+  const badges: BadgeInfo[] = []
+  const reviewBadge = getReviewBadge(review)
+  if (reviewBadge) badges.push(reviewBadge)
+  const debateBadge = getDebateBadge(debate)
+  if (debateBadge) badges.push(debateBadge)
+  if (badges.length === 0) return null
+
+  const challengeCount = Array.isArray(debate?.challenges) ? debate.challenges.length : 0
+  const badgeClass: Record<string, string> = {
+    success: 'status-ok',
+    danger: 'status-danger',
+    debate: 'status-warn',
+  }
+
+  return (
+    <div
+      className="flex items-center gap-1.5 flex-wrap cursor-pointer"
+      title={challengeCount > 0 ? '点击查看质疑详情' : undefined}
+      onClick={(e) => {
+        e.stopPropagation()
+        if (challengeCount > 0) onExpand()
+      }}
+    >
+      {badges.map((badge, i) => (
+        <span
+          key={i}
+          className={`text-[10px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${badgeClass[badge.color] || 'status-info'}`}
+        >
+          {badge.text}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+// Batch 2.1：质疑/挑战详情（点击徽章展开后、正文渲染前展示），每条一行紧凑卡片
+function ChallengeDetails({ challenges }: { challenges: { risk: string; quote: string; issue: string }[] }) {
+  const riskLabel: Record<string, { text: string; cls: string }> = {
+    high: { text: '高风险', cls: 'status-danger' },
+    medium: { text: '中风险', cls: 'status-warn' },
+    low: { text: '低风险', cls: 'status-info' },
+  }
+
+  return (
+    <div className="mt-4 space-y-2">
+      <p className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>
+        辩论质疑详情（{challenges.length} 条）
+      </p>
+      {challenges.map((challenge, i) => {
+        const tag = riskLabel[challenge.risk] || { text: challenge.risk || '未知', cls: 'status-info' }
+        return (
+          <div
+            key={i}
+            className="rounded-lg px-3 py-2"
+            style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}
+          >
+            <div className="flex items-center gap-2 mb-1">
+              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${tag.cls}`}>{tag.text}</span>
+              <span className="text-xs font-medium" style={{ color: 'var(--color-text)' }}>质疑 {i + 1}</span>
+            </div>
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+              <span className="font-medium" style={{ color: 'var(--color-text-muted)' }}>原文：</span>
+              “{challenge.quote}”
+            </p>
+            <p className="text-xs leading-relaxed mt-1" style={{ color: 'var(--color-text-secondary)' }}>
+              <span className="font-medium" style={{ color: 'var(--color-text-muted)' }}>问题：</span>
+              {challenge.issue}
+            </p>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+// Batch 1.2：quiz 分阶测试题三档徽章（初级/中级/高级）。
+// Batch 2.3 起改放统一徽章行（仅展开时显示），与 SourceBadge / DifficultyIndicator 并列。
+function QuizDifficultyBadges() {
+  const tiers = [
+    { label: '初级', cls: 'status-ok' },
+    { label: '中级', cls: 'status-warn' },
+    { label: '高级', cls: 'status-danger' },
+  ]
+  return (
+    <div className="flex items-center gap-1" aria-label="分阶测试题难度档：初级、中级、高级">
+      {tiers.map((tier) => (
+        <span
+          key={tier.label}
+          className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap ${tier.cls}`}
+        >
+          {tier.label}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+// Batch 2.3：统一难度档位徽章（读 resource.metadata.difficulty，缺失/未知不显示）。
+// easy → 绿「● 入门」；medium → 黄「●● 中级」；hard → 红「●●● 进阶」。
+// 颜色复用 status-ok / status-warn / status-danger（success/warning/danger 对应 tint 内聚在 CSS 类）。
+function DifficultyIndicator({ difficulty }: { difficulty: 'easy' | 'medium' | 'hard' }) {
+  const badge = getDifficultyBadge(difficulty)
+  if (!badge) return null
+  const badgeClass: Record<string, string> = {
+    success: 'status-ok',
+    warning: 'status-warn',
+    danger: 'status-danger',
+  }
+  return (
+    <span
+      className={`text-[10px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${badgeClass[badge.color] || 'status-info'}`}
+    >
+      难度：{badge.text}
+    </span>
+  )
+}
+
+export default function ResourceCard({ resource, compact = false, initialExpanded = false, review, debate }: ResourceCardProps) {
   const [expanded, setExpanded] = useState(initialExpanded)
   const Icon = resourceIcons[resource.type] || FileText
   const { color, tint } = resourceColors[resource.type] || resourceColors.document
+  // Batch 2.1：顶层 prop 优先，回落 resource 内嵌字段；低风险类型 debate 为 undefined → 无徽章
+  const reviewData = review ?? resource.review
+  const debateData = debate ?? resource.debate
+  const challengeCount = Array.isArray(debateData?.challenges) ? debateData.challenges.length : 0
+  const showBadges = getBadgeText(reviewData, debateData) !== null
 
   if (compact) {
     return (
@@ -210,13 +358,26 @@ export default function ResourceCard({ resource, compact = false, initialExpande
             <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{resourceTypeNames[resource.type]}</p>
           </div>
         </div>
-        <div className="p-2 rounded-lg transition-colors" style={{ color: 'var(--color-text-muted)' }}>
-          {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="p-2 rounded-lg transition-colors" style={{ color: 'var(--color-text-muted)' }}>
+            {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+          </div>
         </div>
       </div>
 
       {expanded && (
         <div className="px-4 pb-4 border-t border-[var(--color-border)]">
+          {/* Batch 2.3：统一徽章行（仅展开时显示）——辩论溯源徽章 + quiz 三档 + 难度档位 */}
+          {(showBadges || resource.type === 'quiz' || resource.metadata?.difficulty) && (
+            <div className="flex items-center gap-2 flex-wrap mt-3">
+              {showBadges && (
+                <SourceBadge review={reviewData} debate={debateData} onExpand={() => setExpanded(true)} />
+              )}
+              {resource.type === 'quiz' && <QuizDifficultyBadges />}
+              {resource.metadata?.difficulty && <DifficultyIndicator difficulty={resource.metadata.difficulty} />}
+            </div>
+          )}
+          {challengeCount > 0 && <ChallengeDetails challenges={debateData.challenges} />}
           <div className="mt-4">
             {renderContent(resource)}
           </div>

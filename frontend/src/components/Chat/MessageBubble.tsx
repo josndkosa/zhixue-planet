@@ -1,4 +1,4 @@
-import { Bot, User, Copy, Check, BookmarkPlus, Loader2, Lightbulb, ChevronDown } from 'lucide-react'
+import { Bot, User, Copy, Check, BookmarkPlus, Loader2, Lightbulb } from 'lucide-react'
 import { useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import ResourceCard from '../Resources/ResourceCard'
@@ -23,6 +23,8 @@ interface Message {
 
 interface MessageBubbleProps {
   message: Message
+  // Batch 2.2：学生掌握度 ∈ [0,1]，答错场景由外层 page 传入；缺省 0.5
+  mastery?: number
 }
 
 const agentNames: Record<string, string> = {
@@ -62,33 +64,52 @@ const agentTextColors: Record<string, string> = {
   evaluate: 'var(--agent-evaluate-ink)',
 }
 
-export default function MessageBubble({ message }: MessageBubbleProps) {
+export default function MessageBubble({ message, mastery }: MessageBubbleProps) {
   const [copied, setCopied] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const isUser = message.role === 'user'
 
-  // Hint state
-  const [hints, setHints] = useState<string[]>([])
+  // Batch 2.2 Hint state —— 交互式逐层解锁，每层单独请求，不一次性取 3 层
+  const [hintList, setHintList] = useState<string[]>([])
+  const [maxHintLevel, setMaxHintLevel] = useState(0) // 自适应上限（普通路径固定 3）
+  const [hintRationale, setHintRationale] = useState('') // 自适应降维讲解说明
   const [hintLoading, setHintLoading] = useState(false)
-  const [revealedCount, setRevealedCount] = useState(0)
 
   const handleHint = async () => {
-    if (hints.length > 0) {
-      // Already have hints, reveal next one
-      setRevealedCount(prev => Math.min(prev + 1, hints.length))
-      return
-    }
+    if (hintLoading) return
+    const nextLevel = hintList.length + 1
     setHintLoading(true)
     try {
-      const res = await chatAPI.getHint(message.content)
-      const hintList = res.data?.hints || []
-      setHints(hintList)
-      setRevealedCount(1)
-    } catch {} finally {
+      const res = await chatAPI.getHint(message.content, {
+        level: nextLevel,
+        // mastery 未传（undefined）→ 不发送该字段，后端走中性默认 0.7
+        ...(typeof mastery === 'number' ? { mastery } : {}),
+      })
+      const data = res.data || {}
+      const newHints = Array.isArray(data.hints) ? data.hints : []
+      // 自适应响应带 mastery/level：cap 取 level；普通按层请求固定 3 层
+      const isAdaptive = data.mastery != null
+      const cap = isAdaptive
+        ? typeof data.level === 'number' ? data.level : newHints.length
+        : 3
+      // 取本层新提示：自适应可能一次返回多层，按目标层下标取
+      let newHint = newHints[nextLevel - 1]
+      if (!newHint) newHint = newHints.filter(Boolean).slice(-1)[0] || ''
+      if (newHint && newHint !== hintList[hintList.length - 1]) {
+        setHintList(prev => [...prev, newHint])
+      }
+      setMaxHintLevel(prev => Math.max(prev, cap))
+      if (isAdaptive && data.rationale) setHintRationale(data.rationale)
+    } catch {
+      // 请求失败保持原状，允许重试
+    } finally {
       setHintLoading(false)
     }
   }
+
+  const hintUnlocked = hintList.length > 0
+  const hintComplete = hintUnlocked && hintList.length >= maxHintLevel
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(message.content)
@@ -168,7 +189,7 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
           <div className="mt-3 space-y-2">
             {message.resources.map((resource, index) => (
               <div key={index}>
-                <ResourceCard resource={resource} />
+                <ResourceCard resource={resource} review={resource.review} debate={resource.debate} />
                 {/* P0-6：每个资源卡下方挂协同可视化泳道图（spec §4.2） */}
                 {resource.pipeline && resource.pipeline.length > 0 && (
                   <AgentPipeline
@@ -212,24 +233,28 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
             </span>
             <button
               onClick={handleHint}
-              disabled={hintLoading}
+              disabled={hintLoading || hintComplete}
               className="flex items-center gap-1 text-xs px-2 py-1 rounded-md transition-colors"
               style={{
-                color: hints.length > 0 ? 'var(--agent-evaluate-ink)' : 'var(--color-text-muted)',
-                background: hints.length > 0 ? 'var(--color-tint-peach)' : 'transparent',
+                color: hintUnlocked ? 'var(--agent-evaluate-ink)' : 'var(--color-text-muted)',
+                background: hintUnlocked ? 'var(--color-tint-peach)' : 'transparent',
+                cursor: hintComplete ? 'default' : 'pointer',
+                opacity: hintComplete ? 0.7 : 1,
               }}
-              onMouseEnter={e => { if (!hints.length) e.currentTarget.style.background = 'var(--color-tint-peach)' }}
-              onMouseLeave={e => { if (!hints.length) e.currentTarget.style.background = 'transparent' }}
+              onMouseEnter={e => { if (!hintUnlocked) e.currentTarget.style.background = 'var(--color-tint-peach)' }}
+              onMouseLeave={e => { if (!hintUnlocked) e.currentTarget.style.background = 'transparent' }}
             >
               {hintLoading ? <Loader2 size={12} className="animate-spin" /> : <Lightbulb size={12} />}
-              {hints.length > 0 ? `提示 (${revealedCount}/${hints.length})` : '获取提示'}
+              {!hintUnlocked ? '获取提示'
+                : hintComplete ? `提示 (${hintList.length}/${maxHintLevel})`
+                : `下一层提示 (${hintList.length + 1}/${maxHintLevel})`}
             </button>
           </div>
         )}
 
-        {hints.length > 0 && revealedCount > 0 && (
+        {hintUnlocked && (
           <div className="mt-2 space-y-2">
-            {hints.slice(0, revealedCount).map((hint, i) => (
+            {hintList.map((hint, i) => (
               <div
                 key={i}
                 className="flex items-start gap-2 px-3 py-2 rounded-lg text-sm"
@@ -243,15 +268,10 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
                 <span>{hint}</span>
               </div>
             ))}
-            {revealedCount < hints.length && (
-              <button
-                onClick={() => setRevealedCount(prev => Math.min(prev + 1, hints.length))}
-                className="flex items-center gap-1 text-xs px-2 py-1 rounded-md"
-                style={{ color: 'var(--agent-evaluate-ink)' }}
-              >
-                <ChevronDown size={12} />
-                查看下一层提示
-              </button>
+            {hintRationale && (
+              <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+                {hintRationale}
+              </p>
             )}
           </div>
         )}

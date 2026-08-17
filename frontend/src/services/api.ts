@@ -87,8 +87,13 @@ export const chatAPI = {
   deleteSession: (sessionId: number) =>
     api.delete(`/chat/sessions/${sessionId}`),
 
-  getHint: (question: string) =>
-    api.post('/chat/hint', { question }),
+  // Batch 2.2：逐层解锁 —— level=1/2/3 按需取单层；mastery ∈ [0,1] 触发自适应
+  getHint: (question: string, options?: { level?: number; mastery?: number }) => {
+    const body: Record<string, unknown> = { question }
+    if (options?.level != null) body.level = options.level
+    if (options?.mastery != null) body.mastery = options.mastery
+    return api.post('/chat/hint', body)
+  },
 
   getInitialQuestions: () =>
     api.get('/chat/initial-questions'),

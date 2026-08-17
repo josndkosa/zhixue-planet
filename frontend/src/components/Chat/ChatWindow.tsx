@@ -3,6 +3,7 @@ import { Send, Loader2, Bot, Sparkles, CheckCircle } from 'lucide-react'
 import { useStore } from '../../store/useStore'
 import { chatAPI } from '../../services/api'
 import MessageBubble from './MessageBubble'
+import { getRecentMastery } from '../../utils/examHistory'
 
 interface PathData {
   title: string
@@ -23,6 +24,9 @@ export default function ChatWindow() {
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const { messages, isTyping, addMessage, updateMessageContent, setIsTyping, currentSessionId, setCurrentSessionId } = useStore()
+  // Batch 2.2 接线：最近一次考试的 mastery（0-1）；无考试历史为 null
+  const userId = useStore((s) => s.userId)
+  const mastery = getRecentMastery(userId)
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -185,7 +189,7 @@ export default function ChatWindow() {
 
         {messages.map((msg, i) => (
           <div key={msg.id} className={i === messages.length - 1 ? 'chat-msg-enter' : ''}>
-            <MessageBubble message={msg} />
+            <MessageBubble message={msg} mastery={mastery ?? undefined} />
           </div>
         ))}
 

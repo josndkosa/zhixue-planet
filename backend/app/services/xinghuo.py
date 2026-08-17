@@ -14,6 +14,10 @@ class Message(BaseModel):
     content: str
 
 
+class ConfigError(Exception):
+    """LLM 服务配置错误（如缺少 API key），禁止静默降级为模板文案"""
+
+
 # DeepSeek API endpoint (OpenAI 兼容)
 DEEPSEEK_API_URL = "https://api.deepseek.com/v1/chat/completions"
 
@@ -24,6 +28,13 @@ class XinghuoService:
     def __init__(self):
         self.api_key = DEEPSEEK_API_KEY
         self.model = DEEPSEEK_MODEL
+        # 最近一次调用是否走了 fallback 降级（供 agent 层识别"假成功"）
+        self._last_was_fallback = False
+
+    @staticmethod
+    def is_fallback_response(text: str) -> bool:
+        """检测 LLM 输出是否为降级模板文案（含"AI服务暂未配置"标志）"""
+        return "AI服务暂未配置" in (text or "")
 
     def _get_headers(self) -> dict:
         return {
@@ -32,7 +43,11 @@ class XinghuoService:
         }
 
     def _fallback_response(self, messages: list[Message]) -> str:
-        """API不可用时的智能降级回复"""
+        """API不可用时的智能降级回复（仅 401/403 等"已配置但失效"场景）
+
+        调用后置 _last_was_fallback=True，供上层用 is_fallback_response 识别。
+        """
+        self._last_was_fallback = True
         last_msg = messages[-1].content.lower() if messages else ""
         user_msg = messages[-1].content if messages else ""
 
@@ -114,6 +129,10 @@ class XinghuoService:
         if model is None:
             model = self.model
 
+        # 缺 key（或仅含空白）直接抛 ConfigError，不静默降级为模板文案（防"假成功"）
+        if not self.api_key or not self.api_key.strip():
+            raise ConfigError("LLM API key not configured")
+
         headers = self._get_headers()
 
         data = {
@@ -130,6 +149,8 @@ class XinghuoService:
                 async with session.post(DEEPSEEK_API_URL, headers=headers, json=data) as response:
                     if response.status == 200:
                         result = await response.json()
+                        # 正常返回前重置 fallback 标志
+                        self._last_was_fallback = False
                         return result.get("choices", [{}])[0].get("message", {}).get("content", "")
                     else:
                         error = await response.text()
@@ -137,6 +158,7 @@ class XinghuoService:
         except Exception as e:
             err_str = str(e)
             if any(k in err_str for k in ["401", "403", "invalid_api_key", "authentication"]):
+                # 已配置但 key 失效：向后兼容降级，且标记 fallback 供上层识别
                 return self._fallback_response(messages)
             raise
 
@@ -150,6 +172,10 @@ class XinghuoService:
         """流式对话"""
         if model is None:
             model = self.model
+
+        # 缺 key 直接抛 ConfigError（config_error 统一走非流式路径）
+        if not self.api_key or not self.api_key.strip():
+            raise ConfigError("LLM API key not configured")
 
         headers = self._get_headers()
 

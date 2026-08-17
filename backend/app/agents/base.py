@@ -2,7 +2,7 @@
 import json
 from abc import ABC, abstractmethod
 from typing import Any, Optional
-from app.services.xinghuo import XinghuoService, Message
+from app.services.xinghuo import XinghuoService, ConfigError, Message
 
 
 class BaseAgent(ABC):
@@ -24,7 +24,12 @@ class BaseAgent(ABC):
 请根据你的角色和专业知识来回答问题和处理任务。"""
 
     async def _call_llm(self, user_message: str, system_prompt: Optional[str] = None) -> str:
-        """调用大模型"""
+        """调用大模型
+
+        LLM 服务未配置时（ConfigError）原样向上抛出，由调用方决定降级策略
+        （如 ResourceAgent.process 转为 config_error 状态），
+        绝不在这里静默吞掉并返回假模板文案。
+        """
         messages = []
         if system_prompt:
             messages.append(Message(role="system", content=system_prompt))
@@ -32,7 +37,11 @@ class BaseAgent(ABC):
             messages.append(Message(role="system", content=self._build_system_prompt()))
         messages.append(Message(role="user", content=user_message))
 
-        return await self.xinghuo.chat_completion(messages)
+        try:
+            return await self.xinghuo.chat_completion(messages)
+        except ConfigError:
+            # 错误传播：上层（process）负责把 ConfigError 转成 config_error 状态
+            raise
 
     async def _call_llm_stream(self, user_message: str, system_prompt: Optional[str] = None):
         """流式调用大模型"""

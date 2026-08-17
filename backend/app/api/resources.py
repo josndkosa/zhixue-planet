@@ -50,6 +50,14 @@ async def generate_resource(
         "adapt_mode": request.adapt_mode,  # P0-5 透传
     })
 
+    # 配置错误：明确返回 config_error（前端据此渲染友好提示），不保存空资源
+    if result.get("status") == "config_error":
+        return {
+            "status": "config_error",
+            "message": result.get("message", "LLM 服务未配置，请联系管理员"),
+            "content": "",
+        }
+
     content = result.get("content", "")
     ok_out, _ = check(content)
     if not ok_out:

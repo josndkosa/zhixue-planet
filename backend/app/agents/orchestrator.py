@@ -250,6 +250,16 @@ class AgentOrchestrator:
             f"生成{self._get_resource_type_name(resource_type)}：{message[:40]}",
         )
 
+        # 配置错误（缺 key / key 失效）：直接透传 config_error 给前端，
+        # 不再走辩论+审核，避免把模板文案当"生成成功"
+        if result.get("status") == "config_error":
+            return {
+                "type": "config_error",
+                "agent": "resource",
+                "response": result.get("message", "LLM 服务未配置，请联系管理员"),
+                "data": result,
+            }
+
         # 辩论环节（P0-2）：高风险类型先质疑再答辩，然后才终审
         debate = None
         if (resource_type in DEBATE_TYPES
@@ -536,6 +546,11 @@ class AgentOrchestrator:
             return "document"
         elif any(word in message for word in ["思维导图", "脑图", "关系图"]):
             return "mind_map"
+        # Batch 1.2：quiz 分阶测试题——必须在 exercises 之前判断，
+        # 否则"分阶测试"含"测试"会被 exercises 关键词（题目/练习/试题/测试）抢走；
+        # "测试"单独出现仍走 exercises（不进本分支）
+        elif any(word in message for word in ["分阶", "分阶测试", "出题", "测验", "quiz"]):
+            return "quiz"
         elif any(word in message for word in ["题目", "练习", "试题", "测试"]):
             return "exercises"
         elif any(word in message for word in ["阅读", "资料", "文献", "参考"]):
@@ -546,6 +561,8 @@ class AgentOrchestrator:
             return "video_script"
         elif any(word in message for word in ["代码", "编程", "案例", "实践"]):
             return "code_case"
+        elif any(word in message for word in ["实操", "操作指南", "上手", "教程", "怎么做", "step by step"]):
+            return "lab_guide"
         else:
             return "document"  # 默认生成文档
 
@@ -558,7 +575,9 @@ class AgentOrchestrator:
             "reading_material": "拓展阅读材料",
             "video_script": "教学视频脚本",
             "code_case": "代码实操案例",
-            "html_animation": "HTML5 教学动画"
+            "html_animation": "HTML5 教学动画",
+            "lab_guide": "实操指南",
+            "quiz": "分阶测试题"
         }
         return names.get(resource_type, "学习资源")
 

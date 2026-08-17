@@ -70,7 +70,10 @@ export default function ExamPage() {
   const [answers, setAnswers] = useState<Record<string, unknown>>({})
   const [showAnswer, setShowAnswer] = useState(false)
   const [shortAnswerInput, setShortAnswerInput] = useState('')
-  const [postureScore, setPostureScore] = useState<number>(80)
+  const [postureScore, setPostureScore] = useState<number>(0)
+  const [postureAvailable, setPostureAvailable] = useState(false)
+  const [postureError, setPostureError] = useState<string | null>(null)
+  const [postureStartFailed, setPostureStartFailed] = useState(false)
   const [fetchingPosture, setFetchingPosture] = useState(false)
   const [decisions, setDecisions] = useState<AdaptiveDecision[]>([])
   const [generating, setGenerating] = useState<string | null>(null)
@@ -135,8 +138,14 @@ export default function ExamPage() {
     setShowAnswer(false)
     setShortAnswerInput('')
     setPhase('quiz')
-    // 通知坐姿检测脚本启动摄像头
-    fetch(`${EXAM_POSTURE_API}/start`).catch(() => {})
+    // 通知坐姿检测脚本启动摄像头（失败时同步提示，不假装已启动）
+    setPostureStartFailed(false)
+    fetch(`${EXAM_POSTURE_API}/start`)
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (data && data.ok === false) setPostureStartFailed(true)
+      })
+      .catch(() => {})
   }
 
   const submitAnswer = (value: unknown) => {
@@ -158,25 +167,37 @@ export default function ExamPage() {
 
   const finishExam = async () => {
     setFetchingPosture(true)
-    let pScore = 80
+    let pScore = 0
+    let available = false
+    let err: string | null = null
     try {
       const res = await fetch(`${EXAM_POSTURE_API}/score`)
       if (res.ok) {
         const data = await res.json()
-        pScore = data.score ?? 80
+        // 仅 available=true 时 score 可信；否则视为坐姿检测不可用，绝不 fallback 假分
+        available = data?.available === true && typeof data?.score === 'number'
+        if (available) {
+          pScore = data.score
+        } else {
+          err = data?.error || 'camera_not_started'
+        }
+      } else {
+        err = 'posture_service_unavailable'
       }
     } catch {
-      // 坐姿检测未运行，使用默认分
+      err = 'posture_service_unavailable'
     }
     setPostureScore(pScore)
-    saveResult(pScore)
+    setPostureAvailable(available)
+    setPostureError(err)
+    saveResult(pScore, available)
     setFetchingPosture(false)
     setPhase('result')
     // 通知坐姿检测脚本关闭摄像头
     fetch(`${EXAM_POSTURE_API}/stop`).catch(() => {})
   }
 
-  const saveResult = (pScore: number) => {
+  const saveResult = (pScore: number, postureAvailable: boolean) => {
     const dimScores: Record<string, { correct: number; total: number }> = {}
     questions.forEach(q => {
       if (!dimScores[q.dimension]) dimScores[q.dimension] = { correct: 0, total: 0 }
@@ -185,7 +206,11 @@ export default function ExamPage() {
     })
     const correctCount = Object.values(dimScores).reduce((s, d) => s + d.correct, 0)
     const examScore = questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0
-    const compositeScore = Math.round(examScore * 0.7 + pScore * 0.3)
+    // 坐姿不可用：综合分 = 考试分（不乘 70%+30%），记录 posture 记为 0（诚实，不写假分）
+    const compositeScore = postureAvailable
+      ? Math.round(examScore * 0.7 + pScore * 0.3)
+      : examScore
+    const recordedPosture = postureAvailable ? pScore : 0
 
     const recordId = Date.now().toString()
     const now = Date.now()
@@ -198,7 +223,7 @@ export default function ExamPage() {
       totalQuestions: questions.length,
       correctCount,
       examScore,
-      postureScore: pScore,
+      postureScore: recordedPosture,
       compositeScore,
       dimensionScores: dimScores,
     })
@@ -212,7 +237,7 @@ export default function ExamPage() {
       total_questions: questions.length,
       correct_count: correctCount,
       exam_score: examScore,
-      posture_score: pScore,
+      posture_score: recordedPosture,
       composite_score: compositeScore,
       dimension_scores: dimScores,
     }).catch(() => {})
@@ -234,10 +259,19 @@ export default function ExamPage() {
         topic,
         { adapt_mode: action }
       )
-      setGenerated((prev) => ({
-        ...prev,
-        [`${topic}:${action}`]: res.data?.content || '（生成失败）',
-      }))
+      const d = res.data
+      if (d?.status === 'config_error') {
+        // 缺 key：明确提示，而不是"生成成功"的伪成功
+        setGenerated((prev) => ({
+          ...prev,
+          [`${topic}:${action}`]: d.message || '（LLM 服务未配置，请联系管理员）',
+        }))
+      } else {
+        setGenerated((prev) => ({
+          ...prev,
+          [`${topic}:${action}`]: d?.content || '（生成失败）',
+        }))
+      }
     } catch {
       setGenerated((prev) => ({
         ...prev,
@@ -257,12 +291,22 @@ export default function ExamPage() {
     setAnswers({})
     setShowAnswer(false)
     setShortAnswerInput('')
+    setPostureStartFailed(false)
   }
 
   // 计算结果
   const correctCount = questions.filter(q => isCorrect(q, answers[q.id])).length
   const examScore = questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0
-  const compositeScore = Math.round(examScore * 0.7 + postureScore * 0.3)
+  // 坐姿不可用时综合分 = 考试分（不乘 70%+30%）
+  const compositeScore = postureAvailable
+    ? Math.round(examScore * 0.7 + postureScore * 0.3)
+    : examScore
+
+  const postureErrorText =
+    postureError === 'camera_not_started' ? '摄像头未启动'
+    : postureError === 'camera_open_failed' ? '摄像头打开失败'
+    : postureError === 'posture_service_unavailable' ? '坐姿检测服务未连接'
+    : (postureError || '坐姿检测不可用')
 
   const dimensionScores: Record<string, { correct: number; total: number }> = {}
   questions.forEach(q => {
@@ -369,12 +413,21 @@ export default function ExamPage() {
       {phase === 'quiz' && currentQ && (
         <div className="animate-fade-in">
           {/* 坐姿检测提示 */}
-          <div className="mb-4 p-3 rounded-lg flex items-center gap-3" style={{ background: 'var(--color-tint-sky)', border: '1px solid var(--color-border)' }}>
-            <Camera size={18} style={{ color: 'var(--color-primary)' }} />
-            <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-              摄像头已启动，答题过程中请保持端正坐姿，结束后自动评分
-            </p>
-          </div>
+          {postureStartFailed ? (
+            <div className="mb-4 p-3 rounded-lg flex items-center gap-3" style={{ background: 'var(--color-tint-peach)', border: '1px solid var(--color-border)' }}>
+              <Camera size={18} style={{ color: 'var(--color-warning-text)' }} />
+              <p className="text-xs" style={{ color: 'var(--color-warning-text)' }}>
+                坐姿检测不可用（摄像头打开失败），本次考试坐姿分将不计入综合分
+              </p>
+            </div>
+          ) : (
+            <div className="mb-4 p-3 rounded-lg flex items-center gap-3" style={{ background: 'var(--color-tint-sky)', border: '1px solid var(--color-border)' }}>
+              <Camera size={18} style={{ color: 'var(--color-primary)' }} />
+              <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
+                摄像头已启动，答题过程中请保持端正坐姿，结束后自动评分
+              </p>
+            </div>
+          )}
 
           <div className="mb-6">
             <div className="flex items-center justify-between mb-2">
@@ -520,22 +573,39 @@ export default function ExamPage() {
             </div>
             <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--color-text)' }}>综合得分：{compositeScore} 分</h1>
             <p style={{ color: 'var(--color-text-secondary)' }}>
-              考试 {examScore} 分 × 70% + 坐姿 {postureScore} 分 × 30%
+              {postureAvailable ? (
+                <>考试 {examScore} 分 × 70% + 坐姿 {postureScore} 分 × 30%</>
+              ) : (
+                <>考试 {examScore} 分（坐姿检测不可用，未计入综合分）</>
+              )}
             </p>
           </div>
 
           <div ref={resultScoresRef} className="grid grid-cols-3 gap-3 mb-6">
             {[
               { label: '考试得分', value: examScore, color: 'var(--color-primary)' },
-              { label: '坐姿得分', value: postureScore, color: 'var(--color-primary)' },
+              { label: '坐姿得分', value: postureAvailable ? postureScore : null, color: 'var(--color-primary)' },
               { label: '综合得分', value: compositeScore, color: compositeScore >= 60 ? 'var(--color-success)' : 'var(--color-danger)' },
             ].map(s => (
               <div key={s.label} className="card-lift rounded-xl border p-4 text-center" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>
                 <p className="text-xs mb-1" style={{ color: 'var(--color-text-muted)' }}>{s.label}</p>
-                <p className="text-2xl font-bold count-num" style={{ color: s.color }} data-target={s.value}>{s.value}</p>
+                {s.value === null ? (
+                  <p className="text-2xl font-bold" style={{ color: 'var(--color-text-muted)' }}>N/A</p>
+                ) : (
+                  <p className="text-2xl font-bold count-num" style={{ color: s.color }} data-target={s.value}>{s.value}</p>
+                )}
               </div>
             ))}
           </div>
+
+          {!postureAvailable && (
+            <div className="mb-6 p-3 rounded-lg flex items-center gap-2" style={{ background: 'var(--color-tint-peach)', border: '1px solid var(--color-border)' }}>
+              <AlertCircle size={16} style={{ color: 'var(--color-warning-text)' }} />
+              <p className="text-xs" style={{ color: 'var(--color-warning-text)' }}>
+                坐姿检测不可用（{postureErrorText}），坐姿得分显示 N/A，未计入综合分。
+              </p>
+            </div>
+          )}
 
           {radarData.length >= 3 && (
             <div className="rounded-xl border p-6 mb-6" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>

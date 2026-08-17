@@ -26,7 +26,7 @@ import { useStore } from './store/useStore'
 import { authAPI } from './services/api'
 import ErrorBoundary from './components/Common/ErrorBoundary'
 
-const STANDALONE_PATHS = ['/', '/login', '/register', '/forgot-password']
+const STANDALONE_PATHS = ['/', '/login', '/register', '/forgot-password', '/entrance-test']
 const ADMIN_PREFIX = '/admin'
 
 function RequireAuth({ children }: { children: ReactNode }) {
