@@ -198,6 +198,10 @@ async def update_progress(
     path.steps = steps
     path.status = "completed" if path.progress >= 100 else "active"
 
+    # 修复：不 commit 的话切页面回来 get_path 拿回旧 steps（脏数据被 session close 回滚）
+    await db.commit()
+    await db.refresh(path)
+
     return {"path_id": path.id, "progress": path.progress, "status": path.status, "steps": steps}
 
 
