@@ -1,6 +1,6 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, Fragment } from 'react'
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts'
-import { BookOpen, CheckCircle2, XCircle, ChevronRight, RotateCcw, ClipboardCheck, Trophy, AlertCircle, Camera, Sparkles, Loader2, Lightbulb, Zap } from 'lucide-react'
+import { BookOpen, CheckCircle2, XCircle, ChevronRight, RotateCcw, ClipboardCheck, Trophy, AlertCircle, Camera, Sparkles, Loader2, Lightbulb, Zap, ListChecks } from 'lucide-react'
 import allQuestions from '../data/exam-questions.json'
 import { saveExamRecord } from '../utils/examHistory'
 import { getCourseColor } from '../utils/courseColors'
@@ -651,50 +651,90 @@ export default function ExamPage() {
               ) : (
                 <div className="space-y-3">
                   {decisions.map((d) => {
-                    const badge =
+                    const style =
                       d.action === 'degrade'
-                        ? { label: '建议降维', bg: 'var(--color-tint-rose)', fg: 'var(--color-danger-text)' }
+                        ? {
+                            label: '建议降维',
+                            icon: 'lightbulb',
+                            bg: 'var(--color-tint-rose)',
+                            border: 'var(--color-danger)',
+                            fg: 'var(--color-danger-text)',
+                            btnBg: 'var(--color-danger)',
+                            btnFg: '#fff',
+                          }
                         : d.action === 'advance'
-                        ? { label: '建议进阶', bg: 'var(--color-tint-mint)', fg: 'var(--color-success-text)' }
-                        : { label: '巩固', bg: 'var(--color-tint-peach)', fg: 'var(--color-warning-text)' }
+                        ? {
+                            label: '建议进阶',
+                            icon: 'zap',
+                            bg: 'var(--color-tint-mint)',
+                            border: 'var(--color-success)',
+                            fg: 'var(--color-success-text)',
+                            btnBg: 'var(--color-success)',
+                            btnFg: '#fff',
+                          }
+                        : {
+                            label: '建议巩固',
+                            icon: 'list',
+                            bg: 'var(--color-tint-peach)',
+                            border: 'var(--color-warning)',
+                            fg: 'var(--color-warning-text)',
+                            btnBg: 'var(--color-warning)',
+                            btnFg: '#fff',
+                          }
+                    const IconComp =
+                      style.icon === 'lightbulb' ? Lightbulb : style.icon === 'zap' ? Zap : ListChecks
                     const key = `${d.topic}:${d.action === 'advance' ? 'advance' : 'degrade'}`
                     const content = generated[key]
                     return (
-                      <div key={d.topic}>
-                        <div className="flex items-center gap-3 p-3 rounded-lg flex-wrap" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
-                          <span className="text-sm font-medium w-24 shrink-0" style={{ color: 'var(--color-text)' }}>{d.topic}</span>
-                          <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{Math.round(d.mastery * 100)}%</span>
-                          <span
-                            className="text-xs px-2 py-0.5 rounded-full font-medium"
-                            style={{ background: badge.bg, color: badge.fg }}
+                      <Fragment key={d.topic}>
+                        <div
+                          className="flex items-center gap-4 p-4 rounded-xl"
+                          style={{ background: style.bg, border: `2px solid ${style.border}` }}
+                        >
+                          <div
+                            className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
+                            style={{ background: style.btnBg, color: style.btnFg }}
                           >
-                            {badge.label}
-                          </span>
-                          <span className="text-xs flex-1 min-w-[120px]" style={{ color: 'var(--color-text-secondary)' }}>{d.rationale}</span>
+                            <IconComp size={22} />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 mb-1 flex-wrap">
+                              <span className="text-base font-semibold" style={{ color: 'var(--color-text)' }}>
+                                {d.topic}
+                              </span>
+                              <span
+                                className="text-xs px-2 py-0.5 rounded-full font-medium"
+                                style={{ background: style.btnBg, color: style.btnFg }}
+                              >
+                                {style.label}
+                              </span>
+                              <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+                                掌握度 {Math.round(d.mastery * 100)}%
+                              </span>
+                            </div>
+                            <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
+                              {d.rationale}
+                            </p>
+                          </div>
                           {d.action !== 'consolidate' && (
                             <button
                               onClick={() => handleGenerateAdapt(d.topic, d.action as 'degrade' | 'advance')}
                               disabled={generating === key}
-                              className="text-xs px-3 py-1 rounded-lg flex items-center gap-1 disabled:opacity-40"
-                              style={{
-                                background: d.action === 'degrade' ? 'var(--color-danger-tint)' : 'var(--color-success-tint)',
-                                color: d.action === 'degrade' ? 'var(--color-danger-text)' : 'var(--color-success-text)',
-                              }}
+                              className="text-xs px-3 py-2 rounded-lg flex items-center gap-1.5 shrink-0 disabled:opacity-40 font-medium"
+                              style={{ background: style.btnBg, color: style.btnFg }}
                             >
                               {generating === key ? (
-                                <Loader2 size={12} className="animate-spin" />
-                              ) : d.action === 'degrade' ? (
-                                <Lightbulb size={12} />
+                                <Loader2 size={14} className="animate-spin" />
                               ) : (
-                                <Zap size={12} />
+                                <IconComp size={14} />
                               )}
                               {d.action === 'degrade' ? '生成降维版' : '生成进阶任务'}
                             </button>
                           )}
                         </div>
                         {content && (
-                          <div className="mt-2 p-4 rounded-lg" style={{ background: 'var(--color-tint-mint)' }}>
-                            <p className="text-xs font-medium mb-2" style={{ color: 'var(--color-success)' }}>
+                          <div className="mt-2 p-4 rounded-lg" style={{ background: 'var(--color-bg)', border: `1px solid ${style.border}` }}>
+                            <p className="text-xs font-medium mb-2" style={{ color: style.fg }}>
                               {d.action === 'degrade' ? '降维版' : '进阶任务'} · {d.topic}
                             </p>
                             <div className="text-sm whitespace-pre-wrap" style={{ color: 'var(--color-text)' }}>
@@ -702,7 +742,7 @@ export default function ExamPage() {
                             </div>
                           </div>
                         )}
-                      </div>
+                      </Fragment>
                     )
                   })}
                 </div>
