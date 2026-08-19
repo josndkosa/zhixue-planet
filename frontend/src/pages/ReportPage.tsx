@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Brain, Target, Route, Loader2, BookOpen, Layers, Clock, CheckCircle2, Sparkles, Lightbulb, Zap, ListChecks } from 'lucide-react'
+import { Brain, Target, Route, Loader2, BookOpen, Layers, Clock, CheckCircle2, Sparkles, Lightbulb, Zap, ListChecks, Circle, Wand2, ChevronDown, ChevronRight } from 'lucide-react'
 import BlindspotRadar from '../components/Report/BlindspotRadar'
 import DifficultyMatchChart, {
   type DifficultyRecord,
 } from '../components/Report/DifficultyMatchChart'
 import PathGraph, { type PathData } from '../components/Report/PathGraph'
 import { useStore } from '../store/useStore'
-import { learningAPI } from '../services/api'
+import { learningAPI, resourceAPI } from '../services/api'
 import { getExamHistory, type ExamRecord } from '../utils/examHistory'
 
 interface ReportStats {
@@ -29,6 +29,11 @@ export default function ReportPage() {
     completed_paths: 0,
     total_time: 0,
   })
+
+  // 学习路径知识点 AI 资源生成
+  const [generating, setGenerating] = useState<string | null>(null)
+  const [generated, setGenerated] = useState<Record<string, string>>({})
+  const [expandedPaths, setExpandedPaths] = useState<Set<number>>(new Set())
 
   useEffect(() => {
     if (!userId) {
