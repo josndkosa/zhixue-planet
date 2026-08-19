@@ -158,6 +158,25 @@ export default function ReportPage() {
   // 限制 3-5 条
   const finalSuggestions = suggestions.slice(0, 5)
 
+  const handleGenerateResource = async (pathId: number, stepId: string, topic: string) => {
+    if (!userId) return
+    const key = `${pathId}:${stepId}`
+    setGenerating(key)
+    try {
+      const res = await resourceAPI.generateResource(userId, 'document', topic)
+      const d = res.data
+      if (d?.status === 'config_error') {
+        setGenerated((prev) => ({ ...prev, [key]: d.message || '（LLM 服务未配置）' }))
+      } else {
+        setGenerated((prev) => ({ ...prev, [key]: d?.content || '（生成失败）' }))
+      }
+    } catch {
+      setGenerated((prev) => ({ ...prev, [key]: '（生成失败，请稍后重试）' }))
+    } finally {
+      setGenerating(null)
+    }
+  }
+
   return (
     <div className="p-6 max-w-6xl mx-auto">
       <h1 className="text-2xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>学情报告</h1>
