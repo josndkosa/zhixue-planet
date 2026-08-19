@@ -283,6 +283,7 @@ export default function ReportPage() {
                         return next
                       })
                     }}
+                    aria-expanded={isExpanded}
                     className="w-full p-3 flex items-center gap-3 text-left hover:opacity-80"
                   >
                     {isExpanded ? (
@@ -301,6 +302,86 @@ export default function ReportPage() {
                       ✓ {completedSteps}/{totalSteps}
                     </span>
                   </button>
+                  {isExpanded && (
+                    <div className="px-3 pb-3 space-y-2">
+                      {(path.steps || []).map((step, idx) => {
+                        const stepId = String(idx)
+                        const key = `${path.id}:${stepId}`
+                        const isLoading = generating === key
+                        const content = generated[key]
+                        const hasContent = content !== undefined
+                        return (
+                          <div
+                            key={stepId}
+                            className="rounded-lg"
+                            style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}
+                          >
+                            <div className="flex items-center gap-2 p-2.5">
+                              {step.completed ? (
+                                <CheckCircle2 size={16} className="shrink-0" style={{ color: 'var(--color-success)' }} />
+                              ) : (
+                                <Circle size={16} className="shrink-0" style={{ color: 'var(--color-text-muted)' }} />
+                              )}
+                              <span
+                                className="flex-1 text-sm"
+                                style={{
+                                  color: 'var(--color-text)',
+                                  textDecoration: step.completed ? 'line-through' : 'none',
+                                  opacity: step.completed ? 0.6 : 1,
+                                }}
+                              >
+                                {step.title}
+                              </span>
+                              <button
+                                onClick={() => handleGenerateResource(path.id, stepId, step.title)}
+                                disabled={isLoading || hasContent}
+                                aria-expanded={hasContent}
+                                className="text-xs px-2.5 py-1 rounded-md flex items-center gap-1 shrink-0 disabled:opacity-40"
+                                style={{
+                                  background: hasContent ? 'var(--color-tint-mint)' : 'var(--color-bg)',
+                                  color: hasContent ? 'var(--color-success)' : 'var(--color-primary)',
+                                  border: '1px solid var(--color-border)',
+                                }}
+                              >
+                                {isLoading ? (
+                                  <>
+                                    <Loader2 size={12} className="animate-spin" />
+                                    生成中
+                                  </>
+                                ) : hasContent ? (
+                                  <>
+                                    <CheckCircle2 size={12} />
+                                    已生成
+                                  </>
+                                ) : (
+                                  <>
+                                    <Wand2 size={12} />
+                                    AI 生成资源
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                            {hasContent && (
+                              <div className="px-3 pb-3 pt-1">
+                                <div
+                                  className="rounded-md p-3 text-sm whitespace-pre-wrap"
+                                  style={{
+                                    background: 'var(--color-bg)',
+                                    border: '1px solid var(--color-border)',
+                                    color: 'var(--color-text)',
+                                    maxHeight: '320px',
+                                    overflowY: 'auto',
+                                  }}
+                                >
+                                  {content}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
                 </div>
               )
             })}
