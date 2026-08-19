@@ -305,7 +305,7 @@ export default function ReportPage() {
                   {isExpanded && (
                     <div className="px-3 pb-3 space-y-2">
                       {(path.steps || []).map((step, idx) => {
-                        const stepId = String(idx)
+                        const stepId = step.id || String(idx)
                         const key = `${path.id}:${stepId}`
                         const isLoading = generating === key
                         const content = generated[key]

@@ -2,6 +2,7 @@ import { Route, Sparkles, CheckCircle2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 export interface PathStep {
+  id?: string
   title: string
   description?: string
   estimated_time?: number | string
