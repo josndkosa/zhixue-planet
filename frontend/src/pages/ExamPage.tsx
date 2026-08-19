@@ -79,6 +79,8 @@ export default function ExamPage() {
   const [generating, setGenerating] = useState<string | null>(null)
   const [generated, setGenerated] = useState<Record<string, string>>({})
   const resultScoresRef = useRef<HTMLDivElement>(null)
+  // 考试开始时间，用于 report 里"学习时长"统计
+  const examStartRef = useRef<number>(0)
 
   // Result 阶段 3 张大数字 count-up — §4.6（无 ScrollTrigger，phase 切换即触发）
   useGSAP(() => {
@@ -137,6 +139,7 @@ export default function ExamPage() {
     setAnswers({})
     setShowAnswer(false)
     setShortAnswerInput('')
+    examStartRef.current = Date.now()
     setPhase('quiz')
     // 通知坐姿检测脚本启动摄像头（失败时同步提示，不假装已启动）
     setPostureStartFailed(false)
@@ -227,6 +230,26 @@ export default function ExamPage() {
       compositeScore,
       dimensionScores: dimScores,
     })
+
+    // 同步一条 exam_completed 到后端 LearningRecord，让 ReportPage 的"考试次数"
+    // 能正确累加；duration 是答题用时（秒）。
+    const examDurationSec = examStartRef.current
+      ? Math.max(0, Math.floor((now - examStartRef.current) / 1000))
+      : 0
+    if (userId) {
+      learningAPI.recordExam({
+        action: 'exam_completed',
+        resource_type: 'exam',
+        resource_id: recordId,
+        duration: examDurationSec,
+        details: {
+          difficulty,
+          courses: selectedCourses,
+          exam_score: examScore,
+          composite_score: compositeScore,
+        },
+      }).catch(() => {})
+    }
 
     // 同步到后端
     examAPI.saveRecord({
