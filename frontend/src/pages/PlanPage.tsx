@@ -270,6 +270,15 @@ export default function PlanPage() {
                             已完成 ✓
                           </span>
                         )}
+                        {totalSteps > 0 && completedSteps > 0 && completedSteps < totalSteps && (
+                          <span
+                            className="text-xs px-2 py-0.5 rounded-full font-bold shrink-0"
+                            style={{ background: 'var(--color-tint-mint)', color: 'var(--color-success)', minWidth: '44px', textAlign: 'center' }}
+                            title={`已完成 ${completedSteps} / ${totalSteps} 步`}
+                          >
+                            ✓ {completedSteps}/{totalSteps}
+                          </span>
+                        )}
                       </div>
                       <span
                         className="text-xs px-2 py-0.5 rounded-full shrink-0"
