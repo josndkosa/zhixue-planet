@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Brain, Target, Route, Loader2, BookOpen, Layers, Clock, CheckCircle2, Sparkles, Lightbulb, Zap, ListChecks, Circle, Wand2, ChevronDown, ChevronRight } from 'lucide-react'
 import BlindspotRadar from '../components/Report/BlindspotRadar'
 import DifficultyMatchChart, {
@@ -235,6 +236,76 @@ export default function ReportPage() {
           学习路径规划图
         </h3>
         <PathGraph paths={paths} />
+      </div>
+
+      {/* 学习路径知识点 — AI 资源生成 */}
+      <div className="card p-6 mt-6">
+        <h3 className="text-base font-semibold mb-3 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
+          <Wand2 size={16} style={{ color: 'var(--color-primary)' }} />
+          学习路径知识点
+        </h3>
+
+        {paths.length === 0 ? (
+          <div className="text-center py-6">
+            <Route size={36} className="mx-auto mb-3 opacity-30" style={{ color: 'var(--color-text-muted)' }} />
+            <p className="text-sm mb-1" style={{ color: 'var(--color-text-secondary)' }}>
+              还没有学习路径
+            </p>
+            <p className="text-xs mb-4" style={{ color: 'var(--color-text-muted)' }}>
+              到「学习规划」页面生成一条，系统会按路径拆解知识点并提供 AI 资源生成
+            </p>
+            <Link
+              to="/plan"
+              className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-sm"
+            >
+              前往学习规划
+              <ChevronRight size={14} />
+            </Link>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {paths.map((path) => {
+              const isExpanded = expandedPaths.has(path.id)
+              const completedSteps = (path.steps || []).filter((s) => s.completed).length
+              const totalSteps = (path.steps || []).length
+              return (
+                <div
+                  key={path.id}
+                  className="rounded-lg overflow-hidden"
+                  style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}
+                >
+                  <button
+                    onClick={() => {
+                      setExpandedPaths((prev) => {
+                        const next = new Set(prev)
+                        if (next.has(path.id)) next.delete(path.id)
+                        else next.add(path.id)
+                        return next
+                      })
+                    }}
+                    className="w-full p-3 flex items-center gap-3 text-left hover:opacity-80"
+                  >
+                    {isExpanded ? (
+                      <ChevronDown size={16} style={{ color: 'var(--color-text-muted)' }} />
+                    ) : (
+                      <ChevronRight size={16} style={{ color: 'var(--color-text-muted)' }} />
+                    )}
+                    <span className="flex-1 text-sm font-medium truncate" style={{ color: 'var(--color-text)' }}>
+                      {path.title}
+                    </span>
+                    <span
+                      className="text-xs px-2 py-0.5 rounded-full shrink-0"
+                      style={{ background: 'var(--color-tint-lavender)', color: 'var(--color-primary)' }}
+                      title={`已完成 ${completedSteps} / ${totalSteps} 步`}
+                    >
+                      ✓ {completedSteps}/{totalSteps}
+                    </span>
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       {/* B5：下一步建议（数据驱动，3-5 条） */}
