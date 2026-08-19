@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Brain, Target, Route, Loader2, BookOpen, Layers, Clock, CheckCircle2, Sparkles, Lightbulb, Zap, ListChecks, Circle, Wand2, ChevronDown, ChevronRight } from 'lucide-react'
+import { Brain, Target, Route, Loader2, BookOpen, Layers, Clock, CheckCircle2, Sparkles, Lightbulb, Zap, ListChecks, Circle, Wand2, ChevronDown, ChevronRight, X } from 'lucide-react'
 import BlindspotRadar from '../components/Report/BlindspotRadar'
 import DifficultyMatchChart, {
   type DifficultyRecord,
@@ -363,6 +363,25 @@ export default function ReportPage() {
                             </div>
                             {hasContent && (
                               <div className="px-3 pb-3 pt-1">
+                                <div className="flex items-center justify-between mb-1">
+                                  <p className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
+                                    AI 生成内容
+                                  </p>
+                                  <button
+                                    onClick={() =>
+                                      setGenerated((prev) => {
+                                        const next = { ...prev }
+                                        delete next[key]
+                                        return next
+                                      })
+                                    }
+                                    className="text-xs flex items-center gap-1"
+                                    style={{ color: 'var(--color-text-muted)' }}
+                                  >
+                                    <X size={12} />
+                                    收起
+                                  </button>
+                                </div>
                                 <div
                                   role="region"
                                   aria-live="polite"
