@@ -689,7 +689,7 @@ export default function ExamPage() {
                       <Fragment key={d.topic}>
                         <div
                           className="flex items-center gap-4 p-4 rounded-xl"
-                          style={{ background: style.bg, border: `2px solid ${style.border}` }}
+                          style={{ background: style.bg, border: '1px solid var(--color-border)' }}
                         >
                           <div
                             className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
