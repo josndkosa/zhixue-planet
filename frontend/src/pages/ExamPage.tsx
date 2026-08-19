@@ -733,7 +733,7 @@ export default function ExamPage() {
                           )}
                         </div>
                         {content && (
-                          <div className="mt-2 p-4 rounded-lg" style={{ background: 'var(--color-bg)', border: `1px solid ${style.border}` }}>
+                          <div className="mt-2 p-4 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
                             <p className="text-xs font-medium mb-2" style={{ color: style.fg }}>
                               {d.action === 'degrade' ? '降维版' : '进阶任务'} · {d.topic}
                             </p>
