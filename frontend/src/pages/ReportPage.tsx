@@ -335,7 +335,7 @@ export default function ReportPage() {
                               <button
                                 onClick={() => handleGenerateResource(path.id, stepId, step.title)}
                                 disabled={isLoading || hasContent}
-                                aria-expanded={hasContent}
+                                aria-busy={isLoading}
                                 className="text-xs px-2.5 py-1 rounded-md flex items-center gap-1 shrink-0 disabled:opacity-40"
                                 style={{
                                   background: hasContent ? 'var(--color-tint-mint)' : 'var(--color-bg)',
@@ -364,6 +364,8 @@ export default function ReportPage() {
                             {hasContent && (
                               <div className="px-3 pb-3 pt-1">
                                 <div
+                                  role="region"
+                                  aria-live="polite"
                                   className="rounded-md p-3 text-sm whitespace-pre-wrap"
                                   style={{
                                     background: 'var(--color-bg)',
