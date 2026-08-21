@@ -189,7 +189,24 @@ export const learningAPI = {
     api.get(`/learning/report/${userId}`),
 
   evaluate: () =>
-    api.post('/learning/report/evaluate')
+    api.post('/learning/report/evaluate'),
+
+  // 上报一条学习行为：lesson_view 走 LessonDetail 离开时调用，duration=秒
+  recordTime: (data: {
+    action: 'lesson_view'
+    resource_type: string
+    resource_id: string
+    duration: number
+  }) => api.post('/learning/record', data),
+
+  // 上报考试完成：ExamPage 出成绩时调用，duration=答题用时（秒）
+  recordExam: (data: {
+    action: 'exam_completed'
+    resource_type: string
+    resource_id: string
+    duration: number
+    details?: Record<string, unknown>
+  }) => api.post('/learning/record', data),
 }
 
 // 考试记录API

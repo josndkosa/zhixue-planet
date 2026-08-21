@@ -44,6 +44,46 @@ class ProgressUpdateRequest(BaseModel):
     completed: bool
 
 
+class LearningRecordCreate(BaseModel):
+    """前端学习/考试行为上报"""
+    action: str  # 'lesson_view' | 'exam_completed'
+    resource_type: Optional[str] = None
+    resource_id: Optional[str] = None
+    duration: Optional[int] = None
+    details: Optional[dict] = None
+
+
+@router.post("/record")
+async def create_learning_record(
+    data: LearningRecordCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """上报一条学习/考试行为记录。
+    - lesson_view: 进入课程详情页停留结束时上报，duration 为停留秒数
+    - exam_completed: 考试完成时上报，duration 为答题用时
+    报告会按此表聚合考试次数和学习时长。"""
+    rid = None
+    if data.resource_id:
+        try:
+            head = data.resource_id.split("-")[0]
+            rid = int(head) if head.isdigit() else None
+        except (ValueError, AttributeError):
+            rid = None
+
+    record = LearningRecord(
+        user_id=current_user.id,
+        action=data.action,
+        resource_type=data.resource_type,
+        resource_id=rid,
+        duration=data.duration,
+        details=data.details,
+    )
+    db.add(record)
+    await db.commit()
+    return {"ok": True, "id": record.id}
+
+
 @router.get("/path/{user_id}")
 async def get_learning_path(
     user_id: int,
@@ -292,10 +332,13 @@ async def get_learning_report(
     paths = result.scalars().all()
     completed_paths = sum(1 for p in paths if p.status == "completed")
 
+    # 考试次数 = exam_completed 记录数；学习时长 = 所有记录 duration 之和
+    exam_count = sum(1 for r in records if r.action == "exam_completed")
+
     return {
         "user_id": current_user.id,
         "report": {
-            "total_records": len(records),
+            "total_records": exam_count,
             "total_resources": len(resources),
             "total_paths": len(paths),
             "completed_paths": completed_paths,

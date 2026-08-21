@@ -7,6 +7,7 @@ import { oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism'
 import { ArrowLeft, Globe, Clock, FileText, Video, ChevronLeft, ChevronRight } from 'lucide-react'
 import { getLesson } from '../data/learning'
 import { addLearningTime, addLearningRecord } from '../utils/learningTime'
+import { learningAPI } from '../services/api'
 import { useStore } from '../store/useStore'
 
 const levelBadgeColors: Record<string, { bg: string; text: string }> = {
@@ -61,7 +62,18 @@ export default function LessonDetail() {
       const elapsed = document.hidden
         ? 0
         : Math.floor((Date.now() - lastVisibleRef.current) / 1000)
-      addLearningTime(userId, lesson.id, accumulatedRef.current + elapsed)
+      const totalSec = accumulatedRef.current + elapsed
+      addLearningTime(userId, lesson.id, totalSec)
+      // 同步到后端，让 ReportPage 的"学习时长"能跨设备 / 跨账号累加。
+      // 未登录时 userId 为 null，后端会拒绝；本地保留记录就行。
+      if (userId && totalSec > 0) {
+        learningAPI.recordTime({
+          action: 'lesson_view',
+          resource_type: 'lesson',
+          resource_id: lesson.id,
+          duration: totalSec,
+        }).catch(() => {})
+      }
     }
   }, [lesson.id])
 
