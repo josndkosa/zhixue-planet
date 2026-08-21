@@ -16,7 +16,7 @@ from app.services.knowledge_base import kb
 
 # P0-2 辩论触发范围：仅高风险类型（事实/步骤内容）走"生成→质疑→答辩→裁决"
 # mind_map / html_animation / exercises 不触发辩论（结构化内容风险低）
-DEBATE_TYPES = {"document", "code_case", "reading_material"}
+DEBATE_TYPES = {"document", "code_case", "reading_material", "quiz"}
 
 
 class AgentOrchestrator:
