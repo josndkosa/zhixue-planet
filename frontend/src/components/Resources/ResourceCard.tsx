@@ -210,7 +210,7 @@ function SourceBadge({
       {badges.map((badge, i) => (
         <span
           key={i}
-          className={`text-[10px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${badgeClass[badge.color] || 'status-info'}`}
+          className={`text-[12px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${badgeClass[badge.color] || 'status-info'}`}
         >
           {badge.text}
         </span>
@@ -276,7 +276,7 @@ function QuizDifficultyBadges() {
       {tiers.map((tier) => (
         <span
           key={tier.label}
-          className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap ${tier.cls}`}
+          className={`text-[12px] px-1.5 py-0.5 rounded-full font-medium whitespace-nowrap ${tier.cls}`}
         >
           {tier.label}
         </span>
@@ -298,7 +298,7 @@ function DifficultyIndicator({ difficulty }: { difficulty: 'easy' | 'medium' | '
   }
   return (
     <span
-      className={`text-[10px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${badgeClass[badge.color] || 'status-info'}`}
+      className={`text-[12px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap ${badgeClass[badge.color] || 'status-info'}`}
     >
       难度：{badge.text}
     </span>
@@ -383,7 +383,7 @@ export default function ResourceCard({ resource, compact = false, initialExpande
                     e.stopPropagation()
                     setShowChallenges(v => !v)
                   }}
-                  className="flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full whitespace-nowrap transition-colors"
+                  className="flex items-center gap-1 text-sm font-medium px-2.5 py-1 rounded-full whitespace-nowrap transition-colors"
                   style={{
                     background: showChallenges ? 'var(--color-bg-secondary)' : 'transparent',
                     color: 'var(--color-text-secondary)',
