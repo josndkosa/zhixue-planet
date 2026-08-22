@@ -158,3 +158,7 @@ const [showChallenges, setShowChallenges] = useState(false)
 - ✅ 质疑列表在 ResourceCard 折叠后重展开时，保留 showChallenges 状态
 - ✅ tsc 通过
 - ✅ 其他 ResourceCard 行为（quiz 难度档位、新窗口打开、下载）不变
+
+## 9. 修订记录
+
+- **2026-08-22**：实测后用户反馈 §3.2 视觉布局不够明显（折叠入口文字色 muted，视觉权重远低于彩色徽章）。改用 **方案 D**——折叠入口放到徽章行右侧胶囊按钮，与徽章视觉一体化；SourceBadge 退回为只读信息徽章（移除 onClick/cursor-pointer）；质疑面板不再嵌套折叠（移除 CollapsibleChallenges 内层 expanded state，按下右侧按钮直接显示质疑列表）。本节 (§3.2/§3.5/§8) 作废，参见对应 commit。

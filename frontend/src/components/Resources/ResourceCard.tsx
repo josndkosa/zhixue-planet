@@ -180,17 +180,17 @@ function renderContent(resource: Resource) {
   )
 }
 
-// Batch 2.1：终审/辩论溯源徽章（Batch 2.3 起移入统一徽章行，仅展开时显示；组件本身未改）。
+// Batch 2.1：终审/辩论溯源徽章（Batch 2.3 起移入统一徽章行，仅展开时显示）。
 // 终审通过 → 绿「✓ 通过终审」；终审打回 → 红「✗ 打回修改」；
-// 存在质疑记录 → 橙「经 X 轮交叉验证 · 修正 Y 处」。有质疑时点击徽章展开详情。
+// 存在质疑记录 → 橙「经 X 轮交叉验证 · 修正 Y 处」。
+// 2026-08-22：D 方案修订后，SourceBadge 退回为只读信息徽章——质疑详情入口
+// 改由徽章行右侧「N 条质疑」按钮承担（见 ResourceCard 渲染处）。
 function SourceBadge({
   review,
   debate,
-  onExpand,
 }: {
   review: any
   debate: any
-  onExpand: () => void
 }) {
   const badges: BadgeInfo[] = []
   const reviewBadge = getReviewBadge(review)
@@ -199,7 +199,6 @@ function SourceBadge({
   if (debateBadge) badges.push(debateBadge)
   if (badges.length === 0) return null
 
-  const challengeCount = Array.isArray(debate?.challenges) ? debate.challenges.length : 0
   const badgeClass: Record<string, string> = {
     success: 'status-ok',
     danger: 'status-danger',
@@ -207,14 +206,7 @@ function SourceBadge({
   }
 
   return (
-    <div
-      className="flex items-center gap-1.5 flex-wrap cursor-pointer"
-      title={challengeCount > 0 ? '点击查看质疑详情' : undefined}
-      onClick={(e) => {
-        e.stopPropagation()
-        if (challengeCount > 0) onExpand()
-      }}
-    >
+    <div className="flex items-center gap-1.5 flex-wrap">
       {badges.map((badge, i) => (
         <span
           key={i}
@@ -226,6 +218,10 @@ function SourceBadge({
     </div>
   )
 }
+
+// 2026-08-22 D 方案修订：质疑详情面板去除嵌套折叠结构，直接渲染 ChallengeDetails。
+// 入口（徽章行右侧「N 条质疑」按钮）由 ResourceCard 渲染处承担。
+// 保留 ChallengeDetails 作为质疑卡片的纯渲染组件，可复用。
 
 // Batch 2.1：质疑/挑战详情（点击徽章展开后、正文渲染前展示），每条一行紧凑卡片
 function ChallengeDetails({ challenges }: { challenges: { risk: string; quote: string; issue: string }[] }) {
@@ -311,6 +307,9 @@ function DifficultyIndicator({ difficulty }: { difficulty: 'easy' | 'medium' | '
 
 export default function ResourceCard({ resource, compact = false, initialExpanded = false, review, debate }: ResourceCardProps) {
   const [expanded, setExpanded] = useState(initialExpanded)
+  // 2026-08-22：质疑详情改为徽章点击后展开的可折叠面板，与 ResourceCard 整体 expanded 解耦
+  // 用户折叠 ResourceCard 再展开后，质疑面板状态保留
+  const [showChallenges, setShowChallenges] = useState(false)
   const Icon = resourceIcons[resource.type] || FileText
   const { color, tint } = resourceColors[resource.type] || resourceColors.document
   // Batch 2.1：顶层 prop 优先，回落 resource 内嵌字段；低风险类型 debate 为 undefined → 无徽章
@@ -367,17 +366,39 @@ export default function ResourceCard({ resource, compact = false, initialExpande
 
       {expanded && (
         <div className="px-4 pb-4 border-t border-[var(--color-border)]">
-          {/* Batch 2.3：统一徽章行（仅展开时显示）——辩论溯源徽章 + quiz 三档 + 难度档位 */}
+          {/* Batch 2.3 + 2026-08-22 D 方案：统一徽章行（仅展开时显示）——
+              左侧徽章（辩论溯源 + quiz 三档 + 难度档位），右侧质疑入口胶囊按钮（仅 challengeCount>0 时出现） */}
           {(showBadges || resource.type === 'quiz' || resource.metadata?.difficulty) && (
-            <div className="flex items-center gap-2 flex-wrap mt-3">
-              {showBadges && (
-                <SourceBadge review={reviewData} debate={debateData} onExpand={() => setExpanded(true)} />
+            <div className="flex items-center justify-between gap-2 flex-wrap mt-3">
+              <div className="flex items-center gap-2 flex-wrap">
+                {showBadges && (
+                  <SourceBadge review={reviewData} debate={debateData} />
+                )}
+                {resource.type === 'quiz' && <QuizDifficultyBadges />}
+                {resource.metadata?.difficulty && <DifficultyIndicator difficulty={resource.metadata.difficulty} />}
+              </div>
+              {challengeCount > 0 && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setShowChallenges(v => !v)
+                  }}
+                  className="flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full whitespace-nowrap transition-colors"
+                  style={{
+                    background: showChallenges ? 'var(--color-bg-secondary)' : 'transparent',
+                    color: 'var(--color-text-secondary)',
+                    border: '1px solid var(--color-border)',
+                  }}
+                  aria-expanded={showChallenges}
+                  aria-label={`${showChallenges ? '收起' : '展开'} ${challengeCount} 条质疑详情`}
+                >
+                  {showChallenges ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                  {showChallenges ? '收起质疑' : `${challengeCount} 条质疑`}
+                </button>
               )}
-              {resource.type === 'quiz' && <QuizDifficultyBadges />}
-              {resource.metadata?.difficulty && <DifficultyIndicator difficulty={resource.metadata.difficulty} />}
             </div>
           )}
-          {challengeCount > 0 && <ChallengeDetails challenges={debateData.challenges} />}
+          {showChallenges && challengeCount > 0 && <ChallengeDetails challenges={debateData.challenges} />}
           <div className="mt-4">
             {renderContent(resource)}
           </div>
