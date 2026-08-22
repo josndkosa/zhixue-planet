@@ -1,9 +1,9 @@
-import { Bot, User, Copy, Check, BookmarkPlus, Loader2, Lightbulb } from 'lucide-react'
+import { Bot, User, Copy, Check, BookmarkPlus, Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import ResourceCard from '../Resources/ResourceCard'
 import AgentPipeline from './AgentPipeline'
-import { learningAPI, chatAPI } from '../../services/api'
+import { learningAPI } from '../../services/api'
 
 interface PathData {
   title: string
@@ -23,8 +23,6 @@ interface Message {
 
 interface MessageBubbleProps {
   message: Message
-  // Batch 2.2：学生掌握度 ∈ [0,1]，答错场景由外层 page 传入；缺省 0.5
-  mastery?: number
 }
 
 const agentNames: Record<string, string> = {
@@ -64,54 +62,11 @@ const agentTextColors: Record<string, string> = {
   evaluate: 'var(--agent-evaluate-ink)',
 }
 
-export default function MessageBubble({ message, mastery }: MessageBubbleProps) {
+export default function MessageBubble({ message }: MessageBubbleProps) {
   const [copied, setCopied] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const isUser = message.role === 'user'
-
-  // Batch 2.2 Hint state —— 交互式逐层解锁，每层单独请求，不一次性取 3 层
-  const [hintList, setHintList] = useState<string[]>([])
-  const [maxHintLevel, setMaxHintLevel] = useState(0) // 自适应上限（普通路径固定 3）
-  const [hintRationale, setHintRationale] = useState('') // 自适应降维讲解说明
-  const [hintAction, setHintAction] = useState<string | null>(null) // advance/consolidate/degrade
-  const [hintLoading, setHintLoading] = useState(false)
-
-  const handleHint = async () => {
-    if (hintLoading) return
-    const nextLevel = hintList.length + 1
-    setHintLoading(true)
-    try {
-      const res = await chatAPI.getHint(message.content, {
-        level: nextLevel,
-        // mastery 未传（undefined）→ 不发送该字段，后端走中性默认 0.7
-        ...(typeof mastery === 'number' ? { mastery } : {}),
-      })
-      const data = res.data || {}
-      const newHints = Array.isArray(data.hints) ? data.hints : []
-      // 自适应响应带 mastery/level：cap 取 level；普通按层请求固定 3 层
-      const isAdaptive = data.mastery != null
-      const cap = isAdaptive
-        ? typeof data.level === 'number' ? data.level : newHints.length
-        : 3
-      // 取本层新提示：自适应可能一次返回多层，按目标层下标取
-      let newHint = newHints[nextLevel - 1]
-      if (!newHint) newHint = newHints.filter(Boolean).slice(-1)[0] || ''
-      if (newHint && newHint !== hintList[hintList.length - 1]) {
-        setHintList(prev => [...prev, newHint])
-      }
-      setMaxHintLevel(prev => Math.max(prev, cap))
-      if (isAdaptive && data.rationale) setHintRationale(data.rationale)
-      if (isAdaptive && data.action) setHintAction(data.action)
-    } catch {
-      // 请求失败保持原状，允许重试
-    } finally {
-      setHintLoading(false)
-    }
-  }
-
-  const hintUnlocked = hintList.length > 0
-  const hintComplete = hintUnlocked && hintList.length >= maxHintLevel
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(message.content)
@@ -228,73 +183,6 @@ export default function MessageBubble({ message, mastery }: MessageBubbleProps) 
           </div>
         )}
 
-        {isUser && (
-          <div className="flex flex-row-reverse items-center gap-3 mt-1 mr-8">
-            <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-              {formatTime(message.timestamp)}
-            </span>
-            <button
-              onClick={handleHint}
-              disabled={hintLoading || hintComplete}
-              className="flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-md transition-colors font-medium"
-              style={{
-                color: hintUnlocked ? 'var(--agent-evaluate-ink)' : 'var(--color-primary)',
-                background: hintUnlocked ? 'var(--color-tint-peach)' : 'var(--color-tint-lavender)',
-                border: hintUnlocked
-                  ? '1px solid var(--color-warning)'
-                  : '1px solid var(--color-primary)30',
-                cursor: hintComplete ? 'default' : 'pointer',
-                opacity: hintComplete ? 0.7 : 1,
-              }}
-              onMouseEnter={e => {
-                if (hintUnlocked || hintComplete) return
-                e.currentTarget.style.background = 'var(--color-tint-peach)'
-                e.currentTarget.style.borderColor = 'var(--color-primary)'
-              }}
-              onMouseLeave={e => {
-                if (hintUnlocked || hintComplete) return
-                e.currentTarget.style.background = 'var(--color-tint-lavender)'
-                e.currentTarget.style.borderColor = 'var(--color-primary)30'
-              }}
-            >
-              {hintLoading ? <Loader2 size={12} className="animate-spin" /> : <Lightbulb size={12} />}
-              {!hintUnlocked ? '获取提示'
-                : hintComplete ? `提示 (${hintList.length}/${maxHintLevel})`
-                : `下一层提示 (${hintList.length + 1}/${maxHintLevel})`}
-            </button>
-          </div>
-        )}
-
-        {hintUnlocked && (
-          <div className="mt-2 space-y-2">
-            {hintList.map((hint, i) => (
-              <div
-                key={i}
-                className="flex items-start gap-2 px-3 py-2 rounded-lg text-sm"
-                style={{
-                  background: 'var(--color-tint-peach)',
-                  color: 'var(--color-text)',
-                  border: '1px solid var(--color-border-light)',
-                }}
-              >
-                <Lightbulb size={14} className="shrink-0 mt-0.5" style={{ color: 'var(--agent-evaluate-ink)' }} />
-                <span>{hint}</span>
-              </div>
-            ))}
-            {hintRationale && (
-              <p
-                className={hintAction === 'degrade' ? 'text-xs px-3 py-2 rounded-md font-medium' : 'text-xs'}
-                style={{
-                  color: hintAction === 'degrade' ? 'var(--color-warning-text)' : 'var(--color-text-muted)',
-                  background: hintAction === 'degrade' ? 'var(--color-tint-peach)' : 'transparent',
-                  border: hintAction === 'degrade' ? '1px solid var(--color-warning)' : 'none',
-                }}
-              >
-                {hintRationale}
-              </p>
-            )}
-          </div>
-        )}
       </div>
     </div>
   )

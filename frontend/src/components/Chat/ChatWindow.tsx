@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { Send, Loader2, Bot, Sparkles, CheckCircle } from 'lucide-react'
+import { Send, Loader2, Bot, Sparkles, CheckCircle, Lightbulb } from 'lucide-react'
 import { useStore } from '../../store/useStore'
 import { chatAPI } from '../../services/api'
 import MessageBubble from './MessageBubble'
@@ -27,6 +27,48 @@ export default function ChatWindow() {
   // Batch 2.2 接线：最近一次考试的 mastery（0-1）；无考试历史为 null
   const userId = useStore((s) => s.userId)
   const mastery = getRecentMastery(userId)
+
+  // 提示 hint state —— 对话中间独立渲染（不在消息气泡内）
+  const [hintList, setHintList] = useState<string[]>([])
+  const [maxHintLevel, setMaxHintLevel] = useState(0)
+  const [hintRationale, setHintRationale] = useState('')
+  const [hintAction, setHintAction] = useState<string | null>(null)
+  const [hintLoading, setHintLoading] = useState(false)
+
+  // 最近一条用户提问（hint 触发对象）
+  const lastUserQuestion = [...messages].reverse().find((m) => m.role === 'user')?.content || ''
+  const hintUnlocked = hintList.length > 0
+  const hintComplete = hintUnlocked && hintList.length >= maxHintLevel
+  const showHintArea = lastUserQuestion.length > 0  // 只在有用户提问时显示
+
+  const handleHint = async () => {
+    if (hintLoading || !lastUserQuestion) return
+    const nextLevel = hintList.length + 1
+    setHintLoading(true)
+    try {
+      const res = await chatAPI.getHint(lastUserQuestion, {
+        level: nextLevel,
+        ...(typeof mastery === 'number' ? { mastery } : {}),
+      })
+      const data = res.data || {}
+      const newHints = Array.isArray(data.hints) ? data.hints : []
+      const isAdaptive = data.mastery != null
+      const cap = isAdaptive
+        ? typeof data.level === 'number' ? data.level : newHints.length
+        : 3
+      const newHint = newHints[nextLevel - 1] || newHints.filter(Boolean).slice(-1)[0] || ''
+      if (newHint && newHint !== hintList[hintList.length - 1]) {
+        setHintList((prev) => [...prev, newHint])
+      }
+      setMaxHintLevel((prev) => Math.max(prev, cap))
+      if (isAdaptive && data.rationale) setHintRationale(data.rationale)
+      if (isAdaptive && data.action) setHintAction(data.action)
+    } catch {
+      // 静默
+    } finally {
+      setHintLoading(false)
+    }
+  }
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -189,7 +231,7 @@ export default function ChatWindow() {
 
         {messages.map((msg, i) => (
           <div key={msg.id} className={i === messages.length - 1 ? 'chat-msg-enter' : ''}>
-            <MessageBubble message={msg} mastery={mastery ?? undefined} />
+            <MessageBubble message={msg} />
           </div>
         ))}
 
@@ -216,6 +258,71 @@ export default function ChatWindow() {
         )}
 
         <div ref={messagesEndRef} />
+
+        {/* 获取提示——独立渲染在对话中间，水平居中 */}
+        {showHintArea && (
+          <div className="flex flex-col items-center gap-2 mt-3">
+            <button
+              onClick={handleHint}
+              disabled={hintLoading || hintComplete}
+              className="flex items-center gap-1.5 text-sm px-4 py-2 rounded-md transition-colors font-medium"
+              style={{
+                color: hintUnlocked ? 'var(--agent-evaluate-ink)' : 'var(--color-primary)',
+                background: hintUnlocked ? 'var(--color-tint-peach)' : 'var(--color-tint-lavender)',
+                border: hintUnlocked
+                  ? '1px solid var(--color-warning)'
+                  : '1px solid var(--color-primary)30',
+                cursor: hintComplete ? 'default' : 'pointer',
+                opacity: hintComplete ? 0.7 : 1,
+              }}
+              onMouseEnter={(e) => {
+                if (hintUnlocked || hintComplete) return
+                e.currentTarget.style.background = 'var(--color-tint-peach)'
+                e.currentTarget.style.borderColor = 'var(--color-primary)'
+              }}
+              onMouseLeave={(e) => {
+                if (hintUnlocked || hintComplete) return
+                e.currentTarget.style.background = 'var(--color-tint-lavender)'
+                e.currentTarget.style.borderColor = 'var(--color-primary)30'
+              }}
+            >
+              {hintLoading ? <Loader2 size={14} className="animate-spin" /> : <Lightbulb size={14} />}
+              {!hintUnlocked ? '获取提示'
+                : hintComplete ? `提示 (${hintList.length}/${maxHintLevel})`
+                : `下一层提示 (${hintList.length + 1}/${maxHintLevel})`}
+            </button>
+            {hintUnlocked && (
+              <div className="w-full max-w-2xl space-y-2 mt-2">
+                {hintList.map((hint, i) => (
+                  <div
+                    key={i}
+                    className="flex items-start gap-2 px-3 py-2 rounded-lg text-sm"
+                    style={{
+                      background: 'var(--color-tint-peach)',
+                      color: 'var(--color-text)',
+                      border: '1px solid var(--color-border-light)',
+                    }}
+                  >
+                    <Lightbulb size={14} className="shrink-0 mt-0.5" style={{ color: 'var(--agent-evaluate-ink)' }} />
+                    <span>{hint}</span>
+                  </div>
+                ))}
+                {hintRationale && (
+                  <p
+                    className={hintAction === 'degrade' ? 'text-xs px-3 py-2 rounded-md font-medium text-center' : 'text-xs text-center'}
+                    style={{
+                      color: hintAction === 'degrade' ? 'var(--color-warning-text)' : 'var(--color-text-muted)',
+                      background: hintAction === 'degrade' ? 'var(--color-tint-peach)' : 'transparent',
+                      border: hintAction === 'degrade' ? '1px solid var(--color-warning)' : 'none',
+                    }}
+                  >
+                    {hintRationale}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Input */}
