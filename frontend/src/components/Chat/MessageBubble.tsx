@@ -236,15 +236,26 @@ export default function MessageBubble({ message, mastery }: MessageBubbleProps) 
             <button
               onClick={handleHint}
               disabled={hintLoading || hintComplete}
-              className="flex items-center gap-1 text-xs px-2 py-1 rounded-md transition-colors"
+              className="flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-md transition-colors font-medium"
               style={{
-                color: hintUnlocked ? 'var(--agent-evaluate-ink)' : 'var(--color-text-muted)',
-                background: hintUnlocked ? 'var(--color-tint-peach)' : 'transparent',
+                color: hintUnlocked ? 'var(--agent-evaluate-ink)' : 'var(--color-primary)',
+                background: hintUnlocked ? 'var(--color-tint-peach)' : 'var(--color-tint-lavender)',
+                border: hintUnlocked
+                  ? '1px solid var(--color-warning)'
+                  : '1px solid var(--color-primary)30',
                 cursor: hintComplete ? 'default' : 'pointer',
                 opacity: hintComplete ? 0.7 : 1,
               }}
-              onMouseEnter={e => { if (!hintUnlocked) e.currentTarget.style.background = 'var(--color-tint-peach)' }}
-              onMouseLeave={e => { if (!hintUnlocked) e.currentTarget.style.background = 'transparent' }}
+              onMouseEnter={e => {
+                if (hintUnlocked || hintComplete) return
+                e.currentTarget.style.background = 'var(--color-tint-peach)'
+                e.currentTarget.style.borderColor = 'var(--color-primary)'
+              }}
+              onMouseLeave={e => {
+                if (hintUnlocked || hintComplete) return
+                e.currentTarget.style.background = 'var(--color-tint-lavender)'
+                e.currentTarget.style.borderColor = 'var(--color-primary)30'
+              }}
             >
               {hintLoading ? <Loader2 size={12} className="animate-spin" /> : <Lightbulb size={12} />}
               {!hintUnlocked ? '获取提示'
