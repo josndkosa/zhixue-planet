@@ -229,7 +229,7 @@ export default function MessageBubble({ message, mastery }: MessageBubbleProps) 
         )}
 
         {isUser && (
-          <div className="flex items-center gap-3 mt-1 mr-3">
+          <div className="flex flex-row-reverse items-center gap-3 mt-1 mr-8">
             <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
               {formatTime(message.timestamp)}
             </span>
