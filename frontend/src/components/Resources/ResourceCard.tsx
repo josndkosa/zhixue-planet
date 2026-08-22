@@ -165,7 +165,7 @@ function renderContent(resource: Resource) {
           <MermaidDiagram key={i} code={code} />
         ))}
         {textParts.length > 0 && (
-          <pre className="max-h-60 overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+          <pre className="max-h-60 overflow-y-auto whitespace-pre-wrap text-base leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
             {textParts.join('\n').trim()}
           </pre>
         )}
@@ -174,7 +174,7 @@ function renderContent(resource: Resource) {
   }
 
   return (
-    <pre className="max-h-80 overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+    <pre className="max-h-80 overflow-y-auto whitespace-pre-wrap text-base leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
       {resource.content}
     </pre>
   )
@@ -233,7 +233,7 @@ function ChallengeDetails({ challenges }: { challenges: { risk: string; quote: s
 
   return (
     <div className="mt-4 space-y-2">
-      <p className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>
+      <p className="text-sm font-medium" style={{ color: 'var(--color-text-secondary)' }}>
         辩论质疑详情（{challenges.length} 条）
       </p>
       {challenges.map((challenge, i) => {
@@ -245,14 +245,14 @@ function ChallengeDetails({ challenges }: { challenges: { risk: string; quote: s
             style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}
           >
             <div className="flex items-center gap-2 mb-1">
-              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${tag.cls}`}>{tag.text}</span>
-              <span className="text-xs font-medium" style={{ color: 'var(--color-text)' }}>质疑 {i + 1}</span>
+              <span className={`text-[12px] px-1.5 py-0.5 rounded-full font-medium ${tag.cls}`}>{tag.text}</span>
+              <span className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>质疑 {i + 1}</span>
             </div>
-            <p className="text-xs leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+            <p className="text-sm leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
               <span className="font-medium" style={{ color: 'var(--color-text-muted)' }}>原文：</span>
               “{challenge.quote}”
             </p>
-            <p className="text-xs leading-relaxed mt-1" style={{ color: 'var(--color-text-secondary)' }}>
+            <p className="text-sm leading-relaxed mt-1" style={{ color: 'var(--color-text-secondary)' }}>
               <span className="font-medium" style={{ color: 'var(--color-text-muted)' }}>问题：</span>
               {challenge.issue}
             </p>
