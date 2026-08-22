@@ -74,6 +74,7 @@ export default function MessageBubble({ message, mastery }: MessageBubbleProps) 
   const [hintList, setHintList] = useState<string[]>([])
   const [maxHintLevel, setMaxHintLevel] = useState(0) // 自适应上限（普通路径固定 3）
   const [hintRationale, setHintRationale] = useState('') // 自适应降维讲解说明
+  const [hintAction, setHintAction] = useState<string | null>(null) // advance/consolidate/degrade
   const [hintLoading, setHintLoading] = useState(false)
 
   const handleHint = async () => {
@@ -101,6 +102,7 @@ export default function MessageBubble({ message, mastery }: MessageBubbleProps) 
       }
       setMaxHintLevel(prev => Math.max(prev, cap))
       if (isAdaptive && data.rationale) setHintRationale(data.rationale)
+      if (isAdaptive && data.action) setHintAction(data.action)
     } catch {
       // 请求失败保持原状，允许重试
     } finally {
@@ -269,7 +271,14 @@ export default function MessageBubble({ message, mastery }: MessageBubbleProps) 
               </div>
             ))}
             {hintRationale && (
-              <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+              <p
+                className={hintAction === 'degrade' ? 'text-xs px-3 py-2 rounded-md font-medium' : 'text-xs'}
+                style={{
+                  color: hintAction === 'degrade' ? 'var(--color-warning-text)' : 'var(--color-text-muted)',
+                  background: hintAction === 'degrade' ? 'var(--color-tint-peach)' : 'transparent',
+                  border: hintAction === 'degrade' ? '1px solid var(--color-warning)' : 'none',
+                }}
+              >
                 {hintRationale}
               </p>
             )}
