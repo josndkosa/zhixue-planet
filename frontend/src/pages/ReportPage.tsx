@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Brain, Target, Route, Loader2, BookOpen, Layers, Clock, CheckCircle2, Sparkles, Lightbulb, Zap, ListChecks, Circle, Wand2, ChevronDown, ChevronRight, X } from 'lucide-react'
+import { Brain, Target, Route, Loader2, BookOpen, Layers, Clock, CheckCircle2, Sparkles, Lightbulb, Zap, ListChecks, Circle, Wand2, ChevronDown, ChevronRight, X, Download } from 'lucide-react'
 import BlindspotRadar from '../components/Report/BlindspotRadar'
 import DifficultyMatchChart, {
   type DifficultyRecord,
@@ -178,6 +178,20 @@ export default function ReportPage() {
     }
   }
 
+  const handleDownloadMarkdown = (key: string, stepTitle: string) => {
+    const text = generated[key]
+    if (!text) return
+    const safe = (stepTitle || 'AI 资源').replace(/[\\/:*?"<>|\n\r\t]/g, '_').trim().slice(0, 50) || 'AI 资源'
+    const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `${safe}.md`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }
   return (
     <div className="p-6 max-w-6xl mx-auto">
       <h1 className="text-2xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>学情报告</h1>
@@ -367,20 +381,31 @@ export default function ReportPage() {
                                   <p className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
                                     AI 生成内容
                                   </p>
-                                  <button
-                                    onClick={() =>
-                                      setGenerated((prev) => {
-                                        const next = { ...prev }
-                                        delete next[key]
-                                        return next
-                                      })
-                                    }
-                                    className="text-xs flex items-center gap-1"
-                                    style={{ color: 'var(--color-text-muted)' }}
-                                  >
-                                    <X size={12} />
-                                    收起
-                                  </button>
+                                  <div className="flex items-center gap-3">
+                                    <button
+                                      onClick={() => handleDownloadMarkdown(key, step.title)}
+                                      className="text-xs flex items-center gap-1 hover:opacity-80 transition-opacity"
+                                      style={{ color: 'var(--color-text-muted)' }}
+                                      title="下载为 Markdown 文件"
+                                    >
+                                      <Download size={12} />
+                                      下载
+                                    </button>
+                                    <button
+                                      onClick={() =>
+                                        setGenerated((prev) => {
+                                          const next = { ...prev }
+                                          delete next[key]
+                                          return next
+                                        })
+                                      }
+                                      className="text-xs flex items-center gap-1"
+                                      style={{ color: 'var(--color-text-muted)' }}
+                                    >
+                                      <X size={12} />
+                                      收起
+                                    </button>
+                                  </div>
                                 </div>
                                 <div
                                   role="region"
