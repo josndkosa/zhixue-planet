@@ -43,36 +43,54 @@ frontend/src/pages/Admin/
 
 ## Commit 策略
 
-按 "one logical change per commit"，**10 个 commit**（后端 9 + 前端 1）：
+按 "one logical change per commit"，**2 个 commit**（后端 1 + 前端 1）：
 
-| # | 类型 | 内容 | 行数估计 |
+| # | 类型 | 内容 | 文件数 |
 |---|---|---|---|
-| 1 | `feat(backend)` | admin 模块基础设施（_deps/_errors/__init__）| ~70 |
-| 2 | `refactor(backend)` | stats.py 拆分 | ~140 |
-| 3 | `refactor(backend)` | profiles.py 拆分 | ~40 |
-| 4 | `refactor(backend)` | sessions.py 拆分 | ~100 |
-| 5 | `refactor(backend)` | records.py 拆分 | ~50 |
-| 6 | `refactor(backend)` | resources.py 拆分 | ~60 |
-| 7 | `refactor(backend)` | users.py 拆分 | ~110 |
-| 8 | `refactor(backend)` | questions.py 拆分 | ~110 |
-| 9 | `refactor(backend)` | courses.py 拆分 | ~150 |
-| 10 | `refactor(frontend)` | UsersPage 抽 UserExamRecordsModal | net -127 |
+| 1 | `refactor(backend)` | admin.py 873 行拆为 8 模块（phase A 完成）| 13 文件（12 新增 + 1 改）|
+| 2 | `refactor(frontend)` | UsersPage 抽 UserExamRecordsModal（spec §3.6）| 2 文件（1 新增 + 1 改）|
+
+**理由**（与用户对齐后决策）：
+
+1. 符合 AGENTS.md "one logical change per commit"——后端拆子文件本身就是 1 个 logical change（"把 admin.py 拆为模块"），中间步骤不是独立 commit 单位
+2. 后端 commit 之间用 `python -c "from app.api.admin import router; print(len(router.routes))"` 验证即可，**不 commit**——见每步通用验证
+3. 2 个 commit 足够小（不像 10 commit 琐碎，也不像 1 commit 过大），便于 bisect 和回滚
+4. 实施过程中 admin.py 与 admin/ 包**同时存在会 broken**（Python 优先加载 package 而子文件未就绪）——所以 admin.py re-export 必须在 commit 1 同步提交
 
 db 文件按 `86eb1ce0` 授权跟随 commit。
+
+**重要**："每步验证 routes 数 = 31" 保留作为**检查点**，但只在 commit 1 **完成后**才跑（中间 working tree broken）。
 
 ---
 
 ## 每步通用验证
 
-### 后端每个 commit 后
+### 后端**中间检查点**（实施过程中，working tree 可能 broken）
 
 ```bash
 cd backend
 python -c "from app.api.admin import router; print(len(router.routes))"
-# 必须输出 31（endpoint 累计）
+# 中间可能 ImportError（admin/ 包正在构建中），属预期
+# commit 1 完成后必须输出 31（endpoint 累计）
 ```
 
-### 前端 commit 后
+### 后端**commit 1 后**（必跑，spec §5 验收）
+
+```bash
+cd backend
+python -c "from app.api.admin import router; print(len(router.routes))"
+# 必须输出 31
+
+# 启动后端验证
+python main.py &
+PID=$!
+sleep 3
+curl http://127.0.0.1:8000/docs  # 应返回 HTML
+kill $PID
+# 检查启动日志无未捕获异常
+```
+
+### 前端**commit 2 后**（必跑，spec §5 验收）
 
 ```bash
 cd frontend
@@ -94,20 +112,7 @@ npm run build          # exit 0
   cd backend && python -c "from app.api.admin import router"
   # 预期：ImportError: cannot import name 'stats_router' from partially initialized module
   ```
-- [ ] **Step 1.5**: 跳过 `admin.py` 改动——等所有子文件就绪后由 Task 10 统一改 re-export。
-
-**Commit 1**:
-```bash
-git add backend/app/api/admin/_deps.py backend/app/api/admin/_errors.py backend/app/api/admin/__init__.py
-git commit -m "feat(backend): admin 模块化基础设施
-
-- 新增 admin/_deps.py: get_or_404 通用依赖（从原 admin.py 抽取）
-- 新增 admin/_errors.py: admin_endpoint 装饰器（IntegrityError → 409）
-  + AdminError 类（预留 B 阶段 code 字段）
-- 新增 admin/__init__.py: 聚合 8 个子 router（当前会 ImportError，等子文件就绪）
-
-spec: docs/superpowers/specs/2026-08-23-admin-refactor-phase-A-design.md §3.2"
-```
+- [ ] **Step 1.5**: **不改 admin.py**——commit 1 时统一改（避免 Python module/package 同名冲突导致 working tree broken）
 
 ---
 
@@ -267,7 +272,7 @@ git commit -m "refactor(backend): admin courses 模块拆分
 
 ---
 
-## Task 10: admin.py 改为 re-export
+## Task 10: admin.py 改为 re-export（合入 commit 1）
 
 - [ ] **Step 10.1**: 完整验证 8 个子文件都创建 + admin/__init__.py 聚合成功
   ```bash
@@ -281,17 +286,18 @@ git commit -m "refactor(backend): admin courses 模块拆分
 - [ ] **Step 10.3**: 验证外部导入路径不变（再次跑 routes 数 = 31）
 - [ ] **Step 10.4**: 启动后端 + 看启动日志无未捕获异常
   ```bash
-  cd backend && python main.py
-  # Ctrl+C after 3s, check no traceback
+  cd backend && python main.py &
+  PID=$!
+  sleep 3
+  curl http://127.0.0.1:8000/docs  # 应返回 HTML
+  kill $PID
+  # 检查启动日志无未捕获异常
   ```
 
-**Commit 10**（与 Task 1 合并提交前的拆解）:
-
-实际策略调整：**Task 1 + Task 10 合并为 1 个 commit**（基础设施层 + admin.py re-export 是配套的）：
-
+**Commit 1（最终）**:
 ```bash
-# 在 Task 10 完成后做最终 commit
-git add backend/app/api/admin.py backend/app/api/admin/_deps.py backend/app/api/admin/_errors.py backend/app/api/admin/__init__.py
+# 一次性提交 13 文件（12 新增 + 1 改 admin.py）
+git add backend/app/api/admin.py backend/app/api/admin/
 git commit -m "refactor(backend): admin.py 873 行拆为 8 模块（phase A 完成）
 
 - 新增 admin/ 目录聚合 8 个子 router（stats/profiles/sessions/records/resources/users/questions/courses）
@@ -302,18 +308,18 @@ git commit -m "refactor(backend): admin.py 873 行拆为 8 模块（phase A 完�
 每域拆分按 spec §3.4 顺序（低风险→高风险）：
   stats → profiles → sessions → records → resources → users → questions → courses
 
-净效果: admin.py 873 → 5 行；admin/ 模块 11 个新文件
+净效果: admin.py 873 → 5 行；admin/ 模块 12 个新文件（+ admin.py 1 个改）
 验证: from app.api.admin import router; len(router.routes) == 31
 净改进: 重复 username 创建现在变 409 而非 500
 
 spec: docs/superpowers/specs/2026-08-23-admin-refactor-phase-A-design.md"
 ```
 
-> **注**：中间 task 2-9 的逐域 commit 仍然保留（便于 review/rollback）；Task 10 最终 re-export 改动合并进最终 commit。
+> **注**：Task 2-9 是**检查点**（每步验证 routes 数），**不 commit**——按用户决策 "2-commit 策略"。实施过程中 admin.py 与 admin/ 包同名冲突（Python 优先加载 package），working tree 中间 broken 是预期，commit 1 完成后才修复。
 
 ---
 
-## Task 11: 前端 — UsersPage 抽 UserExamRecordsModal
+## Task 11: 前端 — UsersPage 抽 UserExamRecordsModal（commit 2）
 
 - [ ] **Step 11.1**: 读 `frontend/src/pages/Admin/UsersPage.tsx` 完整（327 行）——重点是 line 8-13 (`ExamRecordItem`)、line 33-35 (3 state)、line 78-90 (`handleViewExam`)、line 198-324 (modal JSX)。
 - [ ] **Step 11.2**: 创建 `frontend/src/components/Admin/UserExamRecordsModal.tsx`，按 spec §3.6 结构：
@@ -332,7 +338,7 @@ spec: docs/superpowers/specs/2026-08-23-admin-refactor-phase-A-design.md"
   - 替换为 `<UserExamRecordsModal user={examUser} onClose={() => setExamUser(null)} />`
 - [ ] **Step 11.4**: 验证 tsc + build pass
 
-**Commit 11**:
+**Commit 2（最终）**:
 ```bash
 git add frontend/src/components/Admin/UserExamRecordsModal.tsx frontend/src/pages/Admin/UsersPage.tsx
 git commit -m "refactor(frontend): UsersPage 抽 UserExamRecordsModal（spec §3.6）
