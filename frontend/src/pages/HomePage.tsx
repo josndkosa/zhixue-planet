@@ -6,6 +6,7 @@ import {
   Brain,
   Zap,
   ArrowRight,
+  ChevronRight,
   Network,
   ClipboardCheck,
   Code2,
@@ -21,7 +22,11 @@ import {
 } from 'lucide-react'
 import { useStore } from '../store/useStore'
 import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
+import Lenis from 'lenis'
+
+gsap.registerPlugin(ScrollTrigger)
 
 /* ========== Data ========== */
 const courses = [
@@ -109,18 +114,20 @@ function useFeatureStagger(ref: React.RefObject<HTMLElement>, scope: React.RefOb
     if (!ref.current) return
     const items = ref.current.querySelectorAll('.feature-item')
     if (items.length === 0) return
-    gsap.set(items, { opacity: 0, y: 20 })
+    gsap.set(items, { opacity: 0, y: 20, filter: 'blur(5px)' })
     gsap.to(items, {
       opacity: 1,
       y: 0,
-      duration: 0.5,
+      filter: 'blur(0px)',
+      duration: 0.55,
       ease: 'expo.out',
-      stagger: 0.06,
+      stagger: 0.07,
       scrollTrigger: {
         trigger: ref.current,
         start: 'top 75%',
         once: true,
       },
+      clearProps: 'all',  // 清除内联 style，否则 .card-hoverable:hover 的 transform 不会生效
     })
   }, { scope })
 }
@@ -136,9 +143,32 @@ export default function HomePage() {
   const svgRef = useRef<SVGSVGElement>(null)
   const scoreRef = useRef<HTMLDivElement>(null)
   const heroSectionRef = useRef<HTMLElement>(null)
+  const heroHintRef = useRef<HTMLDivElement>(null)
   const timelineSectionRef = useRef<HTMLElement>(null)
   const aiTutorFeaturesRef = useRef<HTMLDivElement>(null)
   const examFeaturesRef = useRef<HTMLDivElement>(null)
+
+  // Lenis 惯性平滑滚动（苹果官网式手感），仅在落地页启用，离开即销毁。
+  // 与 ScrollTrigger 联动：lenis 滚动事件驱动 ScrollTrigger.update，
+  // rAF 走 gsap.ticker 保证与所有补间同一时钟。prefers-reduced-motion 时不启用。
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const lenis = new Lenis({
+      duration: 1.15,
+      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    })
+    lenis.on('scroll', ScrollTrigger.update)
+    const tick = (time: number) => lenis.raf(time * 1000)
+    gsap.ticker.add(tick)
+    gsap.ticker.lagSmoothing(0)
+    return () => {
+      gsap.ticker.remove(tick)
+      lenis.destroy()
+      // 恢复 GSAP 默认的 lagSmoothing，否则其他页面所有 GSAP 动画的卡顿平滑策略都会受影响
+      gsap.ticker.lagSmoothing(500, 33)
+    }
+  }, [])
 
   // Hero entrance animation
   // 用 fromTo 显式声明 from/to，避免 from 在某些 React 18 + GSAP lazy 组合下
@@ -146,11 +176,12 @@ export default function HomePage() {
   useGSAP(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
-    tl.fromTo(heroTitleRef.current, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1 })
-      .fromTo(heroSubRef.current, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, '-=0.6')
-      .fromTo(heroDescRef.current, { y: 25, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, '-=0.5')
-      .fromTo(heroBtnsRef.current, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, '-=0.5')
+    tl.fromTo(heroTitleRef.current, { y: 40, opacity: 0, filter: 'blur(12px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: 1.1 })
+      .fromTo(heroSubRef.current, { y: 30, opacity: 0, filter: 'blur(8px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.9 }, '-=0.7')
+      .fromTo(heroDescRef.current, { y: 25, opacity: 0, filter: 'blur(6px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.9 }, '-=0.6')
+      .fromTo(heroBtnsRef.current, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 }, '-=0.55')
       .fromTo(heroVisualRef.current, { y: 50, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 1.2 }, '-=0.8')
+      .fromTo(heroHintRef.current, { opacity: 0 }, { opacity: 1, duration: 0.8 }, '-=0.3')
   }, { scope: containerRef })
 
   // SVG orbiting animation (infinite)
@@ -170,46 +201,100 @@ export default function HomePage() {
     gsap.to(q('.center-glow'), { scale: 1.08, opacity: 0.7, duration: 2.5, repeat: -1, yoyo: true, ease: 'sine.inOut', transformOrigin: '50% 50%' })
   }, { scope: svgRef })
 
-  // Section scroll reveals (fade-up, not staggered per card)
+  // How it works — pin scroll narrative (标题模糊聚焦 → 卡片逐个浮入 → 连线生长) — §2.2 场景 3
+  // 连线动画合并进 pin 时间线：独立 ScrollTrigger 在 pin 偏移下位置会算错。
   useGSAP(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    if (!containerRef.current) return
-    const q = gsap.utils.selector(containerRef.current)
-    const sections = q('.reveal-section')
-    sections.forEach((section) => {
-      gsap.from(section, {
-        y: 40,
-        opacity: 0,
-        duration: 0.8,
-        ease: 'expo.out',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 85%',
-          once: true,
-        },
-      })
+    const section = timelineSectionRef.current
+    if (!section) return
+    const cards = section.querySelectorAll('.step-card')
+    const header = section.querySelector('.steps-header')
+    const connectors = section.querySelectorAll('.connector-line')
+    if (cards.length === 0) return
+    gsap.set(cards, { opacity: 0, y: 32, scale: 0.94 })
+    if (header) gsap.set(header, { opacity: 0.2, filter: 'blur(8px)' })
+    if (connectors.length) gsap.set(connectors, { scaleX: 0, transformOrigin: 'left center' })
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: section,
+        start: 'top top',
+        end: '+=120%',
+        pin: true,
+        pinSpacing: true,
+        scrub: 0.5,
+        invalidateOnRefresh: true,
+      },
+    })
+    if (header) tl.to(header, { opacity: 1, filter: 'blur(0px)', duration: 0.25, ease: 'power2.out' })
+    cards.forEach((card, i) => {
+      tl.to(card, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'expo.out' }, '+=0.05')
+      if (i < connectors.length) {
+        tl.to(connectors[i], { scaleX: 1, duration: 0.3, ease: 'expo.out' }, '-=0.15')
+      }
     })
   }, { scope: containerRef })
 
-  // Timeline connector line draw animation
+  // Section 标题滚动驱动显现（scrub）：苹果官网标志性的大字"随滚动聚焦"，
+  // 模糊 + 上移 + 淡入与滚动位置绑定，来回滚动可逆。
+  // 完成点设在 top 78%（而非 58%）：页面底部的 section（如 CTA）滚动行程不足，
+  // 58% 永远到不了，文字会卡在半透明+模糊态；78% 只需 16% 视口行程即可完全聚焦。
   useGSAP(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (!containerRef.current) return
     const q = gsap.utils.selector(containerRef.current)
-    const connectors = q('.connector-line')
-    connectors.forEach((line) => {
-      gsap.from(line, {
-        scaleX: 0,
-        duration: 0.6,
-        ease: 'expo.out',
-        transformOrigin: 'left center',
-        scrollTrigger: {
-          trigger: line,
-          start: 'top 85%',
-          once: true,
-        },
-      })
+    q('.scrub-reveal').forEach((el) => {
+      gsap.fromTo(
+        el,
+        { opacity: 0.3, y: 24, filter: 'blur(4px)' },
+        {
+          opacity: 1,
+          y: 0,
+          filter: 'blur(0px)',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 94%',
+            end: 'top 78%',
+            scrub: 0.4,
+            invalidateOnRefresh: true,
+          },
+        }
+      )
     })
+  }, { scope: containerRef })
+
+  // 课程 Bento 卡片：按进入视口的批次 stagger 浮入（轻微缩放，苹果式"材质落位"）
+  useGSAP(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!containerRef.current) return
+    const q = gsap.utils.selector(containerRef.current)
+    const cards = q('.course-card')
+    if (cards.length === 0) return
+    gsap.set(cards, { opacity: 0, y: 28, scale: 0.97 })
+    ScrollTrigger.batch(cards, {
+      start: 'top 88%',
+      once: true,
+      onEnter: (batch) =>
+        gsap.to(batch, { opacity: 1, y: 0, scale: 1, duration: 0.75, ease: 'expo.out', stagger: 0.08, clearProps: 'all' }),
+    })
+  }, { scope: containerRef })
+
+  // 综合评分卡片整体浮入（数字滚动沿用下方 CountUp）
+  useGSAP(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!scoreRef.current) return
+    gsap.fromTo(
+      scoreRef.current,
+      { opacity: 0, y: 24, scale: 0.97 },
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.8,
+        ease: 'expo.out',
+        scrollTrigger: { trigger: scoreRef.current, start: 'top 85%', once: true },
+      }
+    )
   }, { scope: containerRef })
 
   // Score counter animation
@@ -239,49 +324,27 @@ export default function HomePage() {
   }, { scope: scoreRef })
 
   // Hero exit on scroll (scrub) — §2.2 场景 1
-  // 必须在 ScrollTrigger 记录 from 态之前把元素设回 entrance 终点态，
-  // 否则 ScrollTrigger 把 entrance 的 from 态（opacity:0, y:40）当基准，
-  // 导致滚动回顶后 opacity 永远卡在 0（exit from→to 都是 opacity:0）。
+  // 苹果式多层视差退场：标题走得最快，按钮最慢，右侧插画缩小下沉，
+  // 滚动时各元素以不同速度分离，产生纵深。fromTo 显式声明起止态，
+  // 避免 ScrollTrigger 把 entrance 的 from 态当基准导致回顶后卡在 opacity:0。
   useGSAP(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (!heroSectionRef.current) return
-    gsap.set(heroTitleRef.current, { y: 0, opacity: 1 })
-    gsap.to(heroTitleRef.current, {
-      y: -60,
-      opacity: 0,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: heroSectionRef.current,
-        start: 'top top',
-        end: '+=80%',
-        scrub: true,
-        invalidateOnRefresh: true,
-      },
+    const st = (end: string) => ({
+      trigger: heroSectionRef.current,
+      start: 'top top',
+      end,
+      scrub: true,
+      invalidateOnRefresh: true,
     })
-  }, { scope: containerRef })
-
-  // How it works — pin scroll narrative (3 steps fade + x 40 逐个进入) — §2.2 场景 3
-  useGSAP(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const section = timelineSectionRef.current
-    if (!section) return
-    const cards = section.querySelectorAll('.step-card')
-    if (cards.length === 0) return
-    gsap.set(cards, { opacity: 0, x: 40 })
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: section,
-        start: 'top top',
-        end: '+=120%',
-        pin: true,
-        pinSpacing: true,
-        scrub: 0.5,
-        invalidateOnRefresh: true,
-      },
-    })
-    tl.to(cards[0], { opacity: 1, x: 0, duration: 0.4, ease: 'expo.out' })
-      .to(cards[1], { opacity: 1, x: 0, duration: 0.4, ease: 'expo.out' }, '+=0.05')
-      .to(cards[2], { opacity: 1, x: 0, duration: 0.4, ease: 'expo.out' }, '+=0.05')
+    gsap.fromTo(heroTitleRef.current, { y: 0, opacity: 1 }, { y: -90, opacity: 0, ease: 'none', scrollTrigger: st('+=70%') })
+    gsap.fromTo(heroSubRef.current, { y: 0, opacity: 1 }, { y: -65, opacity: 0, ease: 'none', scrollTrigger: st('+=65%') })
+    gsap.fromTo(heroDescRef.current, { y: 0, opacity: 1 }, { y: -45, opacity: 0, ease: 'none', scrollTrigger: st('+=60%') })
+    gsap.fromTo(heroBtnsRef.current, { y: 0, opacity: 1 }, { y: -30, opacity: 0, ease: 'none', scrollTrigger: st('+=55%') })
+    gsap.fromTo(heroVisualRef.current, { y: 0, opacity: 1, scale: 1 }, { y: 40, opacity: 0, scale: 0.94, ease: 'none', scrollTrigger: st('+=75%') })
+    if (heroHintRef.current) {
+      gsap.fromTo(heroHintRef.current, { opacity: 1 }, { opacity: 0, ease: 'none', scrollTrigger: st('+=12%') })
+    }
   }, { scope: containerRef })
 
   // AI Tutor features stagger — §4.2
@@ -341,14 +404,15 @@ export default function HomePage() {
             >
               8 门 AI 课程、智能导师实时答疑、坐姿检测考试系统，让每个学生都有专属的学习节奏。
             </p>
-            <div ref={heroBtnsRef} className="flex flex-col sm:flex-row items-start gap-3">
+            <div ref={heroBtnsRef} className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
               <Link to="/login" className="btn-primary">
                 进入学习
                 <ArrowRight size={16} />
               </Link>
-              <Link to="/login" className="btn-secondary">
+              <a href="#courses" className="link-arrow">
                 了解课程
-              </Link>
+                <ChevronRight size={18} />
+              </a>
             </div>
           </div>
 
@@ -378,6 +442,12 @@ export default function HomePage() {
             </svg>
           </div>
         </div>
+
+        {/* Scroll hint — 随 Hero 退场一起淡出 */}
+        <div ref={heroHintRef} className="scroll-hint absolute bottom-7 left-1/2 -translate-x-1/2">
+          <span>向下滚动</span>
+          <span className="scroll-hint-line" />
+        </div>
       </section>
 
       {/* ===== How it works — Timeline (pin scroll narrative) ===== */}
@@ -387,7 +457,7 @@ export default function HomePage() {
         style={{ background: 'var(--color-surface-inverse)' }}
       >
         <div className="section-inner">
-          <div className="text-center mb-16">
+          <div className="steps-header text-center mb-16">
             <h2
               className="font-semibold mb-3"
               style={{
@@ -434,14 +504,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ===== Courses Section — Bento Grid ===== */}
-      <section className="section-lg reveal-section" style={{ background: 'var(--color-bg)' }}>
+      {/* ===== Courses Section — Bento Grid（灰底白卡，苹果式区块节奏） ===== */}
+      <section id="courses" className="section-lg" style={{ background: 'var(--color-bg-secondary)' }}>
         <div className="section-inner">
           <div className="mb-14">
-            <h2 className="section-title mb-3">
+            <h2 className="section-title mb-3 scrub-reveal">
               8 门课程，从入门到前沿
             </h2>
-            <p style={{ color: 'var(--color-text-secondary)', fontSize: '17px', maxWidth: '400px' }}>
+            <p className="scrub-reveal" style={{ color: 'var(--color-text-secondary)', fontSize: '17px', maxWidth: '400px' }}>
               涵盖 Python 基础到大模型应用的完整 AI 学习路径
             </p>
           </div>
@@ -454,8 +524,8 @@ export default function HomePage() {
               return (
                 <div
                   key={i}
-                  className={`group card-lift rounded-2xl p-6 ${isWide ? 'lg:col-span-2' : ''}`}
-                  style={{ background: 'var(--color-bg-secondary)' }}
+                  className={`group course-card surface-card card-lift rounded-[18px] p-6 ${isWide ? 'lg:col-span-2' : ''}`}
+                  style={{ background: 'var(--color-bg)' }}
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div
@@ -475,16 +545,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ===== AI Tutor Section — Split Layout ===== */}
-      <section className="section-lg" style={{ background: 'var(--color-bg-secondary)' }}>
+      {/* ===== AI Tutor Section — Split Layout（白底灰卡，与上下区块交替） ===== */}
+      <section className="section-lg" style={{ background: 'var(--color-bg)' }}>
         <div className="section-inner">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
-            {/* Left: Heading */}
-            <div>
-              <h2 className="section-title mb-4">
+            {/* Left: Heading — 桌面端 sticky，滚动右侧特性时标题停留（苹果式分栏叙事） */}
+            <div className="lg:sticky lg:top-28">
+              <h2 className="section-title mb-4 scrub-reveal">
                 随时提问，即时解答
               </h2>
-              <p style={{ color: 'var(--color-text-secondary)', fontSize: '17px', maxWidth: '400px', lineHeight: 1.7 }}>
+              <p className="scrub-reveal" style={{ color: 'var(--color-text-secondary)', fontSize: '17px', maxWidth: '400px', lineHeight: 1.7 }}>
                 学习过程中随时向 AI 导师提问，获得针对性的讲解和学习建议。无论是课程中的难点，还是考前的重点梳理，AI 导师都能帮你搞定。
               </p>
             </div>
@@ -496,8 +566,8 @@ export default function HomePage() {
                 return (
                   <div
                     key={i}
-                    className="group feature-item card-hoverable flex gap-4 rounded-2xl p-5"
-                    style={{ background: 'var(--color-bg)' }}
+                    className="group feature-item surface-card card-hoverable flex gap-4 rounded-[18px] p-5"
+                    style={{ background: 'var(--color-bg-secondary)' }}
                   >
                     <div
                       className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-105"
@@ -517,8 +587,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ===== Exam System Section — Centered Showcase ===== */}
-      <section className="section-lg relative overflow-hidden" style={{ background: 'var(--color-bg)' }}>
+      {/* ===== Exam System Section — Centered Showcase（灰底白卡） ===== */}
+      <section className="section-lg relative overflow-hidden" style={{ background: 'var(--color-bg-secondary)' }}>
         {/* Subtle accent glow */}
         <div
           className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] pointer-events-none"
@@ -527,10 +597,10 @@ export default function HomePage() {
 
         <div className="section-inner relative">
           <div className="text-center mb-14">
-            <h2 className="section-title mb-3">
+            <h2 className="section-title mb-3 scrub-reveal">
               不只是做题，更是全面评估
             </h2>
-            <p style={{ color: 'var(--color-text-secondary)', fontSize: '17px', maxWidth: '440px', margin: '0 auto' }}>
+            <p className="scrub-reveal" style={{ color: 'var(--color-text-secondary)', fontSize: '17px', maxWidth: '440px', margin: '0 auto' }}>
               融合坐姿检测与多维评分，让每次考试都成为了解自己的机会
             </p>
           </div>
@@ -541,8 +611,8 @@ export default function HomePage() {
               return (
                 <div
                   key={i}
-                  className="group feature-item card-hoverable text-center rounded-2xl p-6"
-                  style={{ background: 'var(--color-bg-secondary)' }}
+                  className="group feature-item surface-card card-hoverable text-center rounded-[18px] p-6"
+                  style={{ background: 'var(--color-bg)' }}
                 >
                   <div
                     className="w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-5 transition-transform duration-300 group-hover:scale-105"
@@ -560,20 +630,19 @@ export default function HomePage() {
           {/* Score formula card */}
           <div className="mt-12 max-w-lg mx-auto" ref={scoreRef}>
             <div
-              className="rounded-2xl p-6"
+              className="surface-card rounded-[18px] p-6"
               style={{
-                background: 'var(--color-bg-secondary)',
-                border: '1px solid var(--color-border-light)',
+                background: 'var(--color-bg)',
               }}
             >
               <p className="text-xs font-medium mb-4" style={{ color: 'var(--color-text-muted)' }}>综合评分公式</p>
               <div className="flex items-center gap-3">
-                <div className="flex-1 text-center px-3 py-3 rounded-xl" style={{ background: 'var(--color-bg)' }}>
+                <div className="flex-1 text-center px-3 py-3 rounded-xl" style={{ background: 'var(--color-bg-secondary)' }}>
                   <p className="text-xs mb-1" style={{ color: 'var(--color-text-secondary)' }}>考试成绩</p>
                   <p className="score-num text-xl font-bold" style={{ color: 'var(--color-primary)' }}>70%</p>
                 </div>
                 <span className="text-sm font-medium" style={{ color: 'var(--color-text-muted)' }}>+</span>
-                <div className="flex-1 text-center px-3 py-3 rounded-xl" style={{ background: 'var(--color-bg)' }}>
+                <div className="flex-1 text-center px-3 py-3 rounded-xl" style={{ background: 'var(--color-bg-secondary)' }}>
                   <p className="text-xs mb-1" style={{ color: 'var(--color-text-secondary)' }}>坐姿分数</p>
                   <p className="score-num text-xl font-bold" style={{ color: 'var(--color-primary)' }}>30%</p>
                 </div>
@@ -593,7 +662,7 @@ export default function HomePage() {
 
       {/* ===== CTA Section ===== */}
       <section
-        className="section-lg relative overflow-hidden reveal-section"
+        className="section-lg relative overflow-hidden"
         style={{ background: 'var(--color-surface-inverse)' }}
       >
         {/* Gradient accent */}
@@ -606,7 +675,7 @@ export default function HomePage() {
 
         <div className="max-w-2xl mx-auto text-center px-6 relative">
           <h2
-            className="font-semibold mb-4"
+            className="scrub-reveal font-semibold mb-4"
             style={{
               fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
               color: 'var(--color-text-inverse)',
@@ -616,7 +685,7 @@ export default function HomePage() {
           >
             开始你的个性化学习之旅
           </h2>
-          <p className="mb-8" style={{ color: 'var(--color-text-inverse-secondary)', fontSize: '17px', maxWidth: '400px', margin: '0 auto 2rem' }}>
+          <p className="mb-8" style={{ color: 'var(--color-text-inverse)', fontSize: '17px', maxWidth: '400px', margin: '0 auto 2rem' }}>
             让 AI 为你量身定制学习方案，高效掌握人工智能知识
           </p>
           <Link to="/login" className="btn-inverse">

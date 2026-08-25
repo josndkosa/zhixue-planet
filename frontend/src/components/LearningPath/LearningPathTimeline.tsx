@@ -41,14 +41,14 @@ export default function LearningPathTimeline({
   onStepClick,
 }: LearningPathTimelineProps) {
   return (
-    <div className="card">
+    <div className="card p-6">
       <div className="mb-6">
-        <h3 className="text-xl font-semibold mb-2" style={{ color: '#37352f' }}>{title}</h3>
-        <p className="text-sm" style={{ color: '#5d5b54' }}>{description}</p>
+        <h3 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>{title}</h3>
+        <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>{description}</p>
 
         {/* Progress bar */}
         <div className="mt-4">
-          <div className="flex justify-between text-xs mb-2" style={{ color: '#5d5b54' }}>
+          <div className="flex justify-between text-xs mb-2" style={{ color: 'var(--color-text-secondary)' }}>
             <span>学习进度</span>
             <span className="font-medium" style={{ color: '#5645d4' }}>{Math.round(progress)}%</span>
           </div>
@@ -96,7 +96,7 @@ export default function LearningPathTimeline({
                   }}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-sm font-semibold" style={{ color: step.completed ? '#1aae39' : '#37352f' }}>
+                    <h4 className="text-sm font-semibold" style={{ color: step.completed ? '#1aae39' : 'var(--color-text)' }}>
                       {step.title}
                     </h4>
                     <div className="flex items-center gap-1 text-xs" style={{ color: '#a4a097' }}>
@@ -105,7 +105,7 @@ export default function LearningPathTimeline({
                     </div>
                   </div>
 
-                  <p className="text-xs mb-3" style={{ color: '#5d5b54' }}>{step.description}</p>
+                  <p className="text-xs mb-3" style={{ color: 'var(--color-text-secondary)' }}>{step.description}</p>
 
                   <div className="flex flex-wrap gap-1.5">
                     {step.resourceTypes.map((type) => {
@@ -114,7 +114,7 @@ export default function LearningPathTimeline({
                         <span
                           key={type}
                           className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs"
-                          style={{ background: '#e5e3df', color: '#5d5b54' }}
+                          style={{ background: '#e5e3df', color: 'var(--color-text-secondary)' }}
                         >
                           <Icon size={12} />
                           <span>{resourceTypeNames[type] || type}</span>

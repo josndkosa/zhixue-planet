@@ -213,8 +213,8 @@ export default function ReportPage() {
           return (
             <div
               key={s.label}
-              className="card-lift rounded-xl border p-4"
-              style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}
+              className="surface-card card-lift rounded-[18px] p-4"
+              style={{ background: 'var(--color-bg-secondary)' }}
             >
               <div className="flex items-center gap-2 mb-2">
                 <Icon size={14} style={{ color: s.color }} />
@@ -286,7 +286,7 @@ export default function ReportPage() {
                 <div
                   key={path.id}
                   className="rounded-lg overflow-hidden"
-                  style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}
+                  style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border-light)' }}
                 >
                   <button
                     onClick={() => {
@@ -328,7 +328,7 @@ export default function ReportPage() {
                           <div
                             key={stepId}
                             className="rounded-lg"
-                            style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}
+                            style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border-light)' }}
                           >
                             <div className="flex items-center gap-2 p-2.5">
                               {step.completed ? (
@@ -354,7 +354,7 @@ export default function ReportPage() {
                                 style={{
                                   background: hasContent ? 'var(--color-tint-mint)' : 'var(--color-bg)',
                                   color: hasContent ? 'var(--color-success)' : 'var(--color-primary)',
-                                  border: '1px solid var(--color-border)',
+                                  border: '1px solid var(--color-border-light)',
                                 }}
                               >
                                 {isLoading ? (
@@ -413,7 +413,7 @@ export default function ReportPage() {
                                   className="rounded-md p-3 text-sm whitespace-pre-wrap"
                                   style={{
                                     background: 'var(--color-bg)',
-                                    border: '1px solid var(--color-border)',
+                                    border: '1px solid var(--color-border-light)',
                                     color: 'var(--color-text)',
                                     maxHeight: '320px',
                                     overflowY: 'auto',

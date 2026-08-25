@@ -162,8 +162,8 @@ export default function PlanPage() {
         ].map((s) => (
           <div
             key={s.label}
-            className="rounded-xl p-4 flex items-center gap-3"
-            style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}
+            className="rounded-[18px] p-4 flex items-center gap-3"
+            style={{ background: 'var(--color-bg)' }}
           >
             <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: s.tint }}>
               <s.icon size={18} style={{ color: 'var(--color-primary)' }} />
@@ -178,8 +178,8 @@ export default function PlanPage() {
 
       {/* Generate form */}
       <div
-        className="rounded-xl p-5 mb-6"
-        style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}
+        className="rounded-[18px] p-5 mb-6"
+        style={{ background: 'var(--color-bg)' }}
       >
         <h3 className="text-sm font-semibold mb-3" style={{ color: 'var(--color-text)' }}>
           生成新的学习规划
@@ -234,8 +234,8 @@ export default function PlanPage() {
             return (
               <div
                 key={path.id}
-                className="rounded-xl overflow-hidden"
-                style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}
+                className="rounded-[18px] overflow-hidden"
+                style={{ background: 'var(--color-bg)' }}
               >
                 {/* Path header */}
                 <button

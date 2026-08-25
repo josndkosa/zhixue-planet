@@ -92,33 +92,33 @@ export default function Layout({ children }: LayoutProps) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[var(--color-border)] transition-all duration-300 ease-out
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r transition-all duration-300 ease-out
           ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
           `}
-        style={{ width: sidebarW, background: 'var(--color-bg-secondary)' }}
+        style={{ width: sidebarW, background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border-light)' }}
       >
         {/* Logo */}
-        <div className="flex items-center h-16 px-4 border-b border-[var(--color-border)]">
+        <div className="flex items-center h-16 px-4 border-b" style={{ borderColor: 'var(--color-border-light)' }}>
           <Link to="/" className="flex items-center gap-3 flex-1 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-              <Zap className="w-5 h-5 text-[var(--color-primary)]" />
+            <div className="w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0" style={{ background: 'var(--color-primary)' }}>
+              <Zap className="w-5 h-5 text-white" />
             </div>
             {!collapsed && (
-              <span className="font-semibold text-lg whitespace-nowrap text-[var(--color-text)]">
+              <span className="font-semibold text-lg whitespace-nowrap tracking-tight text-[var(--color-text)]">
                 智学星球
               </span>
             )}
           </Link>
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className="hidden lg:flex items-center justify-center w-7 h-7 rounded-md text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-bg-elevated)] transition-colors"
+            className="hidden lg:flex items-center justify-center w-7 h-7 rounded-md text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors"
           >
             {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
           </button>
         </div>
 
-        {/* Navigation */}
-        <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
+        {/* Navigation — macOS 风：浅色胶囊选中态，图标用品牌色点睛 */}
+        <nav className="flex-1 py-4 px-3 space-y-0.5 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon
             const isActive = location.pathname === item.path
@@ -127,14 +127,22 @@ export default function Layout({ children }: LayoutProps) {
                 key={item.path}
                 to={item.path}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 relative
+                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-[15px] transition-all duration-200 relative
                   ${isActive
-                    ? 'text-white'
-                    : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:bg-[var(--color-bg-elevated)]'
+                    ? 'font-medium text-[var(--color-text)]'
+                    : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
                   }`}
-                style={isActive ? { background: 'var(--color-primary)' } : undefined}
+                style={isActive ? {
+                  background: 'var(--color-bg-elevated)',
+                  boxShadow: '0 1px 2px rgba(0,0,0,0.06), 0 0 0 1px var(--color-border-light)',
+                } : undefined}
               >
-                <Icon size={20} className="shrink-0" />
+                <Icon
+                  size={18}
+                  strokeWidth={isActive ? 2.2 : 1.8}
+                  className="shrink-0"
+                  style={isActive ? { color: 'var(--color-primary)' } : undefined}
+                />
                 {!collapsed && <span className="whitespace-nowrap">{item.label}</span>}
               </Link>
             )
@@ -143,7 +151,7 @@ export default function Layout({ children }: LayoutProps) {
 
         {/* Footer */}
         {!collapsed && (
-          <div className="p-4 border-t border-[var(--color-border)]">
+          <div className="p-4 border-t" style={{ borderColor: 'var(--color-border-light)' }}>
             <p className="text-xs text-[var(--color-text-muted)]">智学星球 v1.0.0</p>
           </div>
         )}
@@ -154,12 +162,20 @@ export default function Layout({ children }: LayoutProps) {
         className="flex-1 flex flex-col min-h-screen transition-all duration-300"
         style={{ marginLeft: sidebarW }}
       >
-        {/* Topbar */}
-        <header className="sticky top-0 z-30 h-16 backdrop-blur-xl border-b border-[var(--color-border)] flex items-center px-4 lg:px-6" style={{ background: 'color-mix(in srgb, var(--color-bg-secondary) 85%, transparent)' }}>
+        {/* Topbar — 苹果官网式毛玻璃：高透明 + saturate + 发丝边框 */}
+        <header
+          className="sticky top-0 z-30 h-16 border-b flex items-center px-4 lg:px-6"
+          style={{
+            background: 'color-mix(in srgb, var(--color-bg-secondary) 72%, transparent)',
+            backdropFilter: 'saturate(180%) blur(20px)',
+            WebkitBackdropFilter: 'saturate(180%) blur(20px)',
+            borderColor: 'var(--color-border-light)',
+          }}
+        >
           {/* Mobile menu button */}
           <button
             onClick={() => setMobileOpen(true)}
-            className="lg:hidden p-2 -ml-2 rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:bg-[var(--color-bg-elevated)] transition-colors mr-3"
+            className="lg:hidden p-2 -ml-2 rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-text)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors mr-3"
           >
             <Menu size={20} />
           </button>

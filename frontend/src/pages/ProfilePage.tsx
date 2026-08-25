@@ -224,7 +224,7 @@ export default function ProfilePage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* User info card */}
-      <div className="card mb-8">
+      <div className="card mb-8 p-6">
         <div className="flex items-center gap-6">
           <div className="relative group shrink-0">
             <button
@@ -354,7 +354,7 @@ export default function ProfilePage() {
       {activeTab === 'profile' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* 考试雷达图 */}
-          <div className="card">
+          <div className="card p-6">
             <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
               <Trophy size={18} style={{ color: 'var(--color-primary)' }} />
               能力画像
@@ -371,7 +371,7 @@ export default function ProfilePage() {
                   <div className="h-64 mb-4">
                     <ResponsiveContainer width="100%" height="100%">
                       <RadarChart cx="50%" cy="50%" outerRadius="75%" data={radarData}>
-                        <PolarGrid stroke="var(--color-border)" />
+                        <PolarGrid stroke="var(--color-border-light)" />
                         <PolarAngleAxis dataKey="dimension" tick={{ fill: 'var(--color-text-secondary)', fontSize: 11 }} />
                         <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} />
                         <Radar name="得分" dataKey="score" stroke="var(--color-primary)" fill="var(--color-primary)" fillOpacity={0.15} />
@@ -401,7 +401,7 @@ export default function ProfilePage() {
           </div>
 
           {/* 学习画像雷达图 */}
-          <div className="card">
+          <div className="card p-6">
             <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
               <Brain size={18} style={{ color: 'var(--color-chart-1)' }} />
               学习画像
@@ -421,7 +421,7 @@ export default function ProfilePage() {
                   <div className="h-64 mb-4">
                     <ResponsiveContainer width="100%" height="100%">
                       <RadarChart cx="50%" cy="50%" outerRadius="75%" data={radarData}>
-                        <PolarGrid stroke="var(--color-border)" />
+                        <PolarGrid stroke="var(--color-border-light)" />
                         <PolarAngleAxis dataKey="dimension" tick={{ fill: 'var(--color-text-secondary)', fontSize: 11 }} />
                         <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} />
                         <Radar name="置信度" dataKey="score" stroke="var(--color-chart-1)" fill="var(--color-chart-1)" fillOpacity={0.15} />
@@ -430,7 +430,7 @@ export default function ProfilePage() {
                             if (!payload?.length) return null
                             const d = payload[0].payload
                             return (
-                              <div className="rounded-lg px-3 py-2 text-xs shadow-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
+                              <div className="rounded-lg px-3 py-2 text-xs shadow-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border-light)' }}>
                                 <p className="font-medium mb-1" style={{ color: 'var(--color-text)' }}>{d.dimension}</p>
                                 <p style={{ color: 'var(--color-text-secondary)' }}>{d.value}</p>
                                 <p style={{ color: 'var(--color-primary)' }}>置信度: {d.score}%</p>
@@ -464,7 +464,7 @@ export default function ProfilePage() {
           </div>
 
           {/* 学习统计 */}
-          <div className="card">
+          <div className="card p-6">
             <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
               <Zap size={18} style={{ color: 'var(--color-primary)' }} />
               学习统计
@@ -481,7 +481,7 @@ export default function ProfilePage() {
                 <div
                   key={i}
                   className="flex justify-between items-center p-3 rounded-lg"
-                  style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}
+                  style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border-light)' }}
                 >
                   <span className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>{stat.label}</span>
                   <span className="font-semibold text-sm" style={{ color: 'var(--color-text)' }}>{stat.value}</span>
@@ -495,7 +495,7 @@ export default function ProfilePage() {
       {activeTab === 'history' && (
         <div className="space-y-6">
           {/* 考试记录 */}
-          <div className="card">
+          <div className="card p-6">
             <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
               <ClipboardCheck size={18} style={{ color: 'var(--color-primary)' }} />
               考试记录
@@ -506,7 +506,7 @@ export default function ProfilePage() {
                   <div
                     key={record.id}
                     className="flex items-center justify-between p-3 rounded-lg"
-                    style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}
+                    style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border-light)' }}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{
@@ -541,7 +541,7 @@ export default function ProfilePage() {
           </div>
 
           {/* 学习记录 */}
-          <div className="card">
+          <div className="card p-6">
             <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
               <History size={18} style={{ color: 'var(--color-primary)' }} />
               学习记录
@@ -553,7 +553,7 @@ export default function ProfilePage() {
                     key={i}
                     to={`/learning/${record.courseId}/${record.lessonId}`}
                     className="flex items-center justify-between p-3 rounded-lg transition-colors hover:bg-[var(--color-tint-lavender)] group"
-                    style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}
+                    style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border-light)' }}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ background: 'var(--color-tint-lavender)' }}>
@@ -584,13 +584,13 @@ export default function ProfilePage() {
       {activeTab === 'settings' && (
         <div className="space-y-6">
           {/* 通知设置 */}
-          <div className="card">
+          <div className="card p-6">
             <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
               <Bell size={18} style={{ color: 'var(--color-primary)' }} />
               通知设置
             </h3>
             <div className="space-y-3">
-              <div className="flex items-center justify-between p-3 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
+              <div className="flex items-center justify-between p-3 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border-light)' }}>
                 <div>
                   <p className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>推送通知</p>
                   <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>接收学习提醒和系统通知</p>
@@ -606,7 +606,7 @@ export default function ProfilePage() {
                   />
                 </button>
               </div>
-              <div className="flex items-center justify-between p-3 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
+              <div className="flex items-center justify-between p-3 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border-light)' }}>
                 <div>
                   <p className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>邮件通知</p>
                   <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>接收学习报告和课程更新邮件</p>
@@ -626,12 +626,12 @@ export default function ProfilePage() {
           </div>
 
           {/* 外观设置 */}
-          <div className="card">
+          <div className="card p-6">
             <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
               <Shield size={18} style={{ color: 'var(--color-primary)' }} />
               外观设置
             </h3>
-            <div className="flex items-center justify-between p-3 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
+            <div className="flex items-center justify-between p-3 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border-light)' }}>
               <div>
                 <p className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>深色模式</p>
                 <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>切换深色/浅色主题</p>
@@ -650,13 +650,13 @@ export default function ProfilePage() {
           </div>
 
           {/* 账号安全 */}
-          <div className="card">
+          <div className="card p-6">
             <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
               <Lock size={18} style={{ color: 'var(--color-primary)' }} />
               账号安全
             </h3>
             <div className="space-y-3">
-              <div className="flex items-center justify-between p-3 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
+              <div className="flex items-center justify-between p-3 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border-light)' }}>
                 <div className="flex items-center gap-3">
                   <Lock size={16} style={{ color: 'var(--color-text-muted)' }} />
                   <div>
@@ -674,7 +674,7 @@ export default function ProfilePage() {
               </div>
 
               {showPasswordForm && (
-                <div className="p-4 rounded-lg space-y-3" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
+                <div className="p-4 rounded-lg space-y-3" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border-light)' }}>
                   <div>
                     <label className="text-xs font-medium mb-1 block" style={{ color: 'var(--color-text-secondary)' }}>当前密码</label>
                     <input
@@ -726,7 +726,7 @@ export default function ProfilePage() {
                     <button
                       onClick={() => { setShowPasswordForm(false); setPasswordMsg(''); setOldPassword(''); setNewPassword(''); setConfirmPassword('') }}
                       className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-                      style={{ color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' }}
+                      style={{ color: 'var(--color-text-secondary)', border: '1px solid var(--color-border-light)' }}
                     >
                       <X size={14} />
                       取消
@@ -740,7 +740,7 @@ export default function ProfilePage() {
       )}
 
       {activeTab === 'help' && (
-        <div className="card">
+        <div className="card p-6">
           <h3 className="text-lg font-semibold mb-6 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
             <HelpCircle size={18} style={{ color: 'var(--color-primary)' }} />
             帮助中心
@@ -753,7 +753,7 @@ export default function ProfilePage() {
               { q: '学习时长如何统计？', a: '系统会自动记录你在每个课程页面的停留时间。进入课程详情页后开始计时，切换页面或离开时停止。数据保存在本地，刷新页面不会丢失。' },
               { q: '学习记录在哪里查看？', a: '在个人中心的"学习记录"标签页可以查看所有浏览过的课程，按时间排序，点击可直接跳转到课程详情。' },
             ].map((item, i) => (
-              <div key={i} className="p-4 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
+              <div key={i} className="p-4 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border-light)' }}>
                 <h4 className="text-sm font-medium mb-2" style={{ color: 'var(--color-text)' }}>{item.q}</h4>
                 <p className="text-sm leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>{item.a}</p>
               </div>

@@ -225,7 +225,7 @@ export default function DashboardPage() {
   return (
     <div ref={containerRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
-        <h1 className="text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>
+        <h1 className="text-2xl font-semibold" style={{ color: 'var(--color-text)', letterSpacing: '-0.02em' }}>
           {username ? `${username} 的学习仪表盘` : '学习仪表盘'}
         </h1>
         <p className="text-sm mt-1" style={{ color: 'var(--color-text-secondary)' }}>
@@ -258,7 +258,7 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Exam trend chart */}
-        <div data-animate="dashboard-item" className="card lg:col-span-2">
+        <div data-animate="dashboard-item" className="card lg:col-span-2 p-6">
           <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
             <TrendingUp size={18} style={{ color: 'var(--color-primary)' }} />
             成绩趋势
@@ -273,11 +273,11 @@ export default function DashboardPage() {
                       <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border-light)" vertical={false} />
                   <XAxis dataKey="name" tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} />
                   <YAxis domain={[0, 100]} tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} />
                   <Tooltip
-                    contentStyle={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)', borderRadius: 8, fontSize: 12 }}
+                    contentStyle={{ background: 'var(--color-bg-elevated)', border: '1px solid var(--color-border-light)', borderRadius: 12, fontSize: 12, boxShadow: 'var(--shadow-card-hover)' }}
                     labelStyle={{ color: 'var(--color-text)' }}
                   />
                   <Area type="monotone" dataKey="score" name="综合分" stroke="var(--color-primary)" fill="url(#gradScore)" strokeWidth={2} />
@@ -294,7 +294,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Profile radar */}
-        <div data-animate="dashboard-item" className="card">
+        <div data-animate="dashboard-item" className="card p-6">
           <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
             <Brain size={18} style={{ color: 'var(--color-chart-1)' }} />
             学习画像
@@ -308,7 +308,7 @@ export default function DashboardPage() {
                     return { dimension: label, score: dim ? Math.round(dim.confidence * 100) : 0 }
                   })
                 }>
-                  <PolarGrid stroke="var(--color-border)" />
+                  <PolarGrid stroke="var(--color-border-light)" />
                   <PolarAngleAxis dataKey="dimension" tick={{ fill: 'var(--color-text-secondary)', fontSize: 10 }} />
                   <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} />
                   <Radar dataKey="score" stroke="var(--color-chart-1)" fill="var(--color-chart-1)" fillOpacity={0.15} />
@@ -321,7 +321,7 @@ export default function DashboardPage() {
               <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>暂无画像数据</p>
             </div>
           )}
-          <Link to="/profile" className="flex items-center justify-center gap-1 text-xs font-medium mt-3" style={{ color: 'var(--color-primary)' }}>
+          <Link to="/profile" className="flex items-center justify-center gap-1 text-xs font-medium mt-3 transition-colors" style={{ color: 'var(--color-link)' }}>
             查看详情 <ChevronRight size={12} />
           </Link>
         </div>
@@ -329,7 +329,7 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
         {/* Weekly activity */}
-        <div className="card">
+        <div className="card p-6">
           <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
             <Calendar size={18} style={{ color: 'var(--color-chart-2)' }} />
             近 7 天学习活动
@@ -347,7 +347,7 @@ export default function DashboardPage() {
                   <span className="text-xs font-medium" style={{ color: 'var(--color-text)' }}>{day.count}</span>
                   <div
                     className="w-full rounded-t-md transition-all duration-500"
-                    style={{ height: `${h}px`, background: day.count > 0 ? 'var(--color-chart-2)' : 'var(--color-border)', minHeight: 4 }}
+                    style={{ height: `${h}px`, background: day.count > 0 ? 'var(--color-chart-2)' : 'var(--color-border-light)', minHeight: 4 }}
                   />
                   <span className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>{day.label}</span>
                 </div>
@@ -357,7 +357,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Recent activity + active paths */}
-        <div className="card">
+        <div className="card p-6">
           <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
             <BookOpen size={18} style={{ color: 'var(--color-chart-5)' }} />
             最近动态
@@ -381,8 +381,8 @@ export default function DashboardPage() {
             )}
           </div>
           {activePaths.length > 0 && (
-            <div className="mt-4 pt-4 border-t border-[var(--color-border)]">
-              <Link to="/plan" className="flex items-center justify-between text-sm font-medium" style={{ color: 'var(--color-primary)' }}>
+            <div className="mt-4 pt-4 border-t border-[var(--color-border-light)]">
+              <Link to="/plan" className="flex items-center justify-between text-sm font-medium" style={{ color: 'var(--color-link)' }}>
                 <span>进行中的学习路径: {activePaths.length} 个</span>
                 <ChevronRight size={14} />
               </Link>
@@ -391,7 +391,7 @@ export default function DashboardPage() {
         </div>
       </div>
       {/* 学习效果评估 */}
-      <div className="card mt-6">
+      <div className="card mt-6 p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
             <ClipboardCheck size={18} style={{ color: 'var(--color-success)' }} />
@@ -441,7 +441,7 @@ export default function DashboardPage() {
                           <span style={{ color: 'var(--color-text-secondary)' }}>{topic}</span>
                           <span style={{ color: 'var(--color-text-muted)' }}>{String(score)}</span>
                         </div>
-                        <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--color-border)' }}>
+                        <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--color-border-light)' }}>
                           <div
                             className="h-full rounded-full transition-all duration-700"
                             style={{ width: `${pct}%`, background: pct >= 60 ? 'var(--color-success)' : 'var(--color-danger)' }}
@@ -474,7 +474,7 @@ export default function DashboardPage() {
             </div>
 
             {evalScale && (
-              <p className="text-xs pt-2 border-t border-[var(--color-border)]" style={{ color: 'var(--color-text-muted)' }}>
+              <p className="text-xs pt-2 border-t border-[var(--color-border-light)]" style={{ color: 'var(--color-text-muted)' }}>
                 分析依据：{evalScale.records} 条学习记录、{evalScale.quiz} 项测验数据
               </p>
             )}

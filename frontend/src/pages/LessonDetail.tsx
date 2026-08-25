@@ -187,7 +187,7 @@ export default function LessonDetail() {
       )}
 
       {/* Markdown content */}
-      <div className="rounded-xl border border-[var(--color-border)] p-6 sm:p-8" style={{ background: 'var(--color-bg-secondary)' }}>
+      <div className="rounded-[18px] p-6 sm:p-8" style={{ background: 'var(--color-bg-secondary)' }}>
         <div className="prose max-w-none" style={{ color: 'var(--color-text)' }}>
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
@@ -212,7 +212,7 @@ export default function LessonDetail() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="underline underline-offset-2"
-                  style={{ color: 'var(--color-primary)' }}
+                  style={{ color: 'var(--color-link)' }}
                   {...props}
                 >
                   {children}
@@ -272,7 +272,7 @@ export default function LessonDetail() {
       </div>
 
       {/* Source footer */}
-      <div className="mt-8 p-4 rounded-xl" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
+      <div className="mt-8 p-4 rounded-xl" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border-light)' }}>
         <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
           <strong style={{ color: 'var(--color-text)' }}>来源：</strong>{lesson.source}
           <span className="mx-2">·</span>
@@ -288,7 +288,7 @@ export default function LessonDetail() {
           <Link
             to={`/learning/${courseId}/${prevLesson.id}`}
             className="flex-1 flex items-center gap-3 px-5 py-4 rounded-xl transition-all duration-200 hover:shadow-sm group"
-            style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}
+            style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border-light)' }}
           >
             <ChevronLeft size={18} style={{ color: 'var(--color-text-muted)' }} className="group-hover:text-[var(--color-primary)] transition-colors shrink-0" />
             <div className="min-w-0">
@@ -302,7 +302,7 @@ export default function LessonDetail() {
           <Link
             to={`/learning/${courseId}/${nextLesson.id}`}
             className="flex-1 flex items-center justify-end gap-3 px-5 py-4 rounded-xl transition-all duration-200 hover:shadow-sm group text-right"
-            style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}
+            style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border-light)' }}
           >
             <div className="min-w-0">
               <p className="text-xs mb-0.5" style={{ color: 'var(--color-text-muted)' }}>下一课</p>

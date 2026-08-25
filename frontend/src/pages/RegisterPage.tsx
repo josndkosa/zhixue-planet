@@ -74,7 +74,7 @@ export default function RegisterPage() {
           <p className="text-sm mt-2" style={{ color: 'var(--color-text-muted)' }}>创建你的学习账号</p>
         </Link>
 
-        <div className="bg-white rounded-xl border border-[var(--color-border)] p-8">
+        <div className="card p-8">
           <div className="flex items-center gap-2 mb-6">
             <UserPlus size={18} style={{ color: 'var(--color-primary)' }} />
             <h2 className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>注册账号</h2>

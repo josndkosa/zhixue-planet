@@ -360,8 +360,8 @@ export default function ExamPage() {
               <button
                 key={key}
                 onClick={() => { setDifficulty(key); setPhase('select') }}
-                className="p-6 rounded-xl border text-left transition-all duration-200 hover:shadow-md"
-                style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}
+                className="surface-card p-6 rounded-[18px] text-left transition-all duration-200 card-lift"
+                style={{ background: 'var(--color-bg-secondary)' }}
               >
                 <div className="flex items-center gap-2 mb-3">
                   <span className="text-2xl" style={{ color: config.color }}>{config.icon}</span>
@@ -437,14 +437,14 @@ export default function ExamPage() {
         <div className="animate-fade-in">
           {/* 坐姿检测提示 */}
           {postureStartFailed ? (
-            <div className="mb-4 p-3 rounded-lg flex items-center gap-3" style={{ background: 'var(--color-tint-peach)', border: '1px solid var(--color-border)' }}>
+            <div className="mb-4 p-3 rounded-lg flex items-center gap-3" style={{ background: 'var(--color-tint-peach)', border: '1px solid var(--color-border-light)' }}>
               <Camera size={18} style={{ color: 'var(--color-warning-text)' }} />
               <p className="text-xs" style={{ color: 'var(--color-warning-text)' }}>
                 坐姿检测不可用（摄像头打开失败），本次考试坐姿分将不计入综合分
               </p>
             </div>
           ) : (
-            <div className="mb-4 p-3 rounded-lg flex items-center gap-3" style={{ background: 'var(--color-tint-sky)', border: '1px solid var(--color-border)' }}>
+            <div className="mb-4 p-3 rounded-lg flex items-center gap-3" style={{ background: 'var(--color-tint-sky)', border: '1px solid var(--color-border-light)' }}>
               <Camera size={18} style={{ color: 'var(--color-primary)' }} />
               <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
                 摄像头已启动，答题过程中请保持端正坐姿，结束后自动评分
@@ -476,7 +476,7 @@ export default function ExamPage() {
             />
           </div>
 
-          <div className="rounded-xl border p-6 mb-6" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>
+          <div className="rounded-[18px] p-6 mb-6" style={{ background: 'var(--color-bg-secondary)' }}>
             <h2 className="text-lg font-medium mb-6" style={{ color: 'var(--color-text)' }}>{currentQ.question}</h2>
 
             {/* 选择题 */}
@@ -554,7 +554,7 @@ export default function ExamPage() {
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    <div className="p-4 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
+                    <div className="p-4 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border-light)' }}>
                       <p className="text-xs font-medium mb-1" style={{ color: 'var(--color-text-muted)' }}>你的答案：</p>
                       <p className="text-sm" style={{ color: 'var(--color-text)' }}>{String(answers[currentQ.id])}</p>
                     </div>
@@ -610,7 +610,7 @@ export default function ExamPage() {
               { label: '坐姿得分', value: postureAvailable ? postureScore : null, color: 'var(--color-primary)' },
               { label: '综合得分', value: compositeScore, color: compositeScore >= 60 ? 'var(--color-success)' : 'var(--color-danger)' },
             ].map(s => (
-              <div key={s.label} className="card-lift rounded-xl border p-4 text-center" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>
+              <div key={s.label} className="surface-card card-lift rounded-[18px] p-4 text-center" style={{ background: 'var(--color-bg-secondary)' }}>
                 <p className="text-xs mb-1" style={{ color: 'var(--color-text-muted)' }}>{s.label}</p>
                 {s.value === null ? (
                   <p className="text-2xl font-bold" style={{ color: 'var(--color-text-muted)' }}>N/A</p>
@@ -622,7 +622,7 @@ export default function ExamPage() {
           </div>
 
           {!postureAvailable && (
-            <div className="mb-6 p-3 rounded-lg flex items-center gap-2" style={{ background: 'var(--color-tint-peach)', border: '1px solid var(--color-border)' }}>
+            <div className="mb-6 p-3 rounded-lg flex items-center gap-2" style={{ background: 'var(--color-tint-peach)', border: '1px solid var(--color-border-light)' }}>
               <AlertCircle size={16} style={{ color: 'var(--color-warning-text)' }} />
               <p className="text-xs" style={{ color: 'var(--color-warning-text)' }}>
                 坐姿检测不可用（{postureErrorText}），坐姿得分显示 N/A，未计入综合分。
@@ -631,7 +631,7 @@ export default function ExamPage() {
           )}
 
           {radarData.length >= 3 && (
-            <div className="rounded-xl border p-6 mb-6" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>
+            <div className="rounded-[18px] p-6 mb-6" style={{ background: 'var(--color-bg-secondary)' }}>
               <h3 className="text-base font-semibold mb-4" style={{ color: 'var(--color-text)' }}>能力雷达图</h3>
               <div className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
@@ -646,7 +646,7 @@ export default function ExamPage() {
             </div>
           )}
 
-          <div className="rounded-xl border p-6 mb-6" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>
+          <div className="rounded-[18px] p-6 mb-6" style={{ background: 'var(--color-bg-secondary)' }}>
             <h3 className="text-base font-semibold mb-4" style={{ color: 'var(--color-text)' }}>各维度得分</h3>
             <div className="space-y-3">
               {radarData.map(item => (
@@ -662,7 +662,7 @@ export default function ExamPage() {
           </div>
 
           {questions.some(q => !isCorrect(q, answers[q.id])) && (
-            <div className="rounded-xl border p-6 mb-6" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>
+            <div className="rounded-[18px] p-6 mb-6" style={{ background: 'var(--color-bg-secondary)' }}>
               <h3 className="text-base font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
                 <Sparkles size={16} style={{ color: 'var(--color-primary)' }} />
                 动态迭代建议（基于答题表现）
@@ -712,7 +712,7 @@ export default function ExamPage() {
                       <Fragment key={d.topic}>
                         <div
                           className="flex items-center gap-4 p-4 rounded-xl"
-                          style={{ background: style.bg, border: '1px solid var(--color-border)' }}
+                          style={{ background: style.bg, border: '1px solid var(--color-border-light)' }}
                         >
                           <div
                             className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
@@ -756,7 +756,7 @@ export default function ExamPage() {
                           )}
                         </div>
                         {content && (
-                          <div className="mt-2 p-4 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
+                          <div className="mt-2 p-4 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border-light)' }}>
                             <p className="text-xs font-medium mb-2" style={{ color: style.fg }}>
                               {d.action === 'degrade' ? '降维版' : '进阶任务'} · {d.topic}
                             </p>
@@ -774,11 +774,11 @@ export default function ExamPage() {
           )}
 
           {questions.some(q => !isCorrect(q, answers[q.id])) && (
-            <div className="rounded-xl border p-6 mb-6" style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>
+            <div className="rounded-[18px] p-6 mb-6" style={{ background: 'var(--color-bg-secondary)' }}>
               <h3 className="text-base font-semibold mb-4" style={{ color: 'var(--color-text)' }}>错题回顾</h3>
               <div className="space-y-4">
                 {questions.filter(q => !isCorrect(q, answers[q.id])).map((q, i) => (
-                  <div key={q.id} className="p-4 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border)' }}>
+                  <div key={q.id} className="p-4 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border-light)' }}>
                     <p className="text-sm font-medium mb-2" style={{ color: 'var(--color-text)' }}>{i + 1}. {q.question}</p>
                     {q.type === 'choice' && (
                       <>

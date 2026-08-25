@@ -43,7 +43,7 @@ export default function ProfileCard({ summary, dimensions }: ProfileCardProps) {
   }))
 
   return (
-    <div className="card">
+    <div className="card p-6">
       <div className="flex items-center gap-3 mb-5">
         <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: 'var(--color-tint-lavender)' }}>
           <User size={20} style={{ color: 'var(--color-primary)' }} />
@@ -60,7 +60,7 @@ export default function ProfileCard({ summary, dimensions }: ProfileCardProps) {
           <div className="h-56 mb-5">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="75%" data={radarData}>
-                <PolarGrid stroke="var(--color-border)" />
+                <PolarGrid stroke="var(--color-border-light)" />
                 <PolarAngleAxis
                   dataKey="dimension"
                   tick={{ fill: 'var(--color-text-secondary)', fontSize: 11 }}

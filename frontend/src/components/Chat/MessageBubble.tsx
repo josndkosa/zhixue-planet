@@ -122,13 +122,12 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
         )}
 
         <div
-          className={`relative group px-4 py-3 rounded-xl text-sm leading-relaxed ${
+          className={`relative group px-4 py-3 rounded-[18px] text-sm leading-relaxed ${
             isUser ? 'inline-block text-left' : ''
           }`}
           style={{
-            background: isUser ? 'var(--agent-orchestrator-tint)' : 'var(--color-bg-secondary)',
-            color: 'var(--color-text)',
-            border: isUser ? 'none' : '1px solid var(--color-border)',
+            background: isUser ? 'var(--color-user-bubble)' : 'var(--color-bg-secondary)',
+            color: isUser ? '#ffffff' : 'var(--color-text)',
           }}
         >
           <ReactMarkdown>{message.content}</ReactMarkdown>
@@ -136,7 +135,7 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
           <button
             onClick={handleCopy}
             className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded"
-            style={{ color: 'var(--color-text-muted)' }}
+            style={{ color: isUser ? 'rgba(255,255,255,0.75)' : 'var(--color-text-muted)' }}
           >
             {copied ? <Check size={14} /> : <Copy size={14} />}
           </button>

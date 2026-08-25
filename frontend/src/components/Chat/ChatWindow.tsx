@@ -209,7 +209,7 @@ export default function ChatWindow() {
                   className="text-left px-4 py-3 rounded-xl text-sm transition-all duration-200"
                   style={{
                     background: 'var(--color-bg-secondary)',
-                    border: '1px solid var(--color-border)',
+                    border: '1px solid var(--color-border-light)',
                     color: 'var(--color-text-secondary)',
                   }}
                   onMouseEnter={(e) => {
@@ -217,7 +217,7 @@ export default function ChatWindow() {
                     e.currentTarget.style.color = 'var(--color-primary)'
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor = 'var(--color-border)'
+                    e.currentTarget.style.borderColor = 'var(--color-border-light)'
                     e.currentTarget.style.color = 'var(--color-text-secondary)'
                   }}
                 >
@@ -240,7 +240,7 @@ export default function ChatWindow() {
             <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'var(--color-tint-lavender)' }}>
               <Bot size={16} style={{ color: 'var(--color-primary)' }} />
             </div>
-            <div className="rounded-xl px-4 py-3 border border-[var(--color-border)]" style={{ background: 'var(--color-bg-secondary)' }}>
+            <div className="rounded-[18px] px-4 py-3" style={{ background: 'var(--color-bg-secondary)' }}>
               <div className="flex gap-1.5">
                 <span className="w-2 h-2 rounded-full animate-pulse agent-node" />
                 <span className="w-2 h-2 rounded-full animate-pulse agent-node" style={{ animationDelay: '150ms' }} />
@@ -339,7 +339,7 @@ export default function ChatWindow() {
               className="w-full rounded-xl px-4 py-3 pr-12 text-sm resize-none transition-all focus:outline-none"
               style={{
                 background: 'var(--color-bg)',
-                border: '1px solid var(--color-border)',
+                border: '1px solid var(--color-border-light)',
                 color: 'var(--color-text)',
                 minHeight: 48,
                 maxHeight: 120,

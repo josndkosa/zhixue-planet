@@ -82,7 +82,7 @@ export default function EntranceTestPage() {
   if (result) {
     return (
       <div className="min-h-screen flex items-center justify-center px-4 py-8" style={{ background: 'var(--color-bg-secondary)' }}>
-        <div className="w-full max-w-xl bg-white rounded-xl border border-[var(--color-border)] p-8">
+        <div className="w-full max-w-xl card p-8">
           <div className="flex items-center gap-2 mb-6">
             <Check size={20} style={{ color: 'var(--color-success)' }} />
             <h1 className="text-xl font-semibold" style={{ color: 'var(--color-text)' }}>测评完成</h1>
@@ -136,7 +136,7 @@ export default function EntranceTestPage() {
 
         <div className="space-y-4">
           {questions.map((q, idx) => (
-            <div key={q.id} className="bg-white rounded-xl border border-[var(--color-border)] p-6">
+            <div key={q.id} className="card p-6">
               <div className="flex items-start gap-2 mb-3">
                 <BookOpen size={16} className="shrink-0 mt-0.5" style={{ color: 'var(--agent-resource)' }} />
                 <div>

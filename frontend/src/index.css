@@ -25,6 +25,14 @@
   --color-border: #d2d2d7;
   --color-border-light: #e8e8ed;
 
+  /* Apple link blue */
+  --color-link: #0066cc;
+  --color-link-hover: #004499;
+
+  /* Card shadow（苹果式极柔和投影） */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.04);
+  --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.05), 0 12px 32px rgba(0, 0, 0, 0.08);
+
   /* Semantic */
   --color-success: #1aae39;
   --color-danger: #e03131;
@@ -96,11 +104,15 @@
   --color-danger-text: #c21f1f;
   --color-info-text: #5645d4;
 
-  /* Dark-section text (for dark bg sections in light mode) */
+  /* Dark-section text (for dark bg sections in light mode)
+     secondary 用 #a1a1a6：#86868b 在 #1d1d1f 上只有约 4.6:1，17px 正文发虚 */
   --color-text-inverse: #f5f5f7;
-  --color-text-inverse-secondary: #86868b;
-  --color-text-inverse-muted: #636366;
+  --color-text-inverse-secondary: #a1a1a6;
+  --color-text-inverse-muted: #86868b;
   --color-surface-inverse: #1d1d1f;
+
+  /* 用户气泡/头像底：light 模式 #5645d4 + 白字 ≈ 5.9:1（AA 通过） */
+  --color-user-bubble: #5645d4;
 
   /* Sidebar */
   --sidebar-width: 260px;
@@ -123,6 +135,14 @@
 
   --color-border: #38383a;
   --color-border-light: #2c2c2e;
+
+  /* Apple link blue (dark) */
+  --color-link: #2997ff;
+  --color-link-hover: #4da6ff;
+
+  /* Card shadow (dark)：投影在深底上几乎不可见，略加深即可 */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.2);
+  --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.3);
 
   /* Semantic (slightly brighter for dark bg contrast) */
   --color-success: #30d158;
@@ -194,6 +214,11 @@
   --color-text-inverse-secondary: #a1a1a6;
   --color-text-inverse-muted: #6e6e73;
   --color-surface-inverse: #1d1d1f;
+
+  /* 用户气泡/头像底（dark）：原 #7c6ce0 + 白字 ≈ 4.1:1 < WCAG AA 4.5:1。
+     改用 #5645d4（与 light 主色一致），白字 ≈ 5.9:1 通过 AA。
+     这是评审 P2-8 要求的对比度修正。 */
+  --color-user-bubble: #5645d4;
 
   color-scheme: dark;
 }
@@ -433,19 +458,61 @@
   }
 
   /* Card container（此前 19 处 className="card" 无对应定义，属既有缺陷）
-     不含 padding：各调用点自带 p-4 / p-0 */
+     不含 padding：各调用点自带 p-4 / p-0
+     苹果式：大圆角 + 柔和投影取代明显描边 */
   .card {
     background: var(--color-bg-elevated);
     border: 1px solid var(--color-border-light);
-    border-radius: 16px;
+    border-radius: 18px;
+    box-shadow: var(--shadow-card);
   }
 
   /* Card hoverable */
   .card-hoverable {
-    transition: box-shadow 200ms ease, transform 200ms ease;
+    transition: box-shadow 300ms ease, transform 300ms ease;
   }
   .card-hoverable:hover {
-    box-shadow: var(--shadow-brand);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  /* Surface card：解决 .card-lift / .card-hoverable hover 阴影被内联 boxShadow 覆盖的回归。
+     只定义 box-shadow，background 留给内联或按父级。
+     圆角沿用调用点原有的 rounded-[18px] / .rounded-* */
+  .surface-card {
+    box-shadow: var(--shadow-card);
+  }
+
+  /* ===== Apple 式文字链接（蓝 + chevron 前移） ===== */
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: var(--color-link);
+    font-size: 17px;
+    font-weight: 400;
+    text-decoration: none;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    line-height: 1.4;
+    transition: color 200ms ease;
+  }
+  .link-arrow:hover {
+    color: var(--color-link-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .link-arrow svg {
+    transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .link-arrow:hover svg {
+    transform: translateX(2px);
+  }
+  .link-arrow:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+    border-radius: 2px;
   }
 
   /* Skeleton loading */
@@ -559,11 +626,12 @@
     color: var(--color-text-inverse);
   }
   .card-lift {
-    transition: transform 200ms ease, box-shadow 200ms ease;
+    transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 350ms ease;
+    will-change: transform;
   }
   .card-lift:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-brand);
+    transform: translateY(-4px) scale(1.015);
+    box-shadow: var(--shadow-brand-lg);
   }
   .count-num {
     font-variant-numeric: tabular-nums;
@@ -583,6 +651,57 @@
   /* Chat 消息进入动画（§4.5）：仅 last-message 挂这个类，其余不重排 */
   .chat-msg-enter {
     animation: chat-msg-enter 300ms ease-out both;
+  }
+
+  /* ===== Apple 风微交互 ===== */
+
+  /* 按钮内箭头：hover 时前移，与文字拉开呼吸感 */
+  .btn-primary svg,
+  .btn-inverse svg {
+    transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-primary:hover svg,
+  .btn-inverse:hover svg {
+    transform: translateX(3px);
+  }
+
+  /* Hero 底部滚动提示：细线 + 渐隐圆点，垂直呼吸 */
+  .scroll-hint {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    user-select: none;
+    pointer-events: none;
+  }
+  .scroll-hint-line {
+    width: 1px;
+    height: 44px;
+    overflow: hidden;
+    background: var(--color-border-light);
+    position: relative;
+  }
+  .scroll-hint-line::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -50%;
+    width: 100%;
+    height: 50%;
+    background: var(--color-text-muted);
+    animation: scroll-hint-drop 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+
+  /* Lenis 平滑滚动接管时，关闭原生 smooth 避免双重缓动 */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
   }
 }
 
@@ -604,6 +723,11 @@
 @keyframes chat-msg-enter {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scroll-hint-drop {
+  0% { top: -50%; }
+  60%, 100% { top: 110%; }
 }
 
 /* Reduced motion support */

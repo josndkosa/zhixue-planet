@@ -58,7 +58,7 @@ export default function BlindspotRadar({ dimensionScores }: BlindspotRadarProps)
       <div className="h-56">
         <ResponsiveContainer width="100%" height="100%">
           <RadarChart cx="50%" cy="50%" outerRadius="75%" data={data}>
-            <PolarGrid stroke="var(--color-border)" />
+            <PolarGrid stroke="var(--color-border-light)" />
             <PolarAngleAxis dataKey="dimension" tick={{ fill: 'var(--color-text-secondary)', fontSize: 11 }} />
             <PolarRadiusAxis angle={90} domain={[0, 100]} tick={{ fill: 'var(--color-text-muted)', fontSize: 9 }} />
             <Radar

@@ -42,7 +42,7 @@ export default function LearningCenter() {
         ].map((stat) => {
           const Icon = stat.icon
           return (
-            <div key={stat.label} className="rounded-xl p-4 flex items-center gap-4 border border-[var(--color-border)]" style={{ background: 'var(--color-bg-secondary)' }}>
+            <div key={stat.label} className="rounded-[18px] p-4 flex items-center gap-4" style={{ background: 'var(--color-bg-secondary)' }}>
               <div className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0" style={{ background: stat.tint }}>
                 <Icon size={20} style={{ color: stat.color }} />
               </div>
@@ -63,7 +63,7 @@ export default function LearningCenter() {
           const videos = course.lessons.filter(l => l.type === 'video')
 
           return (
-            <div key={course.id} className="rounded-xl border border-[var(--color-border)] overflow-hidden card-lift" style={{ background: 'var(--color-bg-secondary)' }}>
+            <div key={course.id} className="surface-card rounded-[18px] overflow-hidden card-lift" style={{ background: 'var(--color-bg-secondary)' }}>
               <button onClick={() => toggleCourse(course.id)} className="w-full flex items-center gap-4 p-5 text-left">
                 <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ background: `${color}15` }}>
                   <BookOpen size={24} style={{ color }} />
@@ -80,7 +80,7 @@ export default function LearningCenter() {
               </button>
 
               {isExpanded && (
-                <div className="border-t border-[var(--color-border)]">
+                <div className="border-t border-[var(--color-border-light)]">
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 p-5">
                     {/* Documents */}
                     <div>

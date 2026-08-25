@@ -44,7 +44,7 @@ export default function ForgotPasswordPage() {
     return (
       <div className="min-h-screen flex items-center justify-center px-4" style={{ background: 'var(--color-bg-secondary)' }}>
         <div className="relative w-full max-w-md">
-          <div className="bg-white rounded-xl border border-[var(--color-border)] p-8 text-center">
+          <div className="card p-8 text-center">
             <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: 'var(--color-tint-mint)' }}>
               <CheckCircle size={32} style={{ color: 'var(--color-success-text)' }} />
             </div>
@@ -81,7 +81,7 @@ export default function ForgotPasswordPage() {
           <p className="text-sm mt-2" style={{ color: 'var(--color-text-muted)' }}>重置你的密码</p>
         </Link>
 
-        <div className="bg-white rounded-xl border border-[var(--color-border)] p-8">
+        <div className="card p-8">
           <div className="flex items-center gap-2 mb-6">
             <KeyRound size={18} style={{ color: 'var(--color-primary)' }} />
             <h2 className="text-lg font-semibold" style={{ color: 'var(--color-text)' }}>找回密码</h2>
