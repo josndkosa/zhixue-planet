@@ -1,0 +1,45 @@
+#!/bin/sh
+# 提交纪律钩子：强制"代码-文档同步"决策显式化（XH-202630 P0-1 配套机制）
+# 规则：每个提交必须满足以下其一，否则拒绝：
+#   1) subject 带 docs scope（纯文档提交）：docs(plan): xxx
+#   2) 正文含 Docs-Sync: 行，说明本次同步/未同步哪份文档（值可为 none）
+#   3) 正文含 [no-docs] 标记（声明本次改动不涉及对外描述口径）
+# 紧急绕过：git commit --no-verify（请在事后补文档同步提交）
+
+msg_file="$1"
+[ -f "$msg_file" ] || exit 1
+msg=$(cat "$msg_file")
+
+# 规则 1：docs scope
+if echo "$msg" | head -1 | grep -qE '^docs(\([^)]*\))?:'; then
+  exit 0
+fi
+
+# 规则 2：Docs-Sync 尾注
+if echo "$msg" | grep -qE '^Docs-Sync:.'; then
+  exit 0
+fi
+
+# 规则 3：显式 no-docs 声明
+if echo "$msg" | grep -q '\[no-docs\]'; then
+  exit 0
+fi
+
+cat >&2 <<'EOF'
+[x] 提交被拒绝：commit message 未声明文档同步状态
+
+本仓库纪律：代码层做了实事，描述层必须跟上（赛题 P0-1）。
+请满足以下其一后重新提交：
+
+  1. 纯文档提交：subject 用 docs scope
+       docs(plan): 对齐设计方案 7 Agent 口径
+  2. 代码提交 + 正文加一行尾注，写明同步了哪份文档
+       Docs-Sync: 项目文档/智学星球_作品设计实现方案.docx 摘要与2.1节
+     本次确实无需改文档时：
+       Docs-Sync: none（评测报告自动产物，无对外口径变化）
+  3. 声明与对外口径无关：
+       [no-docs]
+
+紧急绕过：git commit --no-verify（仅限紧急，事后补 docs 提交）
+EOF
+exit 1
