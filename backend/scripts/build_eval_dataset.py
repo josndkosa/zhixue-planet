@@ -21,7 +21,17 @@ BACKEND_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND_ROOT))
 
 from app.services.build_helpers import _extract_concepts
-KB_INDEX = BACKEND_ROOT / "knowledge_base" / "ai_engineering" / "index.json"
+
+# 默认优先使用 ai_engineering（已沉淀的评测口径）；若已移至 _disabled/ 则回退到 ai_intro
+_DEFAULT_KB_CANDIDATES = ["ai_engineering", "ai_intro"]
+KB_INDEX: Path | None = None
+for _name in _DEFAULT_KB_CANDIDATES:
+    _candidate = BACKEND_ROOT / "knowledge_base" / _name / "index.json"
+    if _candidate.exists():
+        KB_INDEX = _candidate
+        break
+if KB_INDEX is None:
+    KB_INDEX = BACKEND_ROOT / "knowledge_base" / "ai_engineering" / "index.json"
 OUT_PATH = BACKEND_ROOT / "data" / "eval_cases.json"
 
 # spec §2.1：3 组差异化画像

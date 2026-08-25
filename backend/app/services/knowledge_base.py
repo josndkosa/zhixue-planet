@@ -43,6 +43,8 @@ class KnowledgeBase:
         for course_dir in self.base_dir.iterdir():
             if not course_dir.is_dir():
                 continue
+            if course_dir.name.startswith("_"):
+                continue
             index_path = course_dir / "index.json"
             if not index_path.exists():
                 continue
