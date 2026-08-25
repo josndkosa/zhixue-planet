@@ -36,8 +36,9 @@ frontend/dist/
 posture_detection/posture_result.json
 posture_result.json
 
-# 上传文件（头像等）
-backend/uploads/
+# 上传文件（头像等）— 2026-08-26 决定入库：团队授权推真实头像
+# backend/uploads/
 
-# 数据库（不入版本控制：含开发数据/可能含用户记录；回滚覆盖开发库是事故）
-*.db
+# 数据库（开发库）— 2026-08-26 团队决定入库：含真实 QQ 邮箱/头像
+# （memory feedback_gitee_push_realdata 明确授权；后续禁止 force-push 覆盖）
+# *.db
