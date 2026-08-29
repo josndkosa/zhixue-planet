@@ -95,8 +95,10 @@ def test_real_chapter_1_extracts_clean_concepts():
     from pathlib import Path
     chapter_path = (
         Path(__file__).resolve().parents[1]
-        / "knowledge_base" / "ai_engineering" / "chapters" / "chapter_1.md"
+        / "knowledge_base" / "_disabled" / "ai_engineering" / "chapters" / "chapter_1.md"
     )
+    if not chapter_path.exists():
+        pytest.skip("ai_engineering 章节已移出主知识库，待人工复核")
     md = chapter_path.read_text(encoding="utf-8")
     from app.services.build_helpers import _extract_concepts
     concepts = _extract_concepts(md)
