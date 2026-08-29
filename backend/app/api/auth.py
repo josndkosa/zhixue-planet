@@ -21,7 +21,7 @@ class LoginRequest(BaseModel):
 
 class RegisterRequest(BaseModel):
     username: str = Field(..., min_length=2, max_length=50)
-    password: str = Field(..., min_length=3, max_length=128)
+    password: str = Field(..., min_length=8, max_length=128)
     email: str | None = None
     major: str | None = None
     grade: str | None = None
@@ -30,7 +30,12 @@ class RegisterRequest(BaseModel):
 
 class ForgotPasswordRequest(BaseModel):
     username: str = Field(..., min_length=1, max_length=50)
-    new_password: str = Field(..., min_length=3, max_length=128)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+
+class ChangePasswordRequest(BaseModel):
+    old_password: str = Field(..., min_length=1, max_length=128)
+    new_password: str = Field(..., min_length=8, max_length=128)
 
 
 class TokenResponse(BaseModel):
@@ -51,6 +56,8 @@ async def login(req: LoginRequest, db: AsyncSession = Depends(get_db)):
 
     if not user or not verify_password(req.password, user.hashed_password):
         raise HTTPException(status_code=401, detail="用户名或密码错误")
+    if not user.is_active:
+        raise HTTPException(status_code=403, detail="账号已被禁用")
 
     token = create_access_token({"sub": str(user.id), "username": user.username})
     return TokenResponse(access_token=token, user_id=user.id, username=user.username, is_admin=user.is_admin)
@@ -112,6 +119,21 @@ async def forgot_password(req: ForgotPasswordRequest, db: AsyncSession = Depends
     await db.flush()
 
     return {"message": "密码重置成功", "username": user.username}
+
+
+@router.post("/change-password")
+async def change_password(
+    req: ChangePasswordRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """修改当前登录用户的密码"""
+    if not verify_password(req.old_password, current_user.hashed_password):
+        raise HTTPException(status_code=400, detail="当前密码错误")
+
+    current_user.hashed_password = hash_password(req.new_password)
+    await db.flush()
+    return {"ok": True}
 
 
 @router.get("/me")

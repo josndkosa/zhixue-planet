@@ -1,4 +1,6 @@
 """应用配置"""
+import secrets
+import warnings
 import os
 from dotenv import load_dotenv
 
@@ -12,7 +14,26 @@ DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./zhixue_planet.db")
 
 # JWT配置
-SECRET_KEY = os.getenv("SECRET_KEY", "zhixue-planet-secret-key-2024")
+def resolve_secret_key(value: str | None) -> str:
+    """Use a runtime-generated key when SECRET_KEY is not configured."""
+    configured = (value or "").strip()
+    if configured:
+        return configured
+
+    warnings.warn(
+        "SECRET_KEY 未配置：已生成临时随机密钥，重启后旧登录会话将失效。"
+        "请在 .env 中设置 SECRET_KEY。",
+        UserWarning,
+        stacklevel=2,
+    )
+    print(
+        "[WARNING] SECRET_KEY 未配置：已生成临时随机密钥，"
+        "重启后旧登录会话将失效。请在 .env 中设置 SECRET_KEY。"
+    )
+    return secrets.token_urlsafe(48)
+
+
+SECRET_KEY = resolve_secret_key(os.getenv("SECRET_KEY"))
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7天
 

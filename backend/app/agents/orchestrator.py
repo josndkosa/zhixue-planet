@@ -1,4 +1,6 @@
 """智能体协调器"""
+from contextlib import contextmanager
+from contextvars import ContextVar
 import logging
 from datetime import datetime, timezone
 from typing import AsyncGenerator
@@ -45,10 +47,16 @@ class AgentOrchestrator:
 
         # 协同决策中间数据（W2 内存版，P0-6 可视化 / P0-10 交付数据用）
         self.trace: list[dict] = []
+        self._trace_context: ContextVar[list[dict] | None] = ContextVar(
+            "agent_orchestrator_trace", default=None
+        )
 
     def _trace(self, agent: str, action: str, status: str, summary: str = "") -> None:
         """记录协同轨迹"""
-        self.trace.append({
+        target = self._trace_context.get()
+        if target is None:
+            target = self.trace
+        target.append({
             "agent": agent,
             "action": action,
             "status": status,
@@ -58,7 +66,19 @@ class AgentOrchestrator:
 
     def get_trace(self) -> list[dict]:
         """公开读取轨迹（副本），不暴露内部 list 引用"""
+        trace = self._trace_context.get()
+        if trace is not None:
+            return list(trace)
         return list(self.trace)
+
+    @contextmanager
+    def trace_scope(self):
+        """为一次请求分配独立 trace，避免并发生成时轨迹串台。"""
+        token = self._trace_context.set([])
+        try:
+            yield self._trace_context.get()
+        finally:
+            self._trace_context.reset(token)
 
     def reset_trace(self) -> None:
         """测试用：清空轨迹"""

@@ -266,9 +266,10 @@ async def send_message(
 
         try:
             # 统一调用handle_message获取完整结果（含type、data等结构化字段）
-            # P0-6：记录 trace 起点，handle_message 后取 trace 切片 = 本次生成的协同轨迹
-            trace_start = len(orchestrator.get_trace())
-            result = await orchestrator.handle_message(current_user.id, req.message, context)
+            # 请求级 trace：并发时每条 SSE 轨迹只收集本请求事件，读取时不再混入其他请求。
+            with orchestrator.trace_scope() as trace_collector:
+                result = await orchestrator.handle_message(current_user.id, req.message, context)
+                request_pipeline = list(trace_collector)
             full_content = result.get("response", "处理完成")
             agent_name = result.get("agent", "orchestrator")
 
@@ -301,7 +302,7 @@ async def send_message(
                         "metadata": rd.get("metadata") or {},            # 难度档位等元信息（前端徽章）
                         "review": rd.get("review"),                       # 终审裁决（前端渲染徽章）
                         "debate": rd.get("debate"),                       # 辩论记录（质疑条数等）
-                        "pipeline": orchestrator.get_trace()[trace_start:],  # 本次生成的协同轨迹
+                        "pipeline": request_pipeline,
                     }
                     msg_data['resource'] = resource
                     extra_data = {"resource": resource}
@@ -411,8 +412,12 @@ async def websocket_chat(websocket: WebSocket):
     # 校验用户存在
     async with async_session() as db:
         result = await db.execute(select(User).where(User.id == user_id))
-        if result.scalar_one_or_none() is None:
+        user = result.scalar_one_or_none()
+        if user is None:
             await websocket.close(code=1008, reason="用户不存在")
+            return
+        if not user.is_active:
+            await websocket.close(code=1008, reason="账号已被禁用")
             return
 
     await manager.connect(websocket, user_id)
@@ -433,7 +438,8 @@ async def websocket_chat(websocket: WebSocket):
                 recent = await _load_recent_messages_for_ws(message.get("session_id"), user_id, db)
                 context["conversation"] = recent
 
-            result = await orchestrator.handle_message(user_id, content, context)
+            with orchestrator.trace_scope():
+                result = await orchestrator.handle_message(user_id, content, context)
 
             reply = result.get("response", "")
             ok_out, _ = check(reply)
