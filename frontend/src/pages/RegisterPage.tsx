@@ -27,8 +27,8 @@ export default function RegisterPage() {
       setError('请输入用户名和密码')
       return
     }
-    if (password.length < 3) {
-      setError('密码长度至少3位')
+    if (password.length < 8) {
+      setError('密码长度至少8位')
       return
     }
     if (password !== confirmPassword) {
@@ -105,7 +105,7 @@ export default function RegisterPage() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="请输入密码（至少3位）"
+                  placeholder="请输入密码（至少8位）"
                   className="input pr-12"
                 />
                 <button

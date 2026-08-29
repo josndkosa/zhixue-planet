@@ -159,8 +159,8 @@ export default function ProfilePage() {
       setPasswordMsg('两次输入的新密码不一致')
       return
     }
-    if (newPassword.length < 6) {
-      setPasswordMsg('新密码至少 6 位')
+    if (newPassword.length < 8) {
+      setPasswordMsg('新密码至少 8 位')
       return
     }
     setPasswordLoading(true)
@@ -694,7 +694,7 @@ export default function ProfilePage() {
                       onChange={e => setNewPassword(e.target.value)}
                       className="input-primary"
                       style={{ fontSize: '14px' }}
-                      placeholder="请输入新密码（至少 6 位）"
+                      placeholder="请输入新密码（至少 8 位）"
                     />
                   </div>
                   <div>

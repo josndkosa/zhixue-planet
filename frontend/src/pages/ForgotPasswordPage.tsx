@@ -20,8 +20,8 @@ export default function ForgotPasswordPage() {
       setError('请输入用户名和新密码')
       return
     }
-    if (newPassword.length < 3) {
-      setError('密码长度至少3位')
+    if (newPassword.length < 8) {
+      setError('密码长度至少8位')
       return
     }
     if (newPassword !== confirmPassword) {
@@ -112,7 +112,7 @@ export default function ForgotPasswordPage() {
                   type={showPassword ? 'text' : 'password'}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="请输入新密码（至少3位）"
+                  placeholder="请输入新密码（至少8位）"
                   className="input pr-12"
                 />
                 <button
