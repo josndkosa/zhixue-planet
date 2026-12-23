@@ -4,6 +4,7 @@ P0-2 spec §3：高风险类型（document / code_case / reading_material）
 生成后由本 Agent 挑错（事实不符 / 超出知识库 / 术语错误 / 步骤不合理），
 生成 Agent 据此答辩修正，最后由 review_agent 终审。
 """
+import logging
 from app.agents.base import BaseAgent
 from app.services.xinghuo import XinghuoService
 
@@ -56,9 +57,14 @@ class ChallengeAgent(BaseAgent):
         )
         parsed = self._extract_json(response)
 
-        # 防御：解析失败按"无质疑"处理，不让辩论阻塞主流程
+        # 防御：解析失败按"无质疑"处理，不让辩论阻塞主流程，同时打日志并标 parse_error
         if not parsed or not isinstance(parsed.get("challenges"), list):
-            return {"challenges": [], "summary": "质疑输出解析失败，跳过辩论"}
+            logging.warning("质疑 Agent 输出解析失败，响应片段: %s", (response or "")[:200])
+            return {
+                "challenges": [],
+                "summary": "质疑输出解析失败，跳过辩论",
+                "parse_error": True,
+            }
 
         return {
             "challenges": parsed["challenges"],

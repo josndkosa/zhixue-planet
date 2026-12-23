@@ -1,4 +1,5 @@
 """DeepSeek 大模型服务"""
+import asyncio
 import json
 from typing import AsyncGenerator, Optional
 
@@ -123,7 +124,7 @@ class XinghuoService:
         messages: list[Message],
         model: str = None,
         temperature: float = 0.7,
-        max_tokens: int = 2048
+        max_tokens: int = 4096
     ) -> str:
         """普通对话（非流式）"""
         if model is None:
@@ -143,7 +144,7 @@ class XinghuoService:
             "stream": False,
         }
 
-        timeout = aiohttp.ClientTimeout(total=30)
+        timeout = aiohttp.ClientTimeout(total=90, sock_connect=15, sock_read=90)
         try:
             async with aiohttp.ClientSession(timeout=timeout) as session:
                 async with session.post(DEEPSEEK_API_URL, headers=headers, json=data) as response:
@@ -155,6 +156,8 @@ class XinghuoService:
                     else:
                         error = await response.text()
                         raise Exception(f"DeepSeek API调用失败: {response.status} - {error}")
+        except asyncio.TimeoutError as e:
+            raise TimeoutError("DeepSeek API 响应超时，请稍后重试") from e
         except Exception as e:
             err_str = str(e)
             if any(k in err_str for k in ["401", "403", "invalid_api_key", "authentication"]):
@@ -167,7 +170,7 @@ class XinghuoService:
         messages: list[Message],
         model: str = None,
         temperature: float = 0.7,
-        max_tokens: int = 2048
+        max_tokens: int = 4096
     ) -> AsyncGenerator[str, None]:
         """流式对话"""
         if model is None:
@@ -187,7 +190,7 @@ class XinghuoService:
             "stream": True,
         }
 
-        timeout = aiohttp.ClientTimeout(total=30)
+        timeout = aiohttp.ClientTimeout(total=90, sock_connect=15, sock_read=90)
         try:
             async with aiohttp.ClientSession(timeout=timeout) as session:
                 async with session.post(DEEPSEEK_API_URL, headers=headers, json=data) as response:
@@ -208,6 +211,8 @@ class XinghuoService:
                     else:
                         error = await response.text()
                         raise Exception(f"DeepSeek API调用失败: {response.status} - {error}")
+        except asyncio.TimeoutError as e:
+            raise TimeoutError("DeepSeek API 流式响应超时，请稍后重试") from e
         except Exception as e:
             err_str = str(e)
             if any(k in err_str for k in ["401", "403", "invalid_api_key", "authentication"]):

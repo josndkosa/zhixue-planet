@@ -145,10 +145,21 @@ class AgentOrchestrator:
     async def _analyze_intent(self, message: str, context: dict) -> dict:
         """分析消息意图"""
         # 关键词预检查：资源请求特征明显时直接判定，避免LLM误分类
-        resource_keywords = ["文档", "思维导图", "脑图", "练习", "题目", "试题",
-                            "阅读", "资料", "视频", "代码", "案例", "脚本"]
-        action_keywords = ["生成", "创建", "帮我", "写一份", "做一个", "出一份", "给一份"]
-        if any(rk in message for rk in resource_keywords) and any(ak in message for ak in action_keywords):
+        resource_keywords = [
+            "文档", "思维导图", "脑图", "关系图",
+            "练习", "题目", "试题", "测试题", "分阶", "出题", "测验", "quiz",
+            "阅读", "资料", "文献",
+            "视频", "脚本", "动画", "演示动画", "教学动画", "交互演示",
+            "代码", "案例",
+            "实操", "指南", "教程",
+        ]
+        action_keywords = [
+            "生成", "创建", "帮我", "给我", "来一份", "来一套", "来几道",
+            "写一份", "写个", "做一个", "做一份", "做个",
+            "出一份", "出一套", "出几道", "出点", "给一份", "画一个", "画个",
+        ]
+        msg_lower = message.lower()
+        if any(rk in msg_lower for rk in resource_keywords) and any(ak in msg_lower for ak in action_keywords):
             return {"type": "resource_request", "confidence": 0.95, "details": "关键词匹配：包含资源类型词+动作词"}
 
         prompt = f"""请分析以下消息的意图。
@@ -157,7 +168,7 @@ class AgentOrchestrator:
 
 可能的意图类型：
 - profile_build: 构建或更新学习画像（如"生成学习画像"、"分析我的学习特征"、"了解我的学习情况"、谈论学习背景、偏好等）
-- resource_request: 请求生成学习资源（如"帮我生成思维导图"、"写一份文档"、"出几道练习题"、"生成代码案例"等，用户想要一个具体的学习材料）
+- resource_request: 请求生成学习资源（如"帮我生成思维导图"、"写一份文档"、"出几道练习题"、"生成代码案例"、"出一套分阶测试题"、"写一份实操指南"、"做一个教学动画"等，用户想要一个具体的学习材料）
 - learning_question: 学习问题（如"什么是梯度下降"、"解释一下神经网络"、"这道题怎么做"，用户在问一个知识点或概念）
 - path_planning: 学习路径规划（如"帮我规划学习路径"、"制定学习计划"）
 - evaluation: 学习效果评估（询问学习报告、掌握程度等）
@@ -180,11 +191,10 @@ class AgentOrchestrator:
         ], temperature=0.3)
 
         result = BaseAgent._extract_json(response)
-        if result is not None:
+        if isinstance(result, dict) and result.get("type"):
             return result
 
-        import logging
-        logging.warning("意图分析未解析出 JSON，原始响应: %s", response[:200])
+        logging.warning("意图分析未解析出有效意图，原始响应: %s", response[:200])
         return {"type": "general", "confidence": 0.5, "details": "无法确定意图"}
 
     async def _handle_profile_build(self, user_id: int, message: str, context: dict) -> dict:
@@ -289,15 +299,20 @@ class AgentOrchestrator:
                 "kb_hits": search_results,
             })
             challenges = debate.get("challenges", [])
-            # 质疑条数上限：按 risk 优先级 high > medium > low 取 top 5
+            # 质疑条数上限：按 risk 优先级 high > medium > low 取 top 5，并同步回 debate
             RISK_ORDER = {"high": 0, "medium": 1, "low": 2}
             challenges = sorted(
                 challenges,
                 key=lambda c: RISK_ORDER.get(str(c.get("risk", "low")), 9),
             )[:5]
+            debate = {**debate, "challenges": challenges}
+            critique_status = (
+                "error" if debate.get("parse_error")
+                else ("found" if challenges else "none")
+            )
             self._trace(
                 "challenge", "critique",
-                "found" if challenges else "none",
+                critique_status,
                 f"质疑 {len(challenges)} 条：{debate.get('summary', '')[:40]}",
             )
             if challenges:
@@ -329,6 +344,11 @@ class AgentOrchestrator:
                 "challenges": challenges,  # P1-1：把质疑喂给 review
             })
             if review.get("status") == STATUS_REJECT:
+                reject_reasons = "/".join(review.get("reasons", []) or [""])[:50]
+                self._trace(
+                    "review", "verify", review.get("status", "error"),
+                    f"{review.get('status', '')}：{reject_reasons}",
+                )
                 # 打回：将审核理由喂给 resource_agent.process 重生
                 retried = await self.resource_agent.process({
                     "resource_type": resource_type,
@@ -340,7 +360,11 @@ class AgentOrchestrator:
                     "review_feedback": review.get("reasons", []),
                     "core_points": context.get("core_points") or [],
                 })
-                # 重试后再审一次，result 替换为重试产物
+                self._trace(
+                    "resource", "retry", retried.get("status", "error"),
+                    f"据审核意见重写：{reject_reasons[:30]}",
+                )
+                # 重试后再审一次，result 替换为重试产物（保留 debate 记录，避免前端质疑徽章丢失）
                 if retried.get("status") == "success" and retried.get("content"):
                     review2 = await self.review_agent.process({
                         "content": retried["content"],
@@ -349,7 +373,7 @@ class AgentOrchestrator:
                         "challenges": challenges,  # P1-1：review2 也吃质疑
                     })
                     review = review2
-                    result = retried
+                    result = {**retried, "debate": debate} if debate is not None else retried
             # 协同轨迹：审核完成
             reasons_text = "/".join(review.get("reasons", []) or [""])[:50]
             self._trace(
@@ -562,7 +586,9 @@ class AgentOrchestrator:
         """检测资源类型"""
         message = message.lower()
 
-        if any(word in message for word in ["文档", "讲解", "说明", "教程"]):
+        if any(word in message for word in ["实操指南", "操作指南", "上手指南", "step by step"]):
+            return "lab_guide"
+        elif any(word in message for word in ["文档", "讲解", "说明"]):
             return "document"
         elif any(word in message for word in ["思维导图", "脑图", "关系图"]):
             return "mind_map"
@@ -577,11 +603,11 @@ class AgentOrchestrator:
             return "reading_material"
         elif any(word in message for word in ["动画", "演示动画", "教学动画", "可视化", "交互演示"]):
             return "html_animation"
-        elif any(word in message for word in ["视频"]):
+        elif any(word in message for word in ["视频", "脚本"]):
             return "video_script"
         elif any(word in message for word in ["代码", "编程", "案例", "实践"]):
             return "code_case"
-        elif any(word in message for word in ["实操", "操作指南", "上手", "教程", "怎么做", "step by step"]):
+        elif any(word in message for word in ["实操", "上手", "教程", "怎么做"]):
             return "lab_guide"
         else:
             return "document"  # 默认生成文档

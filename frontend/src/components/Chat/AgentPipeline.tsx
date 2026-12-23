@@ -23,6 +23,7 @@ const AGENT_INITIALS: Record<string, string> = {
 function nodeLabel(agent: string, action: string, count?: number): string {
   if (agent === 'resource' && action === 'generate') return '生成'
   if (agent === 'resource' && action === 'rebut') return '修正'
+  if (agent === 'resource' && action === 'retry') return '重写'
   if (agent === 'challenge' && action === 'critique') {
     return count ? `质疑 ×${count}` : '质疑'
   }

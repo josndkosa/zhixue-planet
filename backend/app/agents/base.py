@@ -75,14 +75,33 @@ class BaseAgent(ABC):
     @staticmethod
     def _extract_json(response: str) -> Optional[Any]:
         """从 LLM 响应中提取首个 JSON 对象；失败返回 None"""
-        try:
-            start = response.find("{")
-            end = response.rfind("}") + 1
-            if start != -1 and end > start:
+        if not response:
+            return None
+        start = response.find("{")
+        if start == -1:
+            return None
+
+        end = response.rfind("}") + 1
+        if end > start:
+            try:
                 return json.loads(response[start:end])
-        except (ValueError, json.JSONDecodeError) as e:
-            import logging
-            logging.warning("提取 JSON 对象失败: %s", e)
+            except (ValueError, json.JSONDecodeError):
+                pass
+
+        # 回退：LLM 可能在 JSON 后面附带含花括号的说明文字，尝试流式解码首个完整对象
+        decoder = json.JSONDecoder()
+        pos = start
+        while pos != -1 and pos < len(response):
+            try:
+                obj, _ = decoder.raw_decode(response, pos)
+                if isinstance(obj, dict):
+                    return obj
+            except json.JSONDecodeError:
+                pass
+            pos = response.find("{", pos + 1)
+
+        import logging
+        logging.warning("提取 JSON 对象失败，响应片段: %s", response[:200])
         return None
 
     @staticmethod

@@ -283,7 +283,7 @@ async def send_message(
                 chunk_size = 20
                 for i in range(0, len(full_content), chunk_size):
                     chunk = full_content[i:i+chunk_size]
-                    yield f"data: {json.dumps({'type': 'chunk', 'content': chunk}, ensure_ascii=False)}\n\n"
+                    yield f"data: {json.dumps({'type': 'chunk', 'content': chunk, 'agent': agent_name}, ensure_ascii=False)}\n\n"
             else:
                 # 非流式：一次性返回
                 msg_data = {'type': 'message', 'content': full_content, 'agent': agent_name}
@@ -321,7 +321,8 @@ async def send_message(
                     msg_data['profile_updated'] = True
                 yield f"data: {json.dumps(msg_data, ensure_ascii=False)}\n\n"
         except Exception as e:
-            error_msg = f"处理消息时出现错误：{str(e)}"
+            detail = str(e).strip() or type(e).__name__
+            error_msg = f"处理消息时出现错误：{detail}"
             full_content = error_msg
             yield f"data: {json.dumps({'type': 'message', 'content': error_msg, 'agent': 'system'}, ensure_ascii=False)}\n\n"
 

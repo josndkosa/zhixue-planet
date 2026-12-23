@@ -118,7 +118,7 @@ export default function ChatWindow() {
               role: 'assistant',
               content: '',
               timestamp: new Date(),
-              agent: 'orchestrator',
+              agent: data.agent || 'orchestrator',
             })
             firstChunk = false
           }
