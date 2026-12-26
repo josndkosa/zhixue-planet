@@ -1,9 +1,12 @@
 """对话API"""
+import asyncio
+import json
+import time
+from typing import Optional
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from typing import Optional
-import json
 
 from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -21,7 +24,7 @@ from app.agents.orchestrator import orchestrator
 from app.services.knowledge_base import kb
 from app.services.learning_stats import collect_learning_data
 from app.services.profile_merge import merge_profile_dimensions
-from app.core.safety import check, BLOCK_MSG
+from app.core.safety import check, BLOCK_MSG, SafeStreamBuffer
 
 router = APIRouter()
 
@@ -219,7 +222,7 @@ async def send_message(
             context.update(req.context)
         await db.commit()
 
-    # 阶段 B（无 DB 连接的纯异步推理期） + 阶段 C（后置短事务一次性落库）
+    # 阶段 B（无 DB 连接的纯异步推理期：实时 pipeline_step 队列 + SafeStreamBuffer 真流式风控） + 阶段 C（后置短事务落库）
     async def generate():
         yield f"data: {json.dumps({'type': 'session', 'session_id': session_id}, ensure_ascii=False)}\n\n"
 
@@ -229,38 +232,114 @@ async def send_message(
         pending_resource: dict | None = None
         pending_profile_data: dict | None = None
 
-        try:
-            with orchestrator.trace_scope() as trace_collector:
-                result = await orchestrator.handle_message(user_id, req.message, context)
-                request_pipeline = list(trace_collector)
+        event_queue: asyncio.Queue[dict | None] = asyncio.Queue()
+        stream_buf = SafeStreamBuffer(holdback_chars=20)
+        streamed_any = False
+        revoked = False
+
+        def on_step(step: dict) -> None:
+            event_queue.put_nowait({"type": "pipeline_step", "step": step})
+
+        def on_chunk(delta: str, chunk_agent: str) -> bool:
+            nonlocal streamed_any, revoked
+            if revoked:
+                return False
+            safe_slice, blocked = stream_buf.push(delta)
+            if blocked:
+                revoked = True
+                event_queue.put_nowait({"type": "revoke", "content": BLOCK_MSG, "agent": "system"})
+                return False
+            if safe_slice:
+                streamed_any = True
+                event_queue.put_nowait({"type": "chunk", "content": safe_slice, "agent": chunk_agent})
+            return True
+
+        async def run_orchestrator():
+            try:
+                with orchestrator.trace_scope(on_step=on_step, on_chunk=on_chunk) as trace_collector:
+                    res = await orchestrator.handle_message(user_id, req.message, context)
+                    return res, list(trace_collector), None
+            except Exception as exc:
+                return None, [], exc
+            finally:
+                event_queue.put_nowait(None)
+
+        task = asyncio.create_task(run_orchestrator())
+
+        # 实时消费 pipeline_step / chunk / revoke 事件，零攒批延迟
+        while True:
+            item = await event_queue.get()
+            if item is None:
+                break
+            yield f"data: {json.dumps(item, ensure_ascii=False)}\n\n"
+
+        result, request_pipeline, exc = await task
+
+        if exc is not None:
+            detail = str(exc).strip() or type(exc).__name__
+            error_msg = f"处理消息时出现错误：{detail}"
+            full_content = error_msg
+            yield f"data: {json.dumps({'type': 'message', 'content': error_msg, 'agent': 'system'}, ensure_ascii=False)}\n\n"
+        else:
             full_content = result.get("response", "处理完成")
             agent_name = result.get("agent", "orchestrator")
+            was_streamed = bool((result.get("data") or {}).get("streamed"))
 
-            # 输出安全检查（必须在 yield 之前，确保违规内容不推到前端）
-            ok_out, _ = check(full_content)
-            if not ok_out:
+            if revoked:
                 full_content = BLOCK_MSG
-
-            if result.get("type") == "answer":
+                agent_name = "system"
+            elif was_streamed:
+                tail, blocked = stream_buf.flush()
+                if blocked:
+                    full_content = BLOCK_MSG
+                    agent_name = "system"
+                    yield f"data: {json.dumps({'type': 'revoke', 'content': BLOCK_MSG, 'agent': 'system'}, ensure_ascii=False)}\n\n"
+                elif tail:
+                    yield f"data: {json.dumps({'type': 'chunk', 'content': tail, 'agent': agent_name}, ensure_ascii=False)}\n\n"
+            elif result.get("type") == "answer":
+                # 兼容非直通流式 answer 返回（如测试 mock），同样经过 SafeStreamBuffer 过滤
+                answer_buf = SafeStreamBuffer(holdback_chars=20)
                 chunk_size = 20
+                blocked_answer = False
                 for i in range(0, len(full_content), chunk_size):
-                    chunk = full_content[i:i+chunk_size]
-                    yield f"data: {json.dumps({'type': 'chunk', 'content': chunk, 'agent': agent_name}, ensure_ascii=False)}\n\n"
+                    safe_slice, blocked = answer_buf.push(full_content[i:i+chunk_size])
+                    if blocked:
+                        blocked_answer = True
+                        full_content = BLOCK_MSG
+                        agent_name = "system"
+                        yield f"data: {json.dumps({'type': 'revoke', 'content': BLOCK_MSG, 'agent': 'system'}, ensure_ascii=False)}\n\n"
+                        break
+                    if safe_slice:
+                        yield f"data: {json.dumps({'type': 'chunk', 'content': safe_slice, 'agent': agent_name}, ensure_ascii=False)}\n\n"
+                if not blocked_answer:
+                    tail, blocked = answer_buf.flush()
+                    if blocked:
+                        full_content = BLOCK_MSG
+                        agent_name = "system"
+                        yield f"data: {json.dumps({'type': 'revoke', 'content': BLOCK_MSG, 'agent': 'system'}, ensure_ascii=False)}\n\n"
+                    elif tail:
+                        yield f"data: {json.dumps({'type': 'chunk', 'content': tail, 'agent': agent_name}, ensure_ascii=False)}\n\n"
             else:
+                ok_out, _ = check(full_content)
+                if not ok_out:
+                    full_content = BLOCK_MSG
+
                 msg_data = {'type': 'message', 'content': full_content, 'agent': agent_name}
                 if result.get("type") == "path_generated" and result.get("data"):
                     msg_data['path_data'] = result["data"]
                     extra_data = {"path_data": result["data"]}
                 if result.get("type") == "resource_generated" and result.get("data"):
                     rd = result["data"]
+                    revisions = rd.get("revisions") or []
                     resource = {
-                        "id": f"res_{session_id}_{int(__import__('time').time())}",
+                        "id": f"res_{session_id}_{int(time.time())}",
                         "type": rd.get("resource_type", "document"),
                         "title": req.message[:50],
                         "content": rd.get("content", ""),
                         "metadata": rd.get("metadata") or {},
                         "review": rd.get("review"),
                         "debate": rd.get("debate"),
+                        "revisions": revisions,
                         "pipeline": request_pipeline,
                     }
                     msg_data['resource'] = resource
@@ -271,6 +350,8 @@ async def send_message(
                         res_extra["review"] = rd["review"]
                     if rd.get("debate") is not None:
                         res_extra["debate"] = rd["debate"]
+                    if revisions:
+                        res_extra["revisions"] = revisions
                     if request_pipeline:
                         res_extra["pipeline"] = request_pipeline
                     pending_resource = {
@@ -283,11 +364,6 @@ async def send_message(
                     pending_profile_data = result["data"].get("profile_data", {})
                     msg_data['profile_updated'] = True
                 yield f"data: {json.dumps(msg_data, ensure_ascii=False)}\n\n"
-        except Exception as e:
-            detail = str(e).strip() or type(e).__name__
-            error_msg = f"处理消息时出现错误：{detail}"
-            full_content = error_msg
-            yield f"data: {json.dumps({'type': 'message', 'content': error_msg, 'agent': 'system'}, ensure_ascii=False)}\n\n"
 
         # 阶段 C（后置短事务）：推理结束后新开毫秒级事务落库 AI 回复、资源与画像
         async with db_mod.async_session() as db:

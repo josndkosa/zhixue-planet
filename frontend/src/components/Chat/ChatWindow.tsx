@@ -126,11 +126,56 @@ export default function ChatWindow() {
       let accumulatedContent = ''
       let pathData: PathData | undefined
       let resourceData: any = undefined
+      let liveSteps: any[] = []
+      let revoked = false
 
       for await (const data of chatAPI.sendMessageStream(currentInput, currentSessionId ?? undefined)) {
         if (data.type === 'session') {
           setCurrentSessionId(data.session_id)
+        } else if (data.type === 'pipeline_step' && data.step) {
+          liveSteps = [...liveSteps, data.step]
+          if (firstChunk) {
+            addMessage({
+              id: assistantId,
+              role: 'assistant',
+              content: '',
+              timestamp: new Date(),
+              agent: data.step.agent || 'resource',
+              pipelineLive: liveSteps,
+            })
+            firstChunk = false
+          } else {
+            useStore.setState((state) => ({
+              messages: state.messages.map(m =>
+                m.id === assistantId ? { ...m, pipelineLive: liveSteps } : m
+              )
+            }))
+          }
+        } else if (data.type === 'revoke') {
+          // 前瞻安全流式撤回：立即清空并覆写当前气泡为系统安全提示
+          revoked = true
+          accumulatedContent = data.content || '该问题涉及的内容超出了课程辅导范围，我无法回答。'
+          if (firstChunk) {
+            addMessage({
+              id: assistantId,
+              role: 'assistant',
+              content: accumulatedContent,
+              timestamp: new Date(),
+              agent: 'system',
+              safetyRevoked: true,
+            })
+            firstChunk = false
+          } else {
+            useStore.setState((state) => ({
+              messages: state.messages.map(m =>
+                m.id === assistantId
+                  ? { ...m, content: accumulatedContent, agent: 'system', safetyRevoked: true }
+                  : m
+              )
+            }))
+          }
         } else if (data.type === 'chunk') {
+          if (revoked) continue
           if (firstChunk) {
             addMessage({
               id: assistantId,
@@ -144,6 +189,7 @@ export default function ChatWindow() {
           accumulatedContent += data.content || ''
           updateMessageContent(assistantId, accumulatedContent)
         } else if (data.type === 'message') {
+          if (revoked) continue
           if (firstChunk) {
             addMessage({
               id: assistantId,
@@ -165,7 +211,13 @@ export default function ChatWindow() {
             setProfileNotice(true)
             setTimeout(() => setProfileNotice(false), 4000)
           }
-          updateMessageContent(assistantId, accumulatedContent)
+          useStore.setState((state) => ({
+            messages: state.messages.map(m =>
+              m.id === assistantId
+                ? { ...m, content: accumulatedContent, agent: data.agent || m.agent }
+                : m
+            )
+          }))
         }
       }
 
@@ -178,11 +230,11 @@ export default function ChatWindow() {
         }))
       }
 
-      // 如果收到了资源数据，更新message
+      // 如果收到了资源数据，更新message并清除 live 占位态
       if (resourceData) {
         useStore.setState((state) => ({
           messages: state.messages.map(m =>
-            m.id === assistantId ? { ...m, resources: [resourceData] } : m
+            m.id === assistantId ? { ...m, resources: [resourceData], pipelineLive: undefined } : m
           )
         }))
       }

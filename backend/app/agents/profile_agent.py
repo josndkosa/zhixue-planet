@@ -74,7 +74,7 @@ class ProfileAgent(BaseAgent):
     "summary": "学生画像摘要"
 }}"""
 
-        response = await self._call_llm(analysis_prompt)
+        response = await self._call_llm(analysis_prompt, tier="fast", max_tokens=800, temperature=0.3)
 
         result = self._extract_json(response)
         if result is not None:

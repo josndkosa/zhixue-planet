@@ -95,6 +95,7 @@ async def generate_resource(
     metadata = dict(result.get("metadata") or {})
     review = result.get("review")
     debate = result.get("debate")
+    revisions = result.get("revisions") or []
     pipeline = result.get("pipeline") or []
 
     extra_data = dict(metadata)
@@ -102,6 +103,8 @@ async def generate_resource(
         extra_data["review"] = review
     if debate is not None:
         extra_data["debate"] = debate
+    if revisions:
+        extra_data["revisions"] = revisions
     if pipeline:
         extra_data["pipeline"] = pipeline
 
@@ -128,6 +131,7 @@ async def generate_resource(
         "metadata": metadata,
         "review": review,
         "debate": debate,
+        "revisions": revisions,
         "pipeline": pipeline,
     }
 

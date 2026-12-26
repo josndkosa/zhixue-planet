@@ -293,6 +293,11 @@ async def test_resources_generate_uses_verified_gateway_with_profile_rag_debate_
     monkeypatch.setattr(orch.resource_agent, "process", AsyncMock(side_effect=fake_resource_process))
     monkeypatch.setattr(orch.challenge_agent, "process", fake_challenge)
     monkeypatch.setattr(orch.review_agent, "process", fake_review)
+    monkeypatch.setattr(
+        orch,
+        "_pedagogy_check",
+        AsyncMock(return_value={"issues": [], "has_citation": True, "summary": "难度匹配"}),
+    )
 
     async with round1_test_client() as (client, session_factory, _):
         token = create_access_token({"sub": "1"})

@@ -1,9 +1,11 @@
 """智能体协调器"""
+import asyncio
 from contextlib import contextmanager
 from contextvars import ContextVar
 import logging
+import time
 from datetime import datetime, timezone
-from typing import AsyncGenerator
+from typing import AsyncGenerator, Callable
 from app.agents.base import BaseAgent
 from app.agents.profile_agent import ProfileAgent
 from app.agents.resource_agent import ResourceAgent
@@ -14,6 +16,7 @@ from app.agents.review_agent import ReviewAgent, STATUS_REJECT
 from app.agents.challenge_agent import ChallengeAgent
 from app.services.xinghuo import xinghuo_service, Message
 from app.services.knowledge_base import kb
+from app.core.safety import check as safety_check
 
 
 # P0-2 辩论触发范围：仅高风险类型（事实/步骤内容）走"生成→质疑→答辩→裁决"
@@ -50,19 +53,44 @@ class AgentOrchestrator:
         self._trace_context: ContextVar[list[dict] | None] = ContextVar(
             "agent_orchestrator_trace", default=None
         )
+        self._trace_callback: ContextVar[Callable[[dict], None] | None] = ContextVar(
+            "agent_orchestrator_trace_cb", default=None
+        )
+        self._chunk_callback: ContextVar[Callable[[str, str], None] | None] = ContextVar(
+            "agent_orchestrator_chunk_cb", default=None
+        )
 
-    def _trace(self, agent: str, action: str, status: str, summary: str = "") -> None:
-        """记录协同轨迹"""
-        target = self._trace_context.get()
-        if target is None:
-            target = self.trace
-        target.append({
+    def _trace(
+        self,
+        agent: str,
+        action: str,
+        status: str,
+        summary: str = "",
+        duration_ms: int | None = None,
+    ) -> dict:
+        """记录协同轨迹，若存在请求级 on_step 回调则实时通知。"""
+        event = {
             "agent": agent,
             "action": action,
             "status": status,
             "ts": datetime.now(timezone.utc).isoformat(),
             "summary": summary,
-        })
+        }
+        if duration_ms is not None:
+            event["duration_ms"] = max(0, int(duration_ms))
+
+        target = self._trace_context.get()
+        if target is None:
+            target = self.trace
+        target.append(event)
+
+        cb = self._trace_callback.get()
+        if cb is not None:
+            try:
+                cb(dict(event))
+            except Exception as e:
+                logging.debug("trace on_step callback skipped: %s", e)
+        return event
 
     def get_trace(self) -> list[dict]:
         """公开读取轨迹（副本），不暴露内部 list 引用"""
@@ -72,12 +100,20 @@ class AgentOrchestrator:
         return list(self.trace)
 
     @contextmanager
-    def trace_scope(self):
-        """为一次请求分配独立 trace，避免并发生成时轨迹串台。"""
+    def trace_scope(
+        self,
+        on_step: Callable[[dict], None] | None = None,
+        on_chunk: Callable[[str, str], None] | None = None,
+    ):
+        """为一次请求分配独立 trace（及可选实时步骤/流式 token 回调），并发严格隔离。"""
         token = self._trace_context.set([])
+        cb_token = self._trace_callback.set(on_step)
+        chunk_token = self._chunk_callback.set(on_chunk)
         try:
             yield self._trace_context.get()
         finally:
+            self._chunk_callback.reset(chunk_token)
+            self._trace_callback.reset(cb_token)
             self._trace_context.reset(token)
 
     def reset_trace(self) -> None:
@@ -122,25 +158,28 @@ class AgentOrchestrator:
         # 分析消息意图
         intent = await self._analyze_intent(message, context)
 
-        # 根据意图路由到相应的智能体
-        if intent["type"] == "learning_question":
-            # 从知识库检索相关内容
-            search_results = kb.search(message, top_k=3)
-            kb_context = ""
-            if search_results:
-                kb_context = "\n\n".join(
-                    f"【参考：{r['source']} / {r['section_title']}】\n{r['content']}"
-                    for r in search_results
-                )
-            # 流式返回辅导回答
-            async for chunk in self.tutor_agent._call_llm_stream(
-                self._build_tutor_prompt(message, context, kb_context)
-            ):
+        # 根据意图路由到相应的智能体（learning_question 与 general 均走真流式）
+        if intent["type"] in ("learning_question", "general"):
+            async for chunk in self.stream_learning_answer(message, context):
                 yield chunk
         else:
-            # 非流式处理，然后返回结果
             result = await self.handle_message(user_id, message, context)
             yield result.get("response", "处理完成")
+
+    async def stream_learning_answer(self, message: str, context: dict | None = None) -> AsyncGenerator[str, None]:
+        """TutorAgent 真流式答疑（注入知识库检索切片）。"""
+        context = context or {}
+        search_results = kb.search(message, top_k=3)
+        kb_context = ""
+        if search_results:
+            kb_context = "\n\n".join(
+                f"【参考：{r['source']} / {r['section_title']}】\n{r['content']}"
+                for r in search_results
+            )
+        async for chunk in self.tutor_agent._call_llm_stream(
+            self._build_tutor_prompt(message, context, kb_context)
+        ):
+            yield chunk
 
     async def _analyze_intent(self, message: str, context: dict) -> dict:
         """分析消息意图"""
@@ -188,7 +227,7 @@ class AgentOrchestrator:
         response = await xinghuo_service.chat_completion([
             Message(role="system", content="你是一个意图分析专家。"),
             Message(role="user", content=prompt)
-        ], temperature=0.3)
+        ], temperature=0.3, max_tokens=256, tier="fast")
 
         result = BaseAgent._extract_json(response)
         if isinstance(result, dict) and result.get("type"):
@@ -277,6 +316,51 @@ class AgentOrchestrator:
             start_idx=start_idx,
         )
 
+    async def _pedagogy_check(
+        self,
+        content: str,
+        profile: dict,
+        adapt_mode: str | None,
+        kb_sources: list[str],
+    ) -> dict:
+        """轻量学情/规范并行核查（tier=fast，解析失败安全放行，不阻塞主流程）。"""
+        has_citation = (
+            not kb_sources
+            or "参考来源" in content
+            or "来源" in content
+            or any(src.split(" / ")[0] in content for src in kb_sources if src)
+        )
+        if not profile and not adapt_mode:
+            return {
+                "issues": [],
+                "has_citation": has_citation,
+                "summary": "无画像约束，仅检查来源引用",
+            }
+
+        prompt = (
+            "你是学情与规范审查员。请判断以下学习资源草稿的难度是否明显偏离目标学习者画像或 adapt_mode，"
+            "以及是否缺少必要来源标注。仅输出严格 JSON：\n"
+            '{"issues": [{"quote": "原文片段", "issue": "偏离说明", "risk": "low|medium"}], "summary": "一句话总结"}\n'
+            '没有明显问题时返回 {"issues": [], "summary": "难度与规范匹配"}。\n\n'
+            f"学习者画像：{profile}\n"
+            f"adapt_mode：{adapt_mode or 'none'}\n"
+            f"知识库来源：{kb_sources}\n"
+            f"草稿片段（前1200字）：\n{content[:1200]}"
+        )
+        try:
+            raw = await self.review_agent._call_llm(prompt, tier="fast", max_tokens=500, temperature=0.2)
+            parsed = BaseAgent._extract_json(raw)
+            if isinstance(parsed, dict) and isinstance(parsed.get("issues"), list):
+                return {
+                    "issues": parsed["issues"][:2],
+                    "has_citation": has_citation,
+                    "summary": str(parsed.get("summary", "")),
+                }
+        except Exception as e:
+            logging.debug("pedagogy_check skipped: %s", e)
+
+        return {"issues": [], "has_citation": has_citation, "summary": "学情核查跳过"}
+
     async def _run_verified_resource(
         self,
         user_id: int,
@@ -291,6 +375,9 @@ class AgentOrchestrator:
         start_idx: int,
     ) -> dict:
         challenges: list[dict] = []
+        revisions: list[dict] = []
+        pedagogy_res: dict | None = None
+
         search_results = kb.search(topic, top_k=3)
         kb_context = ""
         if search_results:
@@ -312,11 +399,14 @@ class AgentOrchestrator:
         if adapt_mode is not None:
             base_payload["adapt_mode"] = adapt_mode
 
+        t0 = time.perf_counter()
         result = await self.resource_agent.process(dict(base_payload))
+        gen_ms = int((time.perf_counter() - t0) * 1000)
 
         self._trace(
             "resource", "generate", result.get("status", "error"),
             f"生成{self._get_resource_type_name(resource_type)}：{topic[:40]}",
+            duration_ms=gen_ms,
         )
 
         # 配置错误（缺 key / key 失效）：直接透传，不走辩论与终审
@@ -330,19 +420,38 @@ class AgentOrchestrator:
                 "metadata": result.get("metadata") or {},
                 "review": None,
                 "debate": None,
+                "revisions": [],
                 "pipeline": list(trace_collector[start_idx:]),
                 "message": result.get("message", "LLM 服务未配置，请联系管理员"),
             }
 
-        # 辩论环节（P0-2）：高风险类型先质疑再答辩，然后才终审
+        # 并行双维审查（Round 3 P0-1）：FactCritic || PedagogyCritic
         debate = None
+        review = None
         if (resource_type in DEBATE_TYPES
                 and result.get("status") == "success" and result.get("content")):
-            debate = await self.challenge_agent.process({
-                "content": result["content"],
-                "kb_hits": search_results,
-            })
-            challenges = debate.get("challenges", [])
+            t_critique = time.perf_counter()
+            debate_raw, pedagogy_res = await asyncio.gather(
+                self.challenge_agent.process({
+                    "content": result["content"],
+                    "kb_hits": search_results,
+                }),
+                self._pedagogy_check(result["content"], profile or {}, adapt_mode, kb_sources),
+            )
+            critique_ms = int((time.perf_counter() - t_critique) * 1000)
+
+            debate = debate_raw if isinstance(debate_raw, dict) else {"challenges": [], "summary": ""}
+            challenges = list(debate.get("challenges", []))
+            # 合并轻量学情核查问题（不覆盖事实高危项）
+            for pi in (pedagogy_res or {}).get("issues", []):
+                if isinstance(pi, dict) and pi.get("issue"):
+                    challenges.append({
+                        "quote": pi.get("quote", ""),
+                        "issue": f"[学情适配] {pi.get('issue', '')}",
+                        "risk": str(pi.get("risk", "low")).lower(),
+                        "kb_source": "学生画像 / 课程规范",
+                    })
+
             risk_order = {"high": 0, "medium": 1, "low": 2}
             challenges = sorted(
                 challenges,
@@ -356,55 +465,123 @@ class AgentOrchestrator:
             self._trace(
                 "challenge", "critique",
                 critique_status,
-                f"质疑 {len(challenges)} 条：{debate.get('summary', '')[:40]}",
+                f"并行核查 · 质疑 {len(challenges)} 条：{debate.get('summary', '')[:40]}",
+                duration_ms=critique_ms,
             )
-            if challenges:
-                rebutted = await self.resource_agent.process({
-                    **base_payload,
-                    "challenges": challenges,
-                })
-                self._trace(
-                    "resource", "rebut", rebutted.get("status", "error"),
-                    f"据 {len(challenges)} 条质疑修正",
-                )
-                if rebutted.get("status") == "success" and rebutted.get("content"):
-                    result = rebutted
 
-        # 审核环节：生成成功 + 有内容才走审核；打回重试一次
-        review = None
-        if result.get("status") == "success" and result.get("content"):
+            if challenges:
+                high_count = sum(1 for c in challenges if str(c.get("risk", "")).lower() == "high")
+                patched_ok = False
+
+                # 快路径：high <= 3 优先走局部补丁修正（Surgical Patch）+ Python 硬规则毫秒放行
+                if high_count <= 3:
+                    t_patch = time.perf_counter()
+                    patch_res = await self.resource_agent.apply_surgical_patches(
+                        content=result["content"],
+                        challenges=challenges,
+                        kb_context=kb_context,
+                        profile=profile or {},
+                        adapt_mode=adapt_mode,
+                    )
+                    patch_ms = int((time.perf_counter() - t_patch) * 1000)
+
+                    if patch_res.get("ok") and patch_res.get("content"):
+                        result = {**result, "content": patch_res["content"]}
+                        revisions = list(patch_res.get("revisions") or [])
+                        patched_ok = True
+                        self._trace(
+                            "resource", "patch", "success",
+                            f"局部补丁修正 {len(revisions)} 处",
+                            duration_ms=patch_ms,
+                        )
+
+                        # Python 硬规则确定性终审（省去冗余 6~8s 二次 LLM 终审）
+                        t_verify = time.perf_counter()
+                        safe_ok, _ = safety_check(result["content"])
+                        has_citation = (
+                            not kb_sources
+                            or "参考来源" in result["content"]
+                            or "来源" in result["content"]
+                            or any(src.split(" / ")[0] in result["content"] for src in kb_sources if src)
+                        )
+                        if safe_ok and has_citation:
+                            verify_ms = int((time.perf_counter() - t_verify) * 1000)
+                            review = {
+                                "status": "pass",
+                                "reasons": [],
+                                "evidence": kb_sources,
+                                "mode": "deterministic_hard_rules",
+                                "report": {
+                                    "fact_check": "all_high_patches_applied",
+                                    "norm_check": "safety_and_citation_passed",
+                                    "patched_count": len(revisions),
+                                },
+                            }
+                            self._trace(
+                                "review", "verify", "pass",
+                                f"pass：硬规则确定性放行（补丁 {len(revisions)} 处）",
+                                duration_ms=verify_ms,
+                            )
+
+                # 回退路径：高危 > 3 或补丁无法唯一定位 → 全文重写，随后走 ReviewAgent 终审
+                if not patched_ok:
+                    t_rebut = time.perf_counter()
+                    rebutted = await self.resource_agent.process({
+                        **base_payload,
+                        "challenges": challenges,
+                    })
+                    rebut_ms = int((time.perf_counter() - t_rebut) * 1000)
+                    self._trace(
+                        "resource", "rebut", rebutted.get("status", "error"),
+                        f"据 {len(challenges)} 条质疑全文修正",
+                        duration_ms=rebut_ms,
+                    )
+                    if rebutted.get("status") == "success" and rebutted.get("content"):
+                        result = rebutted
+
+        # 若未由 Python 硬规则确定性放行，则走完整 ReviewAgent 终审（含打回重试一次）
+        if review is None and result.get("status") == "success" and result.get("content"):
+            t_rev = time.perf_counter()
             review = await self.review_agent.process({
                 "content": result["content"],
                 "kb_hits": search_results,
                 "profile": profile or {},
                 "challenges": challenges,
             })
+            rev_ms = int((time.perf_counter() - t_rev) * 1000)
             if review.get("status") == STATUS_REJECT:
                 reject_reasons = "/".join(review.get("reasons", []) or [""])[:50]
                 self._trace(
                     "review", "verify", review.get("status", "error"),
                     f"{review.get('status', '')}：{reject_reasons}",
+                    duration_ms=rev_ms,
                 )
+                t_retry = time.perf_counter()
                 retried = await self.resource_agent.process({
                     **base_payload,
                     "review_feedback": review.get("reasons", []),
                 })
+                retry_ms = int((time.perf_counter() - t_retry) * 1000)
                 self._trace(
                     "resource", "retry", retried.get("status", "error"),
                     f"据审核意见重写：{reject_reasons[:30]}",
+                    duration_ms=retry_ms,
                 )
                 if retried.get("status") == "success" and retried.get("content"):
+                    t_rev2 = time.perf_counter()
                     review = await self.review_agent.process({
                         "content": retried["content"],
                         "kb_hits": search_results,
                         "profile": profile or {},
                         "challenges": challenges,
                     })
+                    rev_ms = int((time.perf_counter() - t_rev2) * 1000)
                     result = retried
             reasons_text = "/".join(review.get("reasons", []) or [""])[:50]
             self._trace(
                 "review", "verify", review.get("status", "error"),
                 f"{review.get('status', '')}：{reasons_text}",
+                duration_ms=rev_ms,
             )
 
         metadata = dict(result.get("metadata") or {})
@@ -412,6 +589,10 @@ class AgentOrchestrator:
             metadata["kb_sources"] = kb_sources
         if adapt_mode is not None and "adapt_mode" not in metadata:
             metadata["adapt_mode"] = adapt_mode
+        if revisions:
+            metadata["revisions"] = revisions
+        if pedagogy_res is not None:
+            metadata["pedagogy_check"] = pedagogy_res
 
         response = {
             "status": result.get("status", "error"),
@@ -422,6 +603,7 @@ class AgentOrchestrator:
             "metadata": metadata,
             "review": review,
             "debate": debate,
+            "revisions": revisions,
             "pipeline": list(trace_collector[start_idx:]),
         }
         if "message" in result:
@@ -484,10 +666,9 @@ class AgentOrchestrator:
         message: str,
         context: dict
     ) -> dict:
-        """处理学习问题 - 注入知识库检索"""
+        """处理学习问题 - 注入知识库检索（有 on_chunk 时直通 TutorAgent 真流式）"""
         profile = context.get("profile", {})
 
-        # 从知识库检索相关内容
         search_results = kb.search(message, top_k=3)
         kb_context = ""
         if search_results:
@@ -495,6 +676,26 @@ class AgentOrchestrator:
                 f"【参考：{r['source']} / {r['section_title']}】\n{r['content']}"
                 for r in search_results
             )
+
+        chunk_cb = self._chunk_callback.get()
+        if chunk_cb is not None:
+            parts: list[str] = []
+            async for delta in self.tutor_agent._call_llm_stream(
+                self._build_tutor_prompt(message, context, kb_context)
+            ):
+                if not delta:
+                    continue
+                parts.append(delta)
+                if chunk_cb(delta, "tutor") is False:
+                    # 下游风控触发拦截，立即终止上游流式生成
+                    break
+            full_answer = "".join(parts)
+            return {
+                "type": "answer",
+                "agent": "tutor",
+                "response": full_answer,
+                "data": {"status": "streamed", "agent": self.tutor_agent.name, "streamed": True},
+            }
 
         result = await self.tutor_agent.process({
             "question": message,
@@ -655,8 +856,25 @@ class AgentOrchestrator:
         return "\n".join(lines)
 
     async def _handle_general(self, user_id: int, message: str, context: dict) -> dict:
-        """处理一般对话"""
-        # 默认使用辅导智能体
+        """处理一般对话（有 on_chunk 时直通 TutorAgent 真流式）"""
+        chunk_cb = self._chunk_callback.get()
+        if chunk_cb is not None:
+            parts: list[str] = []
+            async for delta in self.tutor_agent._call_llm_stream(
+                self._build_tutor_prompt(message, context, "")
+            ):
+                if not delta:
+                    continue
+                parts.append(delta)
+                if chunk_cb(delta, "tutor") is False:
+                    break
+            return {
+                "type": "answer",
+                "agent": "tutor",
+                "response": "".join(parts),
+                "data": {"status": "streamed", "agent": self.tutor_agent.name, "streamed": True},
+            }
+
         result = await self.tutor_agent.process({
             "question": message,
             "profile": context.get("profile", {}),

@@ -130,7 +130,7 @@ P1-1 交叉决策（硬规则）：
 
 请按系统提示词定义的 JSON 结构给出裁决。"""
 
-        response = await self._call_llm(user_message)
+        response = await self._call_llm(user_message, tier="fast", max_tokens=900, temperature=0.2)
 
         parsed = self._extract_json(response)
         if not parsed:

@@ -92,6 +92,7 @@ export default function ExamPage() {
     review?: any
     debate?: any
     pipeline?: any[]
+    revisions?: any[]
     isError?: boolean
   }
   const [availableCourses, setAvailableCourses] = useState<Array<{ id: string; title: string }>>(() =>
@@ -388,6 +389,7 @@ export default function ExamPage() {
             review: d?.review ?? d?.extra_data?.review,
             debate: d?.debate ?? d?.extra_data?.debate,
             pipeline: d?.pipeline ?? d?.extra_data?.pipeline,
+            revisions: d?.revisions ?? d?.extra_data?.revisions,
           },
         }))
       }
@@ -926,7 +928,12 @@ export default function ExamPage() {
                                 debate={content.debate}
                               />
                               {content.pipeline && content.pipeline.length > 0 && (
-                                <AgentPipeline pipeline={content.pipeline} review={content.review ?? null} />
+                                <AgentPipeline
+                                  pipeline={content.pipeline}
+                                  review={content.review ?? null}
+                                  revisions={content.revisions ?? content.metadata?.revisions}
+                                  challenges={content.debate?.challenges}
+                                />
                               )}
                             </div>
                           )

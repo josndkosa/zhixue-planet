@@ -19,6 +19,8 @@ interface Message {
   agent?: string
   resources?: any[]
   pathData?: PathData
+  pipelineLive?: any[]
+  safetyRevoked?: boolean
 }
 
 interface MessageBubbleProps {
@@ -126,8 +128,17 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
             isUser ? 'inline-block text-left' : ''
           }`}
           style={{
-            background: isUser ? 'var(--color-user-bubble)' : 'var(--color-bg-secondary)',
-            color: isUser ? '#ffffff' : 'var(--color-text)',
+            background: message.safetyRevoked
+              ? 'var(--color-tint-rose)'
+              : isUser
+                ? 'var(--color-user-bubble)'
+                : 'var(--color-bg-secondary)',
+            color: message.safetyRevoked
+              ? 'var(--color-danger-text)'
+              : isUser
+                ? '#ffffff'
+                : 'var(--color-text)',
+            border: message.safetyRevoked ? '1px solid var(--color-danger)' : undefined,
           }}
         >
           <ReactMarkdown>{message.content}</ReactMarkdown>
@@ -141,16 +152,23 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
           </button>
         </div>
 
+        {/* 生成期实时泳道（默认展开） */}
+        {!isUser && message.pipelineLive && message.pipelineLive.length > 0 && !(message.resources && message.resources.length > 0) && (
+          <AgentPipeline pipeline={message.pipelineLive} live={true} defaultExpanded={true} />
+        )}
+
         {message.resources && message.resources.length > 0 && (
           <div className="mt-3 space-y-2">
             {message.resources.map((resource, index) => (
               <div key={index}>
                 <ResourceCard resource={resource} review={resource.review} debate={resource.debate} />
-                {/* P0-6：每个资源卡下方挂协同可视化泳道图（spec §4.2） */}
+                {/* P0-1 / P0-6：每个资源卡下方挂协同可视化泳道图 + 条目化修订溯源卡 */}
                 {resource.pipeline && resource.pipeline.length > 0 && (
                   <AgentPipeline
                     pipeline={resource.pipeline}
                     review={resource.review ?? null}
+                    revisions={resource.revisions ?? resource.metadata?.revisions}
+                    challenges={resource.debate?.challenges}
                   />
                 )}
               </div>

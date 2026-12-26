@@ -1,7 +1,88 @@
 """资源生成智能体"""
+import re
 from app.agents.base import BaseAgent
 from app.services.xinghuo import ConfigError, XinghuoService
 from app.services.adaptive import quiz_level_for_mastery
+
+
+def _locate_unique_span(content: str, quote: str) -> tuple[int, int] | None:
+    """在原文中唯一定位待替换片段（支持首尾引号/空白容错），失败或歧义返回 None。"""
+    if not content or not quote:
+        return None
+    candidates = [quote]
+    stripped = quote.strip().strip('“”"\'')
+    if stripped and stripped != quote:
+        candidates.append(stripped)
+
+    for cand in candidates:
+        if not cand:
+            continue
+        first = content.find(cand)
+        if first != -1:
+            second = content.find(cand, first + len(cand))
+            if second == -1:
+                return first, first + len(cand)
+            return None  # 出现多次，无法唯一定位，安全回退
+
+        # 容错空白差异（换行/多空格）
+        parts = [re.escape(p) for p in cand.split()]
+        if len(parts) >= 2:
+            pattern = re.compile(r"\s+".join(parts))
+            matches = list(pattern.finditer(content))
+            if len(matches) == 1:
+                return matches[0].start(), matches[0].end()
+    return None
+
+
+def locate_and_apply_patches(
+    content: str,
+    patches: list[dict],
+    challenges: list[dict],
+) -> tuple[str, list[dict], list[dict]]:
+    """在初稿文本上执行确定性补丁定位与替换，返回 (定稿, 已应用 revisions, 失败项)。"""
+    updated = content
+    applied: list[dict] = []
+    failed: list[dict] = []
+
+    for p in patches:
+        if not isinstance(p, dict):
+            continue
+        raw_idx = p.get("challenge_idx")
+        try:
+            idx = int(raw_idx) if raw_idx is not None else len(applied) + len(failed) + 1
+        except (TypeError, ValueError):
+            idx = len(applied) + len(failed) + 1
+
+        ch = challenges[idx - 1] if 1 <= idx <= len(challenges) else {}
+        original_quote = str(p.get("original_quote") or ch.get("quote") or "").strip()
+        revised_span = str(p.get("revised_span") or "")
+        kb_evidence = str(p.get("kb_evidence") or ch.get("kb_source") or "").strip()
+        fix_summary = str(p.get("fix_summary") or "").strip()
+        risk = str(ch.get("risk") or p.get("risk") or "medium").lower()
+        issue = str(ch.get("issue") or p.get("issue") or "").strip()
+
+        if not original_quote or not revised_span:
+            failed.append({"challenge_idx": idx, "reason": "missing_quote_or_revision", "original_quote": original_quote})
+            continue
+
+        span = _locate_unique_span(updated, original_quote)
+        if span is None:
+            failed.append({"challenge_idx": idx, "reason": "quote_not_uniquely_located", "original_quote": original_quote})
+            continue
+
+        start, end = span
+        updated = updated[:start] + revised_span + updated[end:]
+        applied.append({
+            "challenge_idx": idx,
+            "risk": risk,
+            "original_quote": original_quote,
+            "issue": issue,
+            "kb_evidence": kb_evidence,
+            "revised_span": revised_span,
+            "fix_summary": fix_summary,
+        })
+
+    return updated, applied, failed
 
 
 class ResourceAgent(BaseAgent):
@@ -138,6 +219,110 @@ class ResourceAgent(BaseAgent):
                 "chapter": chapter,
                 "difficulty": difficulty,
             },
+        }
+
+    async def apply_surgical_patches(
+        self,
+        content: str,
+        challenges: list[dict],
+        kb_context: str = "",
+        profile: dict | None = None,
+        adapt_mode: str | None = None,
+    ) -> dict:
+        """局部补丁修正（Surgical Patch）：仅输出需替换的句子级 JSON 补丁，由 Python 确定性替换。"""
+        if not content or not challenges:
+            return {"ok": False, "content": content, "revisions": [], "failed": [], "reason": "empty_input"}
+
+        # 防御性检查：若高危 quote 无法唯一定位，或所有质疑均无法在原文中找到，直接快速回退全文重写，省去无效 LLM 调用
+        any_locatable = False
+        for i, ch in enumerate(challenges, 1):
+            q = str(ch.get("quote", "")).strip()
+            located = bool(q) and _locate_unique_span(content, q) is not None
+            if located:
+                any_locatable = True
+            elif str(ch.get("risk", "")).lower() == "high":
+                return {
+                    "ok": False,
+                    "content": content,
+                    "revisions": [],
+                    "failed": [{"challenge_idx": i, "reason": "high_quote_not_located", "original_quote": q}],
+                    "reason": "high_risk_quote_not_uniquely_located",
+                }
+        if not any_locatable:
+            return {
+                "ok": False,
+                "content": content,
+                "revisions": [],
+                "failed": [],
+                "reason": "no_quote_uniquely_located",
+            }
+
+        challenges_text = "\n".join(
+            f"{i}. [{c.get('risk', 'medium')}] 原文：\"{c.get('quote', '')}\"\n"
+            f"   质疑：{c.get('issue', '')}\n"
+            f"   来源提示：{c.get('kb_source', '')}"
+            for i, c in enumerate(challenges, 1)
+        )
+        adapt_hint = ""
+        if adapt_mode == "degrade":
+            adapt_hint = "\n修正表述需更通俗直白，适合零基础学习者。"
+        elif adapt_mode == "advance":
+            adapt_hint = "\n修正表述应保持专业深度与严谨边界条件。"
+
+        prompt = f"""请针对以下质疑逐条给出**局部替换补丁**（不要重写全文！），输出严格 JSON 数组。
+
+原文内容：
+{content}
+
+---
+
+需要修正的问题列表：
+{challenges_text}
+
+---
+
+参考知识库片段：
+{kb_context or '（无额外切片）'}
+{adapt_hint}
+
+输出格式（严格 JSON 数组，不要输出任何额外文字）：
+[
+  {{
+    "challenge_idx": 1,
+    "original_quote": "必须逐字复制自原文的待替换片段",
+    "kb_evidence": "对应的知识库来源章节与依据要点",
+    "revised_span": "修正后的准确表述（直接替换 original_quote）",
+    "fix_summary": "一句话说明修改要点"
+  }}
+]"""
+
+        try:
+            raw = await self._call_llm(prompt, tier="fast", max_tokens=900, temperature=0.2)
+        except ConfigError:
+            return {"ok": False, "content": content, "revisions": [], "failed": [], "reason": "config_error"}
+        except Exception as e:
+            return {"ok": False, "content": content, "revisions": [], "failed": [], "reason": f"patch_llm_error:{type(e).__name__}"}
+
+        patches = self._extract_json_array(raw)
+        if not patches:
+            return {"ok": False, "content": content, "revisions": [], "failed": [], "reason": "patch_parse_failed"}
+
+        updated, applied, failed = locate_and_apply_patches(content, patches, challenges)
+        covered_indices = {r["challenge_idx"] for r in applied}
+        high_indices = [
+            i for i, c in enumerate(challenges, 1)
+            if str(c.get("risk", "")).lower() == "high"
+        ]
+        missing_high = [i for i in high_indices if i not in covered_indices]
+
+        ok = bool(applied) and not missing_high
+        return {
+            "ok": ok,
+            "content": updated if ok else content,
+            "revisions": applied,
+            "failed": failed,
+            "missing_high": missing_high,
+            "reason": "ok" if ok else ("missing_high_patches" if missing_high else "no_patches_applied"),
         }
 
     @staticmethod

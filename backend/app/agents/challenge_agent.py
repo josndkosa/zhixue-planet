@@ -30,7 +30,7 @@ class ChallengeAgent(BaseAgent):
 输出严格 JSON：
 {
   "challenges": [
-    {"quote": "原文中的问题句子", "issue": "问题说明", "risk": "high|medium|low"}
+    {"quote": "原文中的问题句子（尽量逐字复制）", "issue": "问题说明", "risk": "high|medium|low", "kb_source": "知识库来源章节"}
   ],
   "summary": "一句话总结"
 }
@@ -48,12 +48,15 @@ class ChallengeAgent(BaseAgent):
             return {"challenges": [], "summary": "内容为空，跳过质疑"}
 
         kb_text = "\n\n---\n\n".join(
-            f"[{hit.get('source', 'unknown')}]\n{hit.get('content', '')}"
+            f"[{hit.get('source', 'unknown')} / {hit.get('section_title', '')}]\n{hit.get('content', '')}"
             for hit in kb_hits
         ) or "（无相关知识库片段）"
 
         response = await self._call_llm(
-            f"待批判内容：\n{content}\n\n---\n\n知识库检索片段：\n{kb_text}\n\n请按系统提示词输出 JSON。"
+            f"待批判内容：\n{content}\n\n---\n\n知识库检索片段：\n{kb_text}\n\n请按系统提示词输出 JSON。",
+            tier="fast",
+            max_tokens=900,
+            temperature=0.2,
         )
         parsed = self._extract_json(response)
 

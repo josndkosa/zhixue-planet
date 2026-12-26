@@ -6,7 +6,17 @@ from typing import AsyncGenerator, Optional
 import aiohttp
 from pydantic import BaseModel
 
-from app.config import DEEPSEEK_API_KEY, DEEPSEEK_MODEL
+from app.config import (
+    DEEPSEEK_API_KEY,
+    DEEPSEEK_MODEL,
+    DEEPSEEK_API_URL as CONFIG_DEEPSEEK_API_URL,
+    LLM_MAIN_MODEL,
+    LLM_MAIN_API_KEY,
+    LLM_MAIN_BASE_URL,
+    LLM_FAST_MODEL,
+    LLM_FAST_API_KEY,
+    LLM_FAST_BASE_URL,
+)
 
 
 class Message(BaseModel):
@@ -20,27 +30,56 @@ class ConfigError(Exception):
 
 
 # DeepSeek API endpoint (OpenAI 兼容)
-DEEPSEEK_API_URL = "https://api.deepseek.com/v1/chat/completions"
+DEEPSEEK_API_URL = CONFIG_DEEPSEEK_API_URL
 
 
 class XinghuoService:
-    """DeepSeek 大模型服务（保留类名以兼容 agent 层引用）"""
+    """DeepSeek 大模型服务（支持 main / fast 双档分层路由）"""
 
     def __init__(self):
         self.api_key = DEEPSEEK_API_KEY
         self.model = DEEPSEEK_MODEL
+        self.api_url = DEEPSEEK_API_URL
+        # 仅当环境变量显式配置独立 main/fast 路由时覆盖；否则始终动态回落至 self.api_key / self.model / self.api_url
+        self.main_model: str | None = LLM_MAIN_MODEL or None
+        self.main_api_key: str | None = LLM_MAIN_API_KEY or None
+        self.main_api_url: str | None = LLM_MAIN_BASE_URL or None
+        self.fast_model: str | None = LLM_FAST_MODEL or None
+        self.fast_api_key: str | None = LLM_FAST_API_KEY or None
+        self.fast_api_url: str | None = LLM_FAST_BASE_URL or None
         # 最近一次调用是否走了 fallback 降级（供 agent 层识别"假成功"）
         self._last_was_fallback = False
+
+    def resolve_endpoint(self, tier: str = "main", model_override: str | None = None) -> tuple[str, str, str]:
+        """按 tier（main/fast）解析 (api_url, api_key, model)。"""
+        if tier == "fast":
+            url = self.fast_api_url if self.fast_api_url is not None else (
+                self.main_api_url if self.main_api_url is not None else self.api_url
+            )
+            key = self.fast_api_key if self.fast_api_key is not None else (
+                self.main_api_key if self.main_api_key is not None else self.api_key
+            )
+            model = model_override or (
+                self.fast_model if self.fast_model is not None else (
+                    self.main_model if self.main_model is not None else self.model
+                )
+            )
+        else:
+            url = self.main_api_url if self.main_api_url is not None else self.api_url
+            key = self.main_api_key if self.main_api_key is not None else self.api_key
+            model = model_override or (self.main_model if self.main_model is not None else self.model)
+        return url, key, model
 
     @staticmethod
     def is_fallback_response(text: str) -> bool:
         """检测 LLM 输出是否为降级模板文案（含"AI服务暂未配置"标志）"""
         return "AI服务暂未配置" in (text or "")
 
-    def _get_headers(self) -> dict:
+    def _get_headers(self, api_key: str | None = None) -> dict:
+        key = api_key if api_key is not None else self.api_key
         return {
             "Content-Type": "application/json",
-            "Authorization": f"Bearer {self.api_key}",
+            "Authorization": f"Bearer {key}",
         }
 
     def _fallback_response(self, messages: list[Message]) -> str:
@@ -124,20 +163,20 @@ class XinghuoService:
         messages: list[Message],
         model: str = None,
         temperature: float = 0.7,
-        max_tokens: int = 4096
+        max_tokens: int = 4096,
+        tier: str = "main",
     ) -> str:
-        """普通对话（非流式）"""
-        if model is None:
-            model = self.model
+        """普通对话（非流式，支持 main/fast 分层路由）"""
+        api_url, api_key, resolved_model = self.resolve_endpoint(tier=tier, model_override=model)
 
         # 缺 key（或仅含空白）直接抛 ConfigError，不静默降级为模板文案（防"假成功"）
-        if not self.api_key or not self.api_key.strip():
+        if not api_key or not api_key.strip():
             raise ConfigError("LLM API key not configured")
 
-        headers = self._get_headers()
+        headers = self._get_headers(api_key)
 
         data = {
-            "model": model,
+            "model": resolved_model,
             "messages": [msg.model_dump() for msg in messages],
             "temperature": temperature,
             "max_tokens": max_tokens,
@@ -147,7 +186,7 @@ class XinghuoService:
         timeout = aiohttp.ClientTimeout(total=90, sock_connect=15, sock_read=90)
         try:
             async with aiohttp.ClientSession(timeout=timeout) as session:
-                async with session.post(DEEPSEEK_API_URL, headers=headers, json=data) as response:
+                async with session.post(api_url, headers=headers, json=data) as response:
                     if response.status == 200:
                         result = await response.json()
                         # 正常返回前重置 fallback 标志
@@ -170,20 +209,20 @@ class XinghuoService:
         messages: list[Message],
         model: str = None,
         temperature: float = 0.7,
-        max_tokens: int = 4096
+        max_tokens: int = 4096,
+        tier: str = "main",
     ) -> AsyncGenerator[str, None]:
-        """流式对话"""
-        if model is None:
-            model = self.model
+        """流式对话（支持 main/fast 分层路由）"""
+        api_url, api_key, resolved_model = self.resolve_endpoint(tier=tier, model_override=model)
 
         # 缺 key 直接抛 ConfigError（config_error 统一走非流式路径）
-        if not self.api_key or not self.api_key.strip():
+        if not api_key or not api_key.strip():
             raise ConfigError("LLM API key not configured")
 
-        headers = self._get_headers()
+        headers = self._get_headers(api_key)
 
         data = {
-            "model": model,
+            "model": resolved_model,
             "messages": [msg.model_dump() for msg in messages],
             "temperature": temperature,
             "max_tokens": max_tokens,
@@ -193,7 +232,7 @@ class XinghuoService:
         timeout = aiohttp.ClientTimeout(total=90, sock_connect=15, sock_read=90)
         try:
             async with aiohttp.ClientSession(timeout=timeout) as session:
-                async with session.post(DEEPSEEK_API_URL, headers=headers, json=data) as response:
+                async with session.post(api_url, headers=headers, json=data) as response:
                     if response.status == 200:
                         async for line in response.content:
                             line = line.decode('utf-8').strip()

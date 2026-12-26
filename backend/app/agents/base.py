@@ -1,8 +1,11 @@
 """智能体基类"""
 import json
 from abc import ABC, abstractmethod
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 from app.services.xinghuo import XinghuoService, ConfigError, Message
+
+
+ModelTier = Literal["main", "fast"]
 
 
 class BaseAgent(ABC):
@@ -23,8 +26,16 @@ class BaseAgent(ABC):
         return f"""你是{self.name}，角色是{self.role}。
 请根据你的角色和专业知识来回答问题和处理任务。"""
 
-    async def _call_llm(self, user_message: str, system_prompt: Optional[str] = None) -> str:
-        """调用大模型
+    async def _call_llm(
+        self,
+        user_message: str,
+        system_prompt: Optional[str] = None,
+        *,
+        tier: ModelTier = "main",
+        max_tokens: Optional[int] = None,
+        temperature: float = 0.7,
+    ) -> str:
+        """调用大模型（支持 main/fast 分层路由与显式 max_tokens 收紧）。
 
         LLM 服务未配置时（ConfigError）原样向上抛出，由调用方决定降级策略
         （如 ResourceAgent.process 转为 config_error 状态），
@@ -37,13 +48,26 @@ class BaseAgent(ABC):
             messages.append(Message(role="system", content=self._build_system_prompt()))
         messages.append(Message(role="user", content=user_message))
 
+        kwargs: dict[str, Any] = {"temperature": temperature}
+        if tier != "main":
+            kwargs["tier"] = tier
+        if max_tokens is not None:
+            kwargs["max_tokens"] = max_tokens
+
         try:
-            return await self.xinghuo.chat_completion(messages)
+            return await self.xinghuo.chat_completion(messages, **kwargs)
         except ConfigError:
-            # 错误传播：上层（process）负责把 ConfigError 转成 config_error 状态
             raise
 
-    async def _call_llm_stream(self, user_message: str, system_prompt: Optional[str] = None):
+    async def _call_llm_stream(
+        self,
+        user_message: str,
+        system_prompt: Optional[str] = None,
+        *,
+        tier: ModelTier = "main",
+        max_tokens: Optional[int] = None,
+        temperature: float = 0.7,
+    ):
         """流式调用大模型"""
         messages = []
         if system_prompt:
@@ -52,7 +76,13 @@ class BaseAgent(ABC):
             messages.append(Message(role="system", content=self._build_system_prompt()))
         messages.append(Message(role="user", content=user_message))
 
-        async for chunk in self.xinghuo.chat_stream(messages):
+        kwargs: dict[str, Any] = {"temperature": temperature}
+        if tier != "main":
+            kwargs["tier"] = tier
+        if max_tokens is not None:
+            kwargs["max_tokens"] = max_tokens
+
+        async for chunk in self.xinghuo.chat_stream(messages, **kwargs):
             yield chunk
 
     # ---------- 共享格式化与解析 ----------
@@ -107,12 +137,31 @@ class BaseAgent(ABC):
     @staticmethod
     def _extract_json_array(response: str) -> Optional[list]:
         """从 LLM 响应中提取首个 JSON 数组；失败返回 None"""
-        try:
-            start = response.find("[")
-            end = response.rfind("]") + 1
-            if start != -1 and end > start:
-                return json.loads(response[start:end])
-        except (ValueError, json.JSONDecodeError) as e:
-            import logging
-            logging.warning("提取 JSON 数组失败: %s", e)
+        if not response:
+            return None
+        start = response.find("[")
+        if start == -1:
+            return None
+        end = response.rfind("]") + 1
+        if end > start:
+            try:
+                parsed = json.loads(response[start:end])
+                if isinstance(parsed, list):
+                    return parsed
+            except (ValueError, json.JSONDecodeError):
+                pass
+
+        decoder = json.JSONDecoder()
+        pos = start
+        while pos != -1 and pos < len(response):
+            try:
+                obj, _ = decoder.raw_decode(response, pos)
+                if isinstance(obj, list):
+                    return obj
+            except json.JSONDecodeError:
+                pass
+            pos = response.find("[", pos + 1)
+
+        import logging
+        logging.warning("提取 JSON 数组失败，响应片段: %s", response[:200])
         return None

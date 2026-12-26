@@ -6,9 +6,19 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# DeepSeek 大模型配置
+# DeepSeek 主力大模型配置
 DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
 DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
+DEEPSEEK_API_URL = os.getenv("DEEPSEEK_API_URL", "https://api.deepseek.com/v1/chat/completions")
+
+# Round 3：大小模型分层路由配置（留空则动态回退至主 DEEPSEEK_* 配置，零配置开箱即用）
+LLM_MAIN_MODEL = os.getenv("LLM_MAIN_MODEL", "").strip()
+LLM_MAIN_API_KEY = os.getenv("LLM_MAIN_API_KEY", "").strip()
+LLM_MAIN_BASE_URL = os.getenv("LLM_MAIN_BASE_URL", "").strip()
+
+LLM_FAST_MODEL = os.getenv("LLM_FAST_MODEL", "").strip()
+LLM_FAST_API_KEY = os.getenv("LLM_FAST_API_KEY", "").strip()
+LLM_FAST_BASE_URL = os.getenv("LLM_FAST_BASE_URL", "").strip()
 
 # 数据库配置
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./zhixue_planet.db")

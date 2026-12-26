@@ -8,6 +8,8 @@ interface Message {
   agent?: string
   resources?: Resource[]
   pathData?: { title: string; description?: string; steps: any[] }
+  pipelineLive?: any[]
+  safetyRevoked?: boolean
 }
 
 interface Resource {
