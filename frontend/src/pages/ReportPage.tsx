@@ -6,9 +6,11 @@ import DifficultyMatchChart, {
   type DifficultyRecord,
 } from '../components/Report/DifficultyMatchChart'
 import PathGraph, { type PathData } from '../components/Report/PathGraph'
+import ResourceCard from '../components/Resources/ResourceCard'
+import AgentPipeline from '../components/Chat/AgentPipeline'
 import { useStore } from '../store/useStore'
 import { learningAPI, resourceAPI } from '../services/api'
-import { getExamHistory, type ExamRecord } from '../utils/examHistory'
+import { getExamHistory, mapApiExamRecord, replaceExamHistoryCache, type ExamRecord } from '../utils/examHistory'
 
 interface ReportStats {
   total_records: number
@@ -31,9 +33,20 @@ export default function ReportPage() {
     total_time: 0,
   })
 
-  // 学习路径知识点 AI 资源生成
+  // 学习路径知识点 AI 资源生成（保存完整审核/辩论/轨迹元数据，复用 ResourceCard）
+  type GeneratedEntry = {
+    id?: string
+    type: 'document' | 'mind_map' | 'exercises' | 'reading_material' | 'video_script' | 'code_case' | 'html_animation' | 'lab_guide' | 'quiz'
+    title: string
+    content: string
+    metadata?: Record<string, any>
+    review?: any
+    debate?: any
+    pipeline?: any[]
+    isError?: boolean
+  }
   const [generating, setGenerating] = useState<string | null>(null)
-  const [generated, setGenerated] = useState<Record<string, string>>({})
+  const [generated, setGenerated] = useState<Record<string, GeneratedEntry>>({})
   const [expandedPaths, setExpandedPaths] = useState<Set<number>>(new Set())
 
   useEffect(() => {
@@ -41,12 +54,12 @@ export default function ReportPage() {
       setLoading(false)
       return
     }
-    setExamHistory(getExamHistory(userId))
     Promise.all([
       learningAPI.getPath(userId).catch(() => ({ data: { paths: [] } })),
       learningAPI.getReport(userId).catch(() => ({ data: { report: {} } })),
+      learningAPI.getExamRecords().catch(() => null),
     ])
-      .then(([pathRes, reportRes]) => {
+      .then(([pathRes, reportRes, examRes]) => {
         const pathList = (pathRes.data?.paths || []) as PathData[]
         setPaths(pathList)
         const r = reportRes.data?.report || {}
@@ -57,6 +70,13 @@ export default function ReportPage() {
           completed_paths: r.completed_paths ?? 0,
           total_time: r.total_time ?? 0,
         })
+        if (examRes?.data?.records) {
+          const mapped = (examRes.data.records as any[]).map(mapApiExamRecord)
+          setExamHistory(mapped)
+          replaceExamHistoryCache(userId, mapped)
+        } else {
+          setExamHistory(getExamHistory(userId))
+        }
       })
       .finally(() => setLoading(false))
   }, [userId])
@@ -167,22 +187,50 @@ export default function ReportPage() {
       const res = await resourceAPI.generateResource(userId, 'document', topic)
       const d = res.data
       if (d?.status === 'config_error') {
-        setGenerated((prev) => ({ ...prev, [key]: d.message || '（LLM 服务未配置）' }))
+        setGenerated((prev) => ({
+          ...prev,
+          [key]: {
+            type: 'document',
+            title: topic,
+            content: d.message || 'LLM 服务未配置，请联系管理员',
+            isError: true,
+          },
+        }))
       } else {
-        setGenerated((prev) => ({ ...prev, [key]: d?.content || '（生成失败）' }))
+        setGenerated((prev) => ({
+          ...prev,
+          [key]: {
+            id: d?.id != null ? String(d.id) : key,
+            type: (d?.resource_type || 'document') as GeneratedEntry['type'],
+            title: d?.title || topic,
+            content: d?.content || '',
+            metadata: d?.metadata || d?.extra_data || {},
+            review: d?.review ?? d?.extra_data?.review,
+            debate: d?.debate ?? d?.extra_data?.debate,
+            pipeline: d?.pipeline ?? d?.extra_data?.pipeline,
+          },
+        }))
       }
     } catch {
-      setGenerated((prev) => ({ ...prev, [key]: '（生成失败，请稍后重试）' }))
+      setGenerated((prev) => ({
+        ...prev,
+        [key]: {
+          type: 'document',
+          title: topic,
+          content: '生成失败，请稍后重试',
+          isError: true,
+        },
+      }))
     } finally {
       setGenerating(null)
     }
   }
 
   const handleDownloadMarkdown = (key: string, stepTitle: string) => {
-    const text = generated[key]
-    if (!text) return
+    const entry = generated[key]
+    if (!entry || entry.isError || !entry.content) return
     const safe = (stepTitle || 'AI 资源').replace(/[\\/:*?"<>|\n\r\t]/g, '_').trim().slice(0, 50) || 'AI 资源'
-    const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' })
+    const blob = new Blob([entry.content], { type: 'text/markdown;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
@@ -382,15 +430,17 @@ export default function ReportPage() {
                                     AI 生成内容
                                   </p>
                                   <div className="flex items-center gap-3">
-                                    <button
-                                      onClick={() => handleDownloadMarkdown(key, step.title)}
-                                      className="text-xs flex items-center gap-1 hover:opacity-80 transition-opacity"
-                                      style={{ color: 'var(--color-text-muted)' }}
-                                      title="下载为 Markdown 文件"
-                                    >
-                                      <Download size={12} />
-                                      下载
-                                    </button>
+                                    {!content.isError && (
+                                      <button
+                                        onClick={() => handleDownloadMarkdown(key, step.title)}
+                                        className="text-xs flex items-center gap-1 hover:opacity-80 transition-opacity"
+                                        style={{ color: 'var(--color-text-muted)' }}
+                                        title="下载为 Markdown 文件"
+                                      >
+                                        <Download size={12} />
+                                        下载
+                                      </button>
+                                    )}
                                     <button
                                       onClick={() =>
                                         setGenerated((prev) => {
@@ -407,20 +457,31 @@ export default function ReportPage() {
                                     </button>
                                   </div>
                                 </div>
-                                <div
-                                  role="region"
-                                  aria-live="polite"
-                                  className="rounded-md p-3 text-sm whitespace-pre-wrap"
-                                  style={{
-                                    background: 'var(--color-bg)',
-                                    border: '1px solid var(--color-border-light)',
-                                    color: 'var(--color-text)',
-                                    maxHeight: '320px',
-                                    overflowY: 'auto',
-                                  }}
-                                >
-                                  {content}
-                                </div>
+                                {content.isError ? (
+                                  <div
+                                    role="alert"
+                                    className="rounded-md p-3 text-sm"
+                                    style={{
+                                      background: 'var(--color-tint-rose)',
+                                      border: '1px solid var(--color-danger)',
+                                      color: 'var(--color-danger-text)',
+                                    }}
+                                  >
+                                    {content.content}
+                                  </div>
+                                ) : (
+                                  <div role="region" aria-live="polite" className="space-y-2">
+                                    <ResourceCard
+                                      resource={content}
+                                      initialExpanded={true}
+                                      review={content.review}
+                                      debate={content.debate}
+                                    />
+                                    {content.pipeline && content.pipeline.length > 0 && (
+                                      <AgentPipeline pipeline={content.pipeline} review={content.review ?? null} />
+                                    )}
+                                  </div>
+                                )}
                               </div>
                             )}
                           </div>

@@ -29,6 +29,25 @@ class ResourceGenerateRequest(BaseModel):
     chapter: Optional[str] = None
     difficulty: Optional[str] = "medium"
     adapt_mode: Optional[str] = None  # P0-5：动态迭代模式 degrade/advance
+    core_points: Optional[list[str]] = None
+
+
+async def _load_user_profile(user_id: int, db: AsyncSession) -> dict:
+    """从数据库加载用户 8 维学习画像字典。"""
+    result = await db.execute(
+        select(StudentProfile).where(StudentProfile.user_id == user_id)
+    )
+    profile = result.scalar_one_or_none()
+    if not profile:
+        return {}
+    dims = await db.execute(
+        select(ProfileDimension).where(ProfileDimension.profile_id == profile.id)
+    )
+    dimensions = dims.scalars().all()
+    return {
+        "summary": profile.summary,
+        "dimensions": {d.dimension_type: d.value for d in dimensions},
+    }
 
 
 @router.post("/generate")
@@ -37,18 +56,23 @@ async def generate_resource(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """生成学习资源"""
+    """生成学习资源（统一受控网关：画像 + RAG + 辩论 + 终审）"""
     ok, _ = check(request.topic)
     if not ok:
         raise HTTPException(status_code=400, detail=BLOCK_MSG)
 
-    result = await orchestrator.resource_agent.process({
-        "resource_type": request.resource_type,
-        "topic": request.topic,
-        "chapter": request.chapter or "",
-        "difficulty": request.difficulty or "medium",
-        "adapt_mode": request.adapt_mode,  # P0-5 透传
-    })
+    profile_data = await _load_user_profile(current_user.id, db)
+
+    result = await orchestrator.generate_verified_resource(
+        user_id=current_user.id,
+        resource_type=request.resource_type,
+        topic=request.topic,
+        profile=profile_data,
+        chapter=request.chapter or "",
+        difficulty=request.difficulty or "medium",
+        adapt_mode=request.adapt_mode,
+        core_points=request.core_points,
+    )
 
     # 配置错误：明确返回 config_error（前端据此渲染友好提示），不保存空资源
     if result.get("status") == "config_error":
@@ -56,6 +80,9 @@ async def generate_resource(
             "status": "config_error",
             "message": result.get("message", "LLM 服务未配置，请联系管理员"),
             "content": "",
+            "review": None,
+            "debate": None,
+            "pipeline": result.get("pipeline", []),
         }
 
     content = result.get("content", "")
@@ -63,14 +90,27 @@ async def generate_resource(
     if not ok_out:
         raise HTTPException(status_code=400, detail=BLOCK_MSG)
 
+    metadata = dict(result.get("metadata") or {})
+    review = result.get("review")
+    debate = result.get("debate")
+    pipeline = result.get("pipeline") or []
+
+    extra_data = dict(metadata)
+    if review is not None:
+        extra_data["review"] = review
+    if debate is not None:
+        extra_data["debate"] = debate
+    if pipeline:
+        extra_data["pipeline"] = pipeline
+
     resource = LearningResource(
         user_id=current_user.id,
-        resource_type=request.resource_type,
-        title=result.get("title", request.topic),
+        resource_type=result.get("resource_type", request.resource_type),
+        title=result.get("title") or request.topic,
         content=content,
-        extra_data=result.get("metadata"),
+        extra_data=extra_data,
         chapter=request.chapter,
-        difficulty=request.difficulty,
+        difficulty=metadata.get("difficulty") or request.difficulty,
     )
     db.add(resource)
     await db.flush()
@@ -78,10 +118,15 @@ async def generate_resource(
 
     return {
         "id": resource.id,
+        "status": result.get("status", "success"),
         "resource_type": resource.resource_type,
         "title": resource.title,
         "content": resource.content,
         "extra_data": resource.extra_data,
+        "metadata": metadata,
+        "review": review,
+        "debate": debate,
+        "pipeline": pipeline,
     }
 
 

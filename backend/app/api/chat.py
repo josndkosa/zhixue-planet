@@ -1,5 +1,5 @@
 """对话API"""
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from typing import Optional
@@ -43,26 +43,6 @@ class HintRequest(BaseModel):
     level: Optional[int] = 0
     # 掌握度 ∈ [0,1]：提供则走 generate_hints_adaptive（与 level 同时提供时优先 mastery）
     mastery: Optional[float] = None
-
-
-class ConnectionManager:
-    def __init__(self):
-        self.active_connections: dict[int, WebSocket] = {}
-
-    async def connect(self, websocket: WebSocket, user_id: int):
-        await websocket.accept()
-        self.active_connections[user_id] = websocket
-
-    def disconnect(self, user_id: int):
-        if user_id in self.active_connections:
-            del self.active_connections[user_id]
-
-    async def send_message(self, user_id: int, message: dict):
-        if user_id in self.active_connections:
-            await self.active_connections[user_id].send_json(message)
-
-
-manager = ConnectionManager()
 
 
 async def _save_profile_dimensions(user_id: int, profile_data: dict, db: AsyncSession):
@@ -207,27 +187,6 @@ async def _load_recent_messages(session_id: int, db: AsyncSession, limit: int = 
     return [{"role": m.role, "content": m.content} for m in messages]
 
 
-async def _load_recent_messages_for_ws(
-    session_id: int | None,
-    user_id: int,
-    db: AsyncSession,
-    limit: int = 20,
-) -> list[dict]:
-    """WebSocket 用的会话上下文加载：有 session_id 用之，否则取最近一个"""
-    target_id = session_id
-    if target_id is None:
-        result = await db.execute(
-            select(ChatSession.id)
-            .where(ChatSession.user_id == user_id)
-            .order_by(desc(ChatSession.updated_at))
-            .limit(1)
-        )
-        target_id = result.scalar_one_or_none()
-    if target_id is None:
-        return []
-    return await _load_recent_messages(target_id, db, limit)
-
-
 @router.post("/send")
 async def send_message(
     req: SendMessageRequest,
@@ -306,13 +265,20 @@ async def send_message(
                     }
                     msg_data['resource'] = resource
                     extra_data = {"resource": resource}
-                    # 保存到资源表
+                    # 保存到资源表（同步写入审核/辩论/轨迹元数据）
+                    res_extra = dict(rd.get("metadata") or {})
+                    if rd.get("review") is not None:
+                        res_extra["review"] = rd["review"]
+                    if rd.get("debate") is not None:
+                        res_extra["debate"] = rd["debate"]
+                    if request_pipeline:
+                        res_extra["pipeline"] = request_pipeline
                     db.add(LearningResource(
                         user_id=current_user.id,
                         resource_type=rd.get("resource_type", "document"),
                         title=req.message[:50],
                         content=rd.get("content", ""),
-                        extra_data=rd.get("metadata"),
+                        extra_data=res_extra,
                     ))
                 # 如果是画像更新，自动保存到数据库
                 if result.get("type") == "profile_update" and result.get("data"):
@@ -385,77 +351,6 @@ async def get_hint(
             req.question, kb_context, 0.7
         )
     return result
-
-
-@router.websocket("/ws")
-async def websocket_chat(websocket: WebSocket):
-    """WebSocket 实时对话
-
-    鉴权：客户端在 query 参数携带 token (`/api/chat/ws?token=xxx`)，
-    否则拒绝连接并 1008 关闭。
-    """
-    from app.core.security import decode_access_token
-    from app.models.user import User
-    from app.db import async_session
-    from sqlalchemy import select
-
-    token = websocket.query_params.get("token", "")
-    payload = decode_access_token(token) if token else None
-    if not payload or not payload.get("sub"):
-        await websocket.close(code=1008, reason="未授权")
-        return
-    try:
-        user_id = int(payload["sub"])
-    except (TypeError, ValueError):
-        await websocket.close(code=1008, reason="无效的用户标识")
-        return
-
-    # 校验用户存在
-    async with async_session() as db:
-        result = await db.execute(select(User).where(User.id == user_id))
-        user = result.scalar_one_or_none()
-        if user is None:
-            await websocket.close(code=1008, reason="用户不存在")
-            return
-        if not user.is_active:
-            await websocket.close(code=1008, reason="账号已被禁用")
-            return
-
-    await manager.connect(websocket, user_id)
-    try:
-        while True:
-            data = await websocket.receive_text()
-            message = json.loads(data)
-            content = message.get("content", "")
-
-            ok, _ = check(content)
-            if not ok:
-                await manager.send_message(user_id, {"type": "message", "content": BLOCK_MSG, "agent": "system"})
-                continue
-
-            # 与 /send 一致：拉画像 + 历史 + 学习数据
-            async with async_session() as db:
-                context = await _build_orchestrator_context(user_id, db)
-                recent = await _load_recent_messages_for_ws(message.get("session_id"), user_id, db)
-                context["conversation"] = recent
-
-            with orchestrator.trace_scope():
-                result = await orchestrator.handle_message(user_id, content, context)
-
-            reply = result.get("response", "")
-            ok_out, _ = check(reply)
-            if not ok_out:
-                reply = BLOCK_MSG
-
-            response = {
-                "type": "message",
-                "content": reply,
-                "agent": result.get("agent", "orchestrator"),
-            }
-            await manager.send_message(user_id, response)
-
-    except WebSocketDisconnect:
-        manager.disconnect(user_id)
 
 
 @router.get("/sessions/{user_id}")

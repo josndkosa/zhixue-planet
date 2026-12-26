@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BookOpen, Video, FileText, ChevronRight, Clock } from 'lucide-react'
-import { getAllCourses, type Lesson } from '../data/learning'
+import { BookOpen, Video, FileText, ChevronRight, Clock, Loader2 } from 'lucide-react'
+import { getAllCourses, type Course, type Lesson } from '../data/learning'
 import { getTotalLearningTime, formatLearningTime } from '../utils/learningTime'
 import { getCourseColor } from '../utils/courseColors'
+import { learningAPI } from '../services/api'
 import { useStore } from '../store/useStore'
 
 const levelBadgeColors: Record<string, { bg: string; text: string }> = {
@@ -15,8 +16,46 @@ const levelBadgeColors: Record<string, { bg: string; text: string }> = {
 export default function LearningCenter() {
   const navigate = useNavigate()
   const userId = useStore((s) => s.userId)
-  const courses = getAllCourses()
+  const [courses, setCourses] = useState<Course[]>([])
+  const [totalTime, setTotalTime] = useState(0)
+  const [loading, setLoading] = useState(true)
   const [expandedCourse, setExpandedCourse] = useState<string | null>('ai-basics')
+
+  useEffect(() => {
+    let active = true
+    setTotalTime(getTotalLearningTime(userId))
+
+    const load = async () => {
+      try {
+        const [courseRes, summaryRes] = await Promise.all([
+          learningAPI.getCourses(),
+          userId ? learningAPI.getActivitySummary().catch(() => null) : Promise.resolve(null),
+        ])
+        if (!active) return
+        const apiCourses = (courseRes.data?.courses || []) as Course[]
+        if (apiCourses.length > 0) {
+          setCourses(apiCourses)
+          setExpandedCourse((prev) =>
+            prev && apiCourses.some((c) => c.id === prev) ? prev : apiCourses[0].id
+          )
+        } else {
+          setCourses(getAllCourses())
+        }
+        if (summaryRes && typeof summaryRes.data?.total_time === 'number') {
+          setTotalTime(summaryRes.data.total_time)
+        }
+      } catch {
+        if (!active) return
+        // 仅在网络请求异常时回退本地静态 JSON
+        setCourses(getAllCourses())
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    load()
+    return () => { active = false }
+  }, [userId])
 
   const toggleCourse = (id: string) => {
     setExpandedCourse(expandedCourse === id ? null : id)
@@ -24,6 +63,14 @@ export default function LearningCenter() {
 
   const totalDocs = courses.reduce((sum, c) => sum + c.lessons.filter(l => l.type === 'document').length, 0)
   const totalVids = courses.reduce((sum, c) => sum + c.lessons.filter(l => l.type === 'video').length, 0)
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 size={24} className="animate-spin" style={{ color: 'var(--color-primary)' }} />
+      </div>
+    )
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -38,7 +85,7 @@ export default function LearningCenter() {
           { icon: BookOpen, label: '课程模块', value: `${courses.length}`, color: 'var(--color-chart-1)', tint: 'var(--color-tint-lavender)' },
           { icon: FileText, label: '文档教程', value: `${totalDocs}`, color: 'var(--color-chart-5)', tint: 'var(--color-tint-peach)' },
           { icon: Video, label: '视频课程', value: `${totalVids}`, color: 'var(--color-chart-2)', tint: 'var(--color-tint-sky)' },
-          { icon: Clock, label: '总学习时长', value: formatLearningTime(getTotalLearningTime(userId)), color: 'var(--color-success)', tint: 'var(--color-tint-mint)' },
+          { icon: Clock, label: '总学习时长', value: formatLearningTime(totalTime), color: 'var(--color-success)', tint: 'var(--color-tint-mint)' },
         ].map((stat) => {
           const Icon = stat.icon
           return (

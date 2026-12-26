@@ -1,7 +1,9 @@
 """学习路径API"""
-from fastapi import APIRouter, Depends, HTTPException
+from datetime import datetime, timedelta
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 from pydantic import BaseModel
 from typing import Optional
 
@@ -9,6 +11,8 @@ from app.db import get_db
 from app.models.user import User
 from app.models.learning import LearningPath, LearningRecord
 from app.models.profile import StudentProfile, ProfileDimension
+from app.models.course import Course, CourseLesson
+from app.models.exam import ExamQuestion, ExamRecord
 from app.core.security import get_current_user
 from app.agents.orchestrator import orchestrator
 from app.services.learning_stats import collect_learning_data
@@ -87,17 +91,18 @@ async def create_learning_record(
 @router.get("/path/{user_id}")
 async def get_learning_path(
     user_id: int,
+    status: Optional[str] = Query(None, description="可选状态筛选：active/completed/paused"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """获取学习路径"""
+    """获取学习路径（默认返回全部状态，按创建时间倒序）"""
     if current_user.id != user_id and not current_user.is_admin:
         raise HTTPException(status_code=403, detail="无权访问")
-    result = await db.execute(
-        select(LearningPath)
-        .where(LearningPath.user_id == current_user.id, LearningPath.status == "active")
-        .order_by(desc(LearningPath.created_at))
-    )
+    query = select(LearningPath).where(LearningPath.user_id == user_id)
+    if status:
+        query = query.where(LearningPath.status == status)
+    query = query.order_by(desc(LearningPath.created_at))
+    result = await db.execute(query)
     paths = result.scalars().all()
     return {
         "paths": [
@@ -112,6 +117,240 @@ async def get_learning_path(
             }
             for p in paths
         ]
+    }
+
+
+def _lesson_to_dict(lesson: CourseLesson) -> dict:
+    return {
+        "id": lesson.id,
+        "course_id": lesson.course_id,
+        "title": lesson.title,
+        "description": lesson.description or "",
+        "source": lesson.source or "",
+        "url": lesson.url or "",
+        "duration": lesson.duration or "",
+        "level": lesson.level or "",
+        "type": lesson.type or "",
+        "content": lesson.content or "",
+        "sort_order": lesson.sort_order or 0,
+    }
+
+
+@router.get("/courses")
+async def list_student_courses(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """学生端只读课程列表（含课时，按 sort_order 排序）"""
+    result = await db.execute(
+        select(Course).options(selectinload(Course.lessons)).order_by(Course.id)
+    )
+    courses = result.scalars().all()
+    return {
+        "courses": [
+            {
+                "id": c.id,
+                "title": c.title,
+                "description": c.description or "",
+                "lessons": [
+                    _lesson_to_dict(l)
+                    for l in sorted(c.lessons, key=lambda x: (x.sort_order or 0, x.id))
+                ],
+            }
+            for c in courses
+        ]
+    }
+
+
+@router.get("/courses/{course_id}/lessons/{lesson_id}")
+async def get_student_lesson_detail(
+    course_id: str,
+    lesson_id: str,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """学生端只读课时详情"""
+    result = await db.execute(
+        select(Course)
+        .options(selectinload(Course.lessons))
+        .where(Course.id == course_id)
+    )
+    course = result.scalar_one_or_none()
+    if not course:
+        raise HTTPException(status_code=404, detail="课程不存在")
+    sorted_lessons = sorted(course.lessons, key=lambda x: (x.sort_order or 0, x.id))
+    target = next((l for l in sorted_lessons if l.id == lesson_id), None)
+    if not target:
+        raise HTTPException(status_code=404, detail="课时不存在")
+    return {
+        "course": {
+            "id": course.id,
+            "title": course.title,
+            "description": course.description or "",
+            "lessons": [_lesson_to_dict(l) for l in sorted_lessons],
+        },
+        "lesson": _lesson_to_dict(target),
+    }
+
+
+@router.get("/exam-questions")
+async def list_exam_questions(
+    course_ids: Optional[str] = Query(None, description="逗号分隔的课程ID列表"),
+    difficulty: Optional[str] = Query(None, description="难度筛选：easy/medium/hard"),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """学生端只读考试题库（支持按 course_ids 与 difficulty 筛选）"""
+    query = select(ExamQuestion)
+    if course_ids:
+        ids = [cid.strip() for cid in course_ids.split(",") if cid.strip()]
+        if ids:
+            query = query.where(ExamQuestion.course_id.in_(ids))
+    if difficulty:
+        query = query.where(ExamQuestion.difficulty == difficulty)
+    query = query.order_by(ExamQuestion.course_id, ExamQuestion.id)
+
+    result = await db.execute(query)
+    questions = result.scalars().all()
+    return {
+        "questions": [
+            {
+                "id": q.id,
+                "course_id": q.course_id,
+                "courseId": q.course_id,
+                "course_name": q.course_name,
+                "courseName": q.course_name,
+                "dimension": q.dimension,
+                "type": q.type,
+                "difficulty": q.difficulty,
+                "question": q.question,
+                "options": q.options,
+                "answer": q.answer,
+                "keywords": q.keywords,
+                "sample_answer": q.sample_answer,
+                "sampleAnswer": q.sample_answer,
+            }
+            for q in questions
+        ]
+    }
+
+
+@router.get("/exam-records")
+async def get_my_exam_records(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """返回当前用户的考试历史记录及 dimension_scores（数据库单源）"""
+    result = await db.execute(
+        select(ExamRecord)
+        .where(ExamRecord.user_id == current_user.id)
+        .order_by(desc(ExamRecord.timestamp))
+    )
+    records = result.scalars().all()
+    return {
+        "records": [
+            {
+                "id": r.id,
+                "timestamp": int(r.timestamp.timestamp() * 1000) if r.timestamp else 0,
+                "created_at": _fmt_ts(r.timestamp),
+                "difficulty": r.difficulty,
+                "courses": r.courses or [],
+                "total_questions": r.total_questions,
+                "correct_count": r.correct_count,
+                "exam_score": r.exam_score,
+                "posture_score": r.posture_score,
+                "composite_score": r.composite_score,
+                "dimension_scores": r.dimension_scores or {},
+            }
+            for r in records
+        ]
+    }
+
+
+@router.get("/activity-summary")
+async def get_activity_summary(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """聚合当前用户的学习与考试活跃度统计（数据库单源）"""
+    rec_res = await db.execute(
+        select(LearningRecord)
+        .where(LearningRecord.user_id == current_user.id)
+        .order_by(desc(LearningRecord.created_at))
+    )
+    records = rec_res.scalars().all()
+
+    exam_res = await db.execute(
+        select(ExamRecord)
+        .where(ExamRecord.user_id == current_user.id)
+        .order_by(desc(ExamRecord.timestamp))
+    )
+    exams = exam_res.scalars().all()
+
+    total_time = sum(r.duration or 0 for r in records)
+    lesson_keys = set()
+    active_days = set()
+    lesson_day_counts: dict[str, int] = {}
+    recent_history: list[dict] = []
+    seen_history_lessons: set[str] = set()
+
+    for r in records:
+        if r.created_at:
+            day_key = r.created_at.strftime("%Y-%m-%d")
+            active_days.add(day_key)
+            if r.action == "lesson_view":
+                lesson_day_counts[day_key] = lesson_day_counts.get(day_key, 0) + 1
+        if r.action == "lesson_view":
+            details = r.details if isinstance(r.details, dict) else {}
+            lid = str(details.get("lesson_id") or r.resource_id or "")
+            if lid:
+                lesson_keys.add(lid)
+                if lid not in seen_history_lessons and len(recent_history) < 20:
+                    seen_history_lessons.add(lid)
+                    recent_history.append({
+                        "lesson_id": lid,
+                        "course_id": str(details.get("course_id") or ""),
+                        "title": str(details.get("title") or lid),
+                        "course_name": str(details.get("course_name") or ""),
+                        "duration": r.duration or 0,
+                        "timestamp": int(r.created_at.timestamp() * 1000) if r.created_at else 0,
+                    })
+
+    exam_day_counts: dict[str, int] = {}
+    for e in exams:
+        if e.timestamp:
+            day_key = e.timestamp.strftime("%Y-%m-%d")
+            active_days.add(day_key)
+            exam_day_counts[day_key] = exam_day_counts.get(day_key, 0) + 1
+
+    today = datetime.utcnow().date()
+    weekly_activity = []
+    for i in range(6, -1, -1):
+        d = today - timedelta(days=i)
+        day_key = d.strftime("%Y-%m-%d")
+        lc = lesson_day_counts.get(day_key, 0)
+        ec = exam_day_counts.get(day_key, 0)
+        weekly_activity.append({
+            "date": day_key,
+            "label": f"{d.month}/{d.day}",
+            "lesson_count": lc,
+            "exam_count": ec,
+            "count": lc + ec,
+        })
+
+    recent_mastery = None
+    if exams and exams[0].total_questions:
+        ratio = exams[0].correct_count / exams[0].total_questions
+        recent_mastery = max(0.0, min(1.0, round(ratio, 4)))
+
+    return {
+        "total_time": total_time,
+        "courses_count": len(lesson_keys),
+        "learning_days": len(active_days),
+        "exam_count": len(exams),
+        "recent_mastery": recent_mastery,
+        "weekly_activity": weekly_activity,
+        "recent_history": recent_history,
     }
 
 

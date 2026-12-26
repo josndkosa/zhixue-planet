@@ -74,3 +74,45 @@ export function getLearningDays(userId: number | null): number {
   const days = new Set(history.map(r => new Date(r.timestamp).toDateString()))
   return days.size
 }
+
+export interface ActivitySummary {
+  total_time: number
+  courses_count: number
+  learning_days: number
+  exam_count: number
+  recent_mastery: number | null
+  weekly_activity: Array<{
+    date: string
+    label: string
+    lesson_count: number
+    exam_count: number
+    count: number
+  }>
+  recent_history: Array<{
+    lesson_id: string
+    course_id: string
+    title: string
+    course_name: string
+    duration: number
+    timestamp: number
+  }>
+}
+
+export function mapApiLearningHistory(items: ActivitySummary['recent_history'] | undefined): LearningRecord[] {
+  if (!Array.isArray(items)) return []
+  return items.map((item) => ({
+    lessonId: String(item.lesson_id || ''),
+    courseId: String(item.course_id || ''),
+    title: String(item.title || item.lesson_id || ''),
+    courseName: String(item.course_name || ''),
+    timestamp: Number(item.timestamp || 0),
+  }))
+}
+
+export function replaceLearningHistoryCache(userId: number | null, records: LearningRecord[]): void {
+  try {
+    localStorage.setItem(storageKey(userId, 'learning_history'), JSON.stringify(records.slice(0, 100)))
+  } catch {
+    // 忽略本地配额异常（后端仍为单源真相）
+  }
+}

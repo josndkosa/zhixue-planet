@@ -1,7 +1,12 @@
 import { useState, useEffect, useRef, useId } from 'react'
 import mermaid from 'mermaid'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
+import { oneLight, oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
 import { FileText, GitBranch, BookOpen, Video, Code, Lightbulb, ListChecks, GraduationCap, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react'
 import { getBadgeText, getReviewBadge, getDebateBadge, getDifficultyBadge, type BadgeInfo } from './badgeLogic'
+import { useStore } from '../../store/useStore'
 
 mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'strict' })
 
@@ -142,7 +147,117 @@ function downloadResource(resource: Resource) {
   URL.revokeObjectURL(url)
 }
 
-function renderContent(resource: Resource) {
+function MarkdownContent({ content, darkMode, maxHeightClass = 'max-h-96' }: { content: string; darkMode: boolean; maxHeightClass?: string }) {
+  return (
+    <div
+      className={`${maxHeightClass} overflow-y-auto pr-1 text-sm leading-relaxed`}
+      style={{ color: 'var(--color-text-secondary)' }}
+    >
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          h1: ({ children, ...props }) => (
+            <h1 className="text-lg font-bold mt-4 mb-2 pb-1 border-b border-[var(--color-border-light)]" style={{ color: 'var(--color-text)' }} {...props}>{children}</h1>
+          ),
+          h2: ({ children, ...props }) => (
+            <h2 className="text-base font-semibold mt-4 mb-2 pb-1 border-b border-[var(--color-border-light)]" style={{ color: 'var(--color-text)' }} {...props}>{children}</h2>
+          ),
+          h3: ({ children, ...props }) => (
+            <h3 className="text-sm font-semibold mt-3 mb-1.5" style={{ color: 'var(--color-text)' }} {...props}>{children}</h3>
+          ),
+          h4: ({ children, ...props }) => (
+            <h4 className="text-sm font-medium mt-2.5 mb-1" style={{ color: 'var(--color-text)' }} {...props}>{children}</h4>
+          ),
+          p: ({ children, ...props }) => (
+            <p className="mb-2.5 leading-relaxed" style={{ color: 'var(--color-text-secondary)' }} {...props}>{children}</p>
+          ),
+          ul: ({ children, ...props }) => (
+            <ul className="list-disc pl-5 mb-2.5 space-y-1" style={{ color: 'var(--color-text-secondary)' }} {...props}>{children}</ul>
+          ),
+          ol: ({ children, ...props }) => (
+            <ol className="list-decimal pl-5 mb-2.5 space-y-1" style={{ color: 'var(--color-text-secondary)' }} {...props}>{children}</ol>
+          ),
+          li: ({ children, ...props }) => (
+            <li className="leading-relaxed" {...props}>{children}</li>
+          ),
+          strong: ({ children, ...props }) => (
+            <strong className="font-semibold" style={{ color: 'var(--color-text)' }} {...props}>{children}</strong>
+          ),
+          a: ({ children, href, ...props }) => (
+            <a href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2" style={{ color: 'var(--color-link)' }} {...props}>{children}</a>
+          ),
+          blockquote: ({ children, ...props }) => (
+            <blockquote
+              className="border-l-4 pl-3 py-1.5 my-2.5 rounded-r-lg text-xs sm:text-sm"
+              style={{ background: 'var(--color-bg)', borderColor: 'var(--color-primary)', color: 'var(--color-text-secondary)' }}
+              {...props}
+            >
+              {children}
+            </blockquote>
+          ),
+          hr: () => <hr className="my-4 border-[var(--color-border-light)]" />,
+          table: ({ children }) => (
+            <div className="overflow-x-auto my-3 rounded-lg border border-[var(--color-border)]">
+              <table className="w-full text-xs sm:text-sm border-collapse">{children}</table>
+            </div>
+          ),
+          th: ({ children }) => (
+            <th className="px-3 py-2 text-left font-semibold border-b border-[var(--color-border)]" style={{ background: 'var(--color-bg)', color: 'var(--color-text)' }}>{children}</th>
+          ),
+          td: ({ children }) => (
+            <td className="px-3 py-2 border-t border-[var(--color-border-light)]" style={{ color: 'var(--color-text-secondary)' }}>{children}</td>
+          ),
+          pre: ({ children }) => <>{children}</>,
+          code: ({ className, children, ...props }: any) => {
+            const match = /language-([\w-]+)/.exec(className || '')
+            const rawCode = String(children).replace(/\n$/, '')
+            const isBlock = Boolean(match) || rawCode.includes('\n')
+            if (!isBlock) {
+              return (
+                <code
+                  className="px-1.5 py-0.5 rounded text-xs"
+                  style={{ background: 'var(--color-tint-lavender)', color: 'var(--color-primary)', fontFamily: 'JetBrains Mono, Consolas, monospace' }}
+                  {...props}
+                >
+                  {children}
+                </code>
+              )
+            }
+            const language = match ? match[1] : 'text'
+            return (
+              <div className="my-3 rounded-xl overflow-hidden border border-[var(--color-border)]">
+                <div
+                  className="flex items-center justify-between px-3 py-1 text-[11px] border-b border-[var(--color-border)]"
+                  style={{ background: darkMode ? '#1e1e26' : 'var(--color-bg)', color: 'var(--color-text-muted)' }}
+                >
+                  <span className="uppercase tracking-wide font-mono">{language}</span>
+                </div>
+                <SyntaxHighlighter
+                  style={darkMode ? oneDark : oneLight}
+                  language={language}
+                  PreTag="div"
+                  customStyle={{
+                    margin: 0,
+                    borderRadius: 0,
+                    fontSize: '0.82rem',
+                    lineHeight: 1.55,
+                    background: darkMode ? '#18181f' : '#fafafa',
+                  }}
+                >
+                  {rawCode}
+                </SyntaxHighlighter>
+              </div>
+            )
+          },
+        }}
+      >
+        {content}
+      </ReactMarkdown>
+    </div>
+  )
+}
+
+function renderContent(resource: Resource, darkMode: boolean) {
   if (resource.type === 'html_animation') {
     return (
       <iframe
@@ -165,19 +280,13 @@ function renderContent(resource: Resource) {
           <MermaidDiagram key={i} code={code} />
         ))}
         {textParts.length > 0 && (
-          <pre className="max-h-60 overflow-y-auto whitespace-pre-wrap text-base leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
-            {textParts.join('\n').trim()}
-          </pre>
+          <MarkdownContent content={textParts.join('\n\n').trim()} darkMode={darkMode} maxHeightClass="max-h-72" />
         )}
       </div>
     )
   }
 
-  return (
-    <pre className="max-h-80 overflow-y-auto whitespace-pre-wrap text-base leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
-      {resource.content}
-    </pre>
-  )
+  return <MarkdownContent content={resource.content} darkMode={darkMode} maxHeightClass="max-h-96" />
 }
 
 // Batch 2.1：终审/辩论溯源徽章（Batch 2.3 起移入统一徽章行，仅展开时显示）。
@@ -306,6 +415,7 @@ function DifficultyIndicator({ difficulty }: { difficulty: 'easy' | 'medium' | '
 }
 
 export default function ResourceCard({ resource, compact = false, initialExpanded = false, review, debate }: ResourceCardProps) {
+  const darkMode = useStore((s) => s.darkMode)
   const [expanded, setExpanded] = useState(initialExpanded)
   // 2026-08-22：质疑详情改为徽章点击后展开的可折叠面板，与 ResourceCard 整体 expanded 解耦
   // 用户折叠 ResourceCard 再展开后，质疑面板状态保留
@@ -400,7 +510,7 @@ export default function ResourceCard({ resource, compact = false, initialExpande
           )}
           {showChallenges && challengeCount > 0 && <ChallengeDetails challenges={debateData.challenges} />}
           <div className="mt-4">
-            {renderContent(resource)}
+            {renderContent(resource, darkMode)}
           </div>
           <div className="mt-4 flex items-center gap-2">
             <button className="btn-ghost text-xs" onClick={() => openInNewWindow(resource)}>

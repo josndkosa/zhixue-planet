@@ -1,11 +1,11 @@
 import { useParams, Link } from 'react-router-dom'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism'
-import { ArrowLeft, Globe, Clock, FileText, Video, ChevronLeft, ChevronRight } from 'lucide-react'
-import { getLesson } from '../data/learning'
+import { ArrowLeft, Globe, Clock, FileText, Video, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
+import { getLesson, type Course, type Lesson } from '../data/learning'
 import { addLearningTime, addLearningRecord } from '../utils/learningTime'
 import { learningAPI } from '../services/api'
 import { useStore } from '../store/useStore'
@@ -19,31 +19,45 @@ const levelBadgeColors: Record<string, { bg: string; text: string }> = {
 export default function LessonDetail() {
   const userId = useStore((s) => s.userId)
   const { courseId, lessonId } = useParams<{ courseId: string; lessonId: string }>()
-  const data = getLesson(courseId || '', lessonId || '')
+  const [data, setData] = useState<{ course: Course; lesson: Lesson } | null>(null)
+  const [loading, setLoading] = useState(true)
 
-  if (!data) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-        <h2 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>课程未找到</h2>
-        <p className="mb-6" style={{ color: 'var(--color-text-secondary)' }}>该课程可能已被移除或链接无效</p>
-        <Link
-          to="/learning"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white"
-          style={{ background: 'var(--color-primary)' }}
-        >
-          <ArrowLeft size={16} /> 返回学习中心
-        </Link>
-      </div>
-    )
-  }
-
-  const { course, lesson } = data
-
-  // 学习时长统计
+  // 学习时长统计（Hooks 必须在早退分支之前调用）
   const accumulatedRef = useRef(0)
   const lastVisibleRef = useRef(Date.now())
 
   useEffect(() => {
+    let active = true
+    setLoading(true)
+    const cid = courseId || ''
+    const lid = lessonId || ''
+    learningAPI.getLesson(cid, lid)
+      .then((res) => {
+        if (!active) return
+        if (res.data?.course && res.data?.lesson) {
+          setData({ course: res.data.course, lesson: res.data.lesson })
+        } else {
+          setData(getLesson(cid, lid) || null)
+        }
+      })
+      .catch((err) => {
+        if (!active) return
+        if (err?.response?.status === 404) {
+          setData(null)
+        } else {
+          setData(getLesson(cid, lid) || null)
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => { active = false }
+  }, [courseId, lessonId])
+
+  useEffect(() => {
+    if (!data) return
+    const { course, lesson } = data
+    accumulatedRef.current = 0
     lastVisibleRef.current = Date.now()
     addLearningRecord(userId, { lessonId: lesson.id, courseId: course.id, title: lesson.title, courseName: course.title })
 
@@ -64,18 +78,49 @@ export default function LessonDetail() {
         : Math.floor((Date.now() - lastVisibleRef.current) / 1000)
       const totalSec = accumulatedRef.current + elapsed
       addLearningTime(userId, lesson.id, totalSec)
-      // 同步到后端，让 ReportPage 的"学习时长"能跨设备 / 跨账号累加。
-      // 未登录时 userId 为 null，后端会拒绝；本地保留记录就行。
+      // 同步到后端数据库单源（携带完整 course/lesson 信息供跨设备展示）
       if (userId && totalSec > 0) {
         learningAPI.recordTime({
           action: 'lesson_view',
           resource_type: 'lesson',
           resource_id: lesson.id,
           duration: totalSec,
+          details: {
+            course_id: course.id,
+            lesson_id: lesson.id,
+            title: lesson.title,
+            course_name: course.title,
+          },
         }).catch(() => {})
       }
     }
-  }, [lesson.id])
+  }, [data?.course.id, data?.lesson.id, userId])
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 size={24} className="animate-spin" style={{ color: 'var(--color-primary)' }} />
+      </div>
+    )
+  }
+
+  if (!data) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-16 text-center">
+        <h2 className="text-xl font-semibold mb-2" style={{ color: 'var(--color-text)' }}>课程未找到</h2>
+        <p className="mb-6" style={{ color: 'var(--color-text-secondary)' }}>该课程可能已被移除或链接无效</p>
+        <Link
+          to="/learning"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white"
+          style={{ background: 'var(--color-primary)' }}
+        >
+          <ArrowLeft size={16} /> 返回学习中心
+        </Link>
+      </div>
+    )
+  }
+
+  const { course, lesson } = data
 
   const currentIndex = course.lessons.findIndex(l => l.id === lesson.id)
   const prevLesson = currentIndex > 0 ? course.lessons[currentIndex - 1] : null

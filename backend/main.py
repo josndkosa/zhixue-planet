@@ -10,15 +10,15 @@ from app.api import api_router
 from app.db import init_db, async_session
 from app.db.migration import run_migrations
 
-from app.db.seed import seed_exam_questions, seed_courses
+from app.db.seed import seed_exam_questions, seed_courses, seed_demo_learners
 from app.config import APP_HOST, APP_PORT, DEBUG
 from app.models.user import User
 from app.core.security import hash_password
 
 
 DEFAULT_USERS = [
-
     {"username": "lmc", "password": "123"},
+    {"username": "zxl", "password": "123"},
     {"username": "admin", "password": "123"},
     {"username": "cyc", "password": "123"},
 ]
@@ -47,6 +47,7 @@ async def lifespan(app: FastAPI):
     await seed_default_users()
     await seed_exam_questions()
     await seed_courses()
+    await seed_demo_learners()
     print("[OK] 数据库初始化完成")
     yield
     # 关闭时清理资源

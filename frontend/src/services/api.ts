@@ -158,8 +158,28 @@ export const resourceAPI = {
 
 // 学习路径API
 export const learningAPI = {
-  getPath: (userId: number) =>
-    api.get(`/learning/path/${userId}`),
+  getPath: (userId: number, status?: string) =>
+    api.get(`/learning/path/${userId}`, { params: status ? { status } : undefined }),
+
+  getCourses: () =>
+    api.get('/learning/courses'),
+
+  getLesson: (courseId: string, lessonId: string) =>
+    api.get(`/learning/courses/${encodeURIComponent(courseId)}/lessons/${encodeURIComponent(lessonId)}`),
+
+  getExamQuestions: (params?: { course_ids?: string[]; difficulty?: string }) =>
+    api.get('/learning/exam-questions', {
+      params: {
+        ...(params?.course_ids?.length ? { course_ids: params.course_ids.join(',') } : {}),
+        ...(params?.difficulty ? { difficulty: params.difficulty } : {}),
+      },
+    }),
+
+  getExamRecords: () =>
+    api.get('/learning/exam-records'),
+
+  getActivitySummary: () =>
+    api.get('/learning/activity-summary'),
 
   generatePath: (userId: number, goal: string, currentLevel?: string) =>
     api.post('/learning/path/generate', {
@@ -197,6 +217,7 @@ export const learningAPI = {
     resource_type: string
     resource_id: string
     duration: number
+    details?: Record<string, unknown>
   }) => api.post('/learning/record', data),
 
   // 上报考试完成：ExamPage 出成绩时调用，duration=答题用时（秒）

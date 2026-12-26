@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { Send, Loader2, Bot, Sparkles, CheckCircle, Lightbulb } from 'lucide-react'
 import { useStore } from '../../store/useStore'
-import { chatAPI } from '../../services/api'
+import { chatAPI, learningAPI } from '../../services/api'
 import MessageBubble from './MessageBubble'
 import { getRecentMastery } from '../../utils/examHistory'
 
@@ -24,9 +24,28 @@ export default function ChatWindow() {
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const { messages, isTyping, addMessage, updateMessageContent, setIsTyping, currentSessionId, setCurrentSessionId } = useStore()
-  // Batch 2.2 接线：最近一次考试的 mastery（0-1）；无考试历史为 null
+  // Batch 2.2 + Round 1 SSOT：优先从后端数据库读取最近一次考试 mastery（0-1），失败回退 localStorage
   const userId = useStore((s) => s.userId)
-  const mastery = getRecentMastery(userId)
+  const [mastery, setMastery] = useState<number | null>(() => getRecentMastery(userId))
+
+  useEffect(() => {
+    if (!userId) {
+      setMastery(null)
+      return
+    }
+    let active = true
+    learningAPI.getActivitySummary()
+      .then((res) => {
+        if (!active) return
+        const m = res.data?.recent_mastery
+        setMastery(typeof m === 'number' ? m : null)
+      })
+      .catch(() => {
+        if (!active) return
+        setMastery(getRecentMastery(userId))
+      })
+    return () => { active = false }
+  }, [userId])
 
   // 提示 hint state —— 对话中间独立渲染（不在消息气泡内）
   const [hintList, setHintList] = useState<string[]>([])

@@ -142,25 +142,17 @@ async def test_authenticated_http_request_rejects_disabled_user():
     assert response.json()["detail"] == "账号已被禁用"
 
 
-async def test_websocket_rejects_disabled_user(monkeypatch):
-    engine = create_async_engine("sqlite+aiosqlite:///:memory:")
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-    session_factory = async_sessionmaker(engine, expire_on_commit=False)
-    async with session_factory() as session:
-        session.add(User(username="disabled", hashed_password="x", is_active=False))
-        await session.commit()
-
-    monkeypatch.setattr("app.db.async_session", session_factory)
+async def test_websocket_route_removed():
+    """Round 1: WebSocket 死链路已彻底移除，统一收敛至 SSE /api/chat/send。"""
     app = FastAPI()
     app.include_router(chat_router, prefix="/api/chat")
+    ws_paths = [route.path for route in app.routes if getattr(route, "path", "").endswith("/ws")]
+    assert ws_paths == []
 
     token = create_access_token({"sub": "1"})
     with TestClient(app) as client, pytest.raises(WebSocketDisconnect):
         with client.websocket_connect(f"/api/chat/ws?token={token}") as websocket:
             websocket.receive_text()
-
-    await engine.dispose()
 
 
 async def test_concurrent_resource_requests_isolate_pipeline_traces(monkeypatch):

@@ -10,8 +10,8 @@ import {
 import { Link } from 'react-router-dom'
 import { useStore } from '../store/useStore'
 import { learningAPI, profileAPI } from '../services/api'
-import { getTotalLearningTime, formatLearningTime, getLearnedCoursesCount, getLearningDays, getLearningHistory, type LearningRecord } from '../utils/learningTime'
-import { getExamHistory, type ExamRecord } from '../utils/examHistory'
+import { getTotalLearningTime, formatLearningTime, getLearnedCoursesCount, getLearningDays, getLearningHistory, mapApiLearningHistory, replaceLearningHistoryCache, type LearningRecord, type ActivitySummary } from '../utils/learningTime'
+import { getExamHistory, mapApiExamRecord, replaceExamHistoryCache, type ExamRecord } from '../utils/examHistory'
 import { formatRelativeTime } from '../utils/time'
 import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
@@ -47,6 +47,7 @@ export default function DashboardPage() {
   const [learningDays, setLearningDays] = useState(0)
   const [history, setHistory] = useState<LearningRecord[]>([])
   const [examHistory, setExamHistory] = useState<ExamRecord[]>([])
+  const [weeklyActivity, setWeeklyActivity] = useState<ActivitySummary['weekly_activity'] | null>(null)
   const [profileDimensions, setProfileDimensions] = useState<Array<{ dimension_type: string; value: string; confidence: number }>>([])
   const [paths, setPaths] = useState<any[]>([])
   const [evaluating, setEvaluating] = useState(false)
@@ -100,23 +101,52 @@ export default function DashboardPage() {
   useEffect(() => {
     if (!userId) { setLoading(false); return }
 
-    setTotalTime(getTotalLearningTime(userId))
-    setCoursesCount(getLearnedCoursesCount(userId))
-    setLearningDays(getLearningDays(userId))
-    setHistory([...getLearningHistory(userId)].sort((a, b) => b.timestamp - a.timestamp))
-    setExamHistory(getExamHistory(userId))
-
     const load = async () => {
       try {
-        const [reportRes, dimsRes, pathsRes] = await Promise.all([
-          learningAPI.getReport(userId),
-          profileAPI.getDimensions(userId),
-          learningAPI.getPath(userId),
+        const [reportRes, dimsRes, pathsRes, examRes, summaryRes] = await Promise.all([
+          learningAPI.getReport(userId).catch(() => null),
+          profileAPI.getDimensions(userId).catch(() => null),
+          learningAPI.getPath(userId).catch(() => null),
+          learningAPI.getExamRecords().catch(() => null),
+          learningAPI.getActivitySummary().catch(() => null),
         ])
-        setReport(reportRes.data?.report)
-        setProfileDimensions(dimsRes.data?.dimensions || [])
-        setPaths(pathsRes.data?.paths || [])
-      } catch {} finally {
+
+        if (reportRes) setReport(reportRes.data?.report)
+        if (dimsRes) setProfileDimensions(dimsRes.data?.dimensions || [])
+        if (pathsRes) setPaths(pathsRes.data?.paths || [])
+
+        // 优先使用后端数据库单源；仅请求失败时回退 localStorage 离线快照
+        if (examRes?.data?.records) {
+          const mappedExams = (examRes.data.records as any[]).map(mapApiExamRecord)
+          setExamHistory(mappedExams)
+          replaceExamHistoryCache(userId, mappedExams)
+        } else {
+          setExamHistory(getExamHistory(userId))
+        }
+
+        if (summaryRes?.data) {
+          const sum = summaryRes.data as ActivitySummary
+          setTotalTime(Number(sum.total_time || 0))
+          setCoursesCount(Number(sum.courses_count || 0))
+          setLearningDays(Number(sum.learning_days || 0))
+          const mappedHistory = mapApiLearningHistory(sum.recent_history)
+          setHistory(mappedHistory)
+          replaceLearningHistoryCache(userId, mappedHistory)
+          setWeeklyActivity(Array.isArray(sum.weekly_activity) ? sum.weekly_activity : null)
+        } else {
+          setTotalTime(getTotalLearningTime(userId))
+          setCoursesCount(getLearnedCoursesCount(userId))
+          setLearningDays(getLearningDays(userId))
+          setHistory([...getLearningHistory(userId)].sort((a, b) => b.timestamp - a.timestamp))
+          setWeeklyActivity(null)
+        }
+      } catch {
+        setTotalTime(getTotalLearningTime(userId))
+        setCoursesCount(getLearnedCoursesCount(userId))
+        setLearningDays(getLearningDays(userId))
+        setHistory([...getLearningHistory(userId)].sort((a, b) => b.timestamp - a.timestamp))
+        setExamHistory(getExamHistory(userId))
+      } finally {
         setLoading(false)
       }
     }
@@ -184,8 +214,8 @@ export default function DashboardPage() {
     posture: e.postureScore,
   }))
 
-  // Learning activity by day (last 7 days)
-  const activityByDay = (() => {
+  // Learning activity by day (last 7 days) — 优先使用数据库聚合
+  const activityByDay = weeklyActivity ?? (() => {
     const days: { label: string; count: number }[] = []
     for (let i = 6; i >= 0; i--) {
       const d = new Date()

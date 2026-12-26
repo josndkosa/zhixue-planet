@@ -1,4 +1,4 @@
-import { useState, useRef, Fragment } from 'react'
+import { useState, useRef, useEffect, Fragment } from 'react'
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts'
 import { BookOpen, CheckCircle2, XCircle, ChevronRight, RotateCcw, ClipboardCheck, Trophy, AlertCircle, Camera, Sparkles, Loader2, Lightbulb, Zap, ListChecks } from 'lucide-react'
 import allQuestions from '../data/exam-questions.json'
@@ -7,6 +7,8 @@ import { getCourseColor } from '../utils/courseColors'
 import { useStore } from '../store/useStore'
 import { EXAM_POSTURE_API } from '../config'
 import { examAPI, resourceAPI, learningAPI } from '../services/api'
+import ResourceCard from '../components/Resources/ResourceCard'
+import AgentPipeline from '../components/Chat/AgentPipeline'
 import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
 
@@ -75,12 +77,42 @@ export default function ExamPage() {
   const [postureError, setPostureError] = useState<string | null>(null)
   const [postureStartFailed, setPostureStartFailed] = useState(false)
   const [fetchingPosture, setFetchingPosture] = useState(false)
+  type GeneratedAdaptResource = {
+    id?: string
+    type: 'document' | 'mind_map' | 'exercises' | 'reading_material' | 'video_script' | 'code_case' | 'html_animation' | 'lab_guide' | 'quiz'
+    title: string
+    content: string
+    metadata?: Record<string, any>
+    review?: any
+    debate?: any
+    pipeline?: any[]
+    isError?: boolean
+  }
+  const [availableCourses, setAvailableCourses] = useState<Array<{ id: string; title: string }>>(() =>
+    Object.entries(courseNames).map(([id, title]) => ({ id, title }))
+  )
+  const [loadingQuestions, setLoadingQuestions] = useState(false)
   const [decisions, setDecisions] = useState<AdaptiveDecision[]>([])
   const [generating, setGenerating] = useState<string | null>(null)
-  const [generated, setGenerated] = useState<Record<string, string>>({})
+  const [generated, setGenerated] = useState<Record<string, GeneratedAdaptResource>>({})
   const resultScoresRef = useRef<HTMLDivElement>(null)
   // 考试开始时间，用于 report 里"学习时长"统计
   const examStartRef = useRef<number>(0)
+
+  // 优先从后端数据库加载课程列表，异常时回退内置静态映射
+  useEffect(() => {
+    let active = true
+    learningAPI.getCourses()
+      .then((res) => {
+        if (!active) return
+        const apiCourses = (res.data?.courses || []) as Array<{ id: string; title: string }>
+        if (apiCourses.length > 0) {
+          setAvailableCourses(apiCourses.map((c) => ({ id: c.id, title: c.title })))
+        }
+      })
+      .catch(() => {})
+    return () => { active = false }
+  }, [])
 
   // Result 阶段 3 张大数字 count-up — §4.6（无 ScrollTrigger，phase 切换即触发）
   useGSAP(() => {
@@ -107,9 +139,36 @@ export default function ExamPage() {
     )
   }
 
-  const startExam = () => {
-    if (selectedCourses.length === 0) return
-    const pool = (allQuestions as Question[]).filter(
+  const startExam = async () => {
+    if (selectedCourses.length === 0 || loadingQuestions) return
+    setLoadingQuestions(true)
+    let sourceQuestions: Question[] = allQuestions as Question[]
+    try {
+      const res = await learningAPI.getExamQuestions({ course_ids: selectedCourses })
+      const apiQs = res.data?.questions
+      if (Array.isArray(apiQs) && apiQs.length > 0) {
+        sourceQuestions = apiQs.map((q: any) => ({
+          id: String(q.id),
+          courseId: q.courseId || q.course_id,
+          courseName: q.courseName || q.course_name,
+          dimension: q.dimension,
+          type: q.type,
+          difficulty: q.difficulty,
+          question: q.question,
+          options: q.options || undefined,
+          answer: q.answer,
+          keywords: q.keywords || undefined,
+          sampleAnswer: q.sampleAnswer ?? q.sample_answer ?? undefined,
+        }))
+      }
+    } catch {
+      // 网络异常时回退本地静态题库 JSON
+      sourceQuestions = allQuestions as Question[]
+    } finally {
+      setLoadingQuestions(false)
+    }
+
+    const pool = sourceQuestions.filter(
       q => selectedCourses.includes(q.courseId) &&
         (difficulty === 'easy' ? q.difficulty === 'easy'
           : difficulty === 'medium' ? (q.difficulty === 'easy' || q.difficulty === 'medium')
@@ -274,7 +333,8 @@ export default function ExamPage() {
 
   const handleGenerateAdapt = async (topic: string, action: 'degrade' | 'advance') => {
     if (!userId) return
-    setGenerating(`${topic}:${action}`)
+    const key = `${topic}:${action}`
+    setGenerating(key)
     try {
       const res = await resourceAPI.generateResource(
         userId,
@@ -284,21 +344,39 @@ export default function ExamPage() {
       )
       const d = res.data
       if (d?.status === 'config_error') {
-        // 缺 key：明确提示，而不是"生成成功"的伪成功
         setGenerated((prev) => ({
           ...prev,
-          [`${topic}:${action}`]: d.message || '（LLM 服务未配置，请联系管理员）',
+          [key]: {
+            type: 'document',
+            title: `${action === 'degrade' ? '降维版' : '进阶任务'} · ${topic}`,
+            content: d.message || 'LLM 服务未配置，请联系管理员',
+            isError: true,
+          },
         }))
       } else {
         setGenerated((prev) => ({
           ...prev,
-          [`${topic}:${action}`]: d?.content || '（生成失败）',
+          [key]: {
+            id: d?.id != null ? String(d.id) : key,
+            type: (d?.resource_type || 'document') as GeneratedAdaptResource['type'],
+            title: d?.title || `${action === 'degrade' ? '降维版' : '进阶任务'} · ${topic}`,
+            content: d?.content || '',
+            metadata: d?.metadata || d?.extra_data || {},
+            review: d?.review ?? d?.extra_data?.review,
+            debate: d?.debate ?? d?.extra_data?.debate,
+            pipeline: d?.pipeline ?? d?.extra_data?.pipeline,
+          },
         }))
       }
     } catch {
       setGenerated((prev) => ({
         ...prev,
-        [`${topic}:${action}`]: '（生成失败，请稍后重试）',
+        [key]: {
+          type: 'document',
+          title: `${action === 'degrade' ? '降维版' : '进阶任务'} · ${topic}`,
+          content: '生成失败，请稍后重试',
+          isError: true,
+        },
       }))
     } finally {
       setGenerating(null)
@@ -393,7 +471,7 @@ export default function ExamPage() {
             <p style={{ color: 'var(--color-text-secondary)' }}>可多选，系统会从对应知识点中出题</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
-            {Object.entries(courseNames).map(([id, name]) => {
+            {availableCourses.map(({ id, title: name }) => {
               const color = getCourseColor(id)
               const isSelected = selectedCourses.includes(id)
               return (
@@ -423,11 +501,11 @@ export default function ExamPage() {
           </div>
           <button
             onClick={startExam}
-            disabled={selectedCourses.length === 0}
+            disabled={selectedCourses.length === 0 || loadingQuestions}
             className="btn-primary w-full py-3 text-base disabled:opacity-40"
           >
-            <ClipboardCheck size={18} />
-            开始考试
+            {loadingQuestions ? <Loader2 size={18} className="animate-spin" /> : <ClipboardCheck size={18} />}
+            {loadingQuestions ? '加载题库中...' : '开始考试'}
           </button>
         </div>
       )}
@@ -756,14 +834,28 @@ export default function ExamPage() {
                           )}
                         </div>
                         {content && (
-                          <div className="mt-2 p-4 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border-light)' }}>
-                            <p className="text-xs font-medium mb-2" style={{ color: style.fg }}>
-                              {d.action === 'degrade' ? '降维版' : '进阶任务'} · {d.topic}
-                            </p>
-                            <div className="text-sm whitespace-pre-wrap" style={{ color: 'var(--color-text)' }}>
-                              {content}
+                          content.isError ? (
+                            <div className="mt-2 p-4 rounded-lg" style={{ background: 'var(--color-tint-rose)', border: '1px solid var(--color-danger)' }}>
+                              <p className="text-xs font-medium mb-1" style={{ color: 'var(--color-danger-text)' }}>
+                                {content.title}
+                              </p>
+                              <p className="text-sm" style={{ color: 'var(--color-danger-text)' }}>
+                                {content.content}
+                              </p>
                             </div>
-                          </div>
+                          ) : (
+                            <div className="mt-2 space-y-2">
+                              <ResourceCard
+                                resource={content}
+                                initialExpanded={true}
+                                review={content.review}
+                                debate={content.debate}
+                              />
+                              {content.pipeline && content.pipeline.length > 0 && (
+                                <AgentPipeline pipeline={content.pipeline} review={content.review ?? null} />
+                              )}
+                            </div>
+                          )
                         )}
                       </Fragment>
                     )

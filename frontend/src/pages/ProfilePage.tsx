@@ -4,8 +4,8 @@ import { User, Settings, Bell, Shield, BookOpen, HelpCircle, Zap, LogOut, Loader
 import { useStore } from '../store/useStore'
 import { learningAPI, authAPI, profileAPI } from '../services/api'
 import { useNavigate, Link } from 'react-router-dom'
-import { getTotalLearningTime, formatLearningTime, getLearnedCoursesCount, getLearningDays, getLearningHistory, type LearningRecord } from '../utils/learningTime'
-import { getExamHistory, type ExamRecord } from '../utils/examHistory'
+import { getTotalLearningTime, formatLearningTime, getLearnedCoursesCount, getLearningDays, getLearningHistory, mapApiLearningHistory, replaceLearningHistoryCache, type LearningRecord, type ActivitySummary } from '../utils/learningTime'
+import { getExamHistory, mapApiExamRecord, replaceExamHistoryCache, type ExamRecord } from '../utils/examHistory'
 import { formatRelativeTime } from '../utils/time'
 import { gsap } from 'gsap'
 
@@ -85,25 +85,50 @@ export default function ProfilePage() {
     if (!userId) { setLoading(false); return }
     const loadData = async () => {
       try {
-        const reportRes = await learningAPI.getReport(userId)
-        setReport(reportRes.data?.report)
+        const [reportRes, examRes, summaryRes, dimsRes] = await Promise.all([
+          learningAPI.getReport(userId).catch(() => null),
+          learningAPI.getExamRecords().catch(() => null),
+          learningAPI.getActivitySummary().catch(() => null),
+          profileAPI.getDimensions(userId).catch(() => null),
+        ])
+        if (reportRes) setReport(reportRes.data?.report)
+        if (dimsRes) setProfileDimensions(dimsRes.data?.dimensions || [])
+
+        // 数据库单源优先，仅接口异常时回退 localStorage 快照
+        if (examRes?.data?.records) {
+          const mappedExams = (examRes.data.records as any[]).map(mapApiExamRecord)
+          setExamHistory(mappedExams)
+          replaceExamHistoryCache(userId, mappedExams)
+        } else {
+          setExamHistory(getExamHistory(userId))
+        }
+
+        if (summaryRes?.data) {
+          const sum = summaryRes.data as ActivitySummary
+          setTotalTime(Number(sum.total_time || 0))
+          setCoursesCount(Number(sum.courses_count || 0))
+          setLearningDays(Number(sum.learning_days || 0))
+          const mappedHistory = mapApiLearningHistory(sum.recent_history)
+          setHistory(mappedHistory)
+          replaceLearningHistoryCache(userId, mappedHistory)
+        } else {
+          setTotalTime(getTotalLearningTime(userId))
+          setCoursesCount(getLearnedCoursesCount(userId))
+          setLearningDays(getLearningDays(userId))
+          setHistory(getLearningHistory(userId))
+        }
       } catch (e) {
-        console.warn('加载学习报告失败:', e)
+        console.warn('加载个人中心数据失败:', e)
+        setTotalTime(getTotalLearningTime(userId))
+        setCoursesCount(getLearnedCoursesCount(userId))
+        setLearningDays(getLearningDays(userId))
+        setHistory(getLearningHistory(userId))
+        setExamHistory(getExamHistory(userId))
       } finally {
         setLoading(false)
       }
     }
     loadData()
-
-    setTotalTime(getTotalLearningTime(userId))
-    setCoursesCount(getLearnedCoursesCount(userId))
-    setLearningDays(getLearningDays(userId))
-    setHistory(getLearningHistory(userId))
-    setExamHistory(getExamHistory(userId))
-
-    profileAPI.getDimensions(userId).then(res => {
-      setProfileDimensions(res.data?.dimensions || [])
-    }).catch(() => {})
   }, [userId])
 
   const handleLogout = () => {

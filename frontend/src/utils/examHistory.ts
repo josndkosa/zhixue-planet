@@ -21,6 +21,32 @@ export function saveExamRecord(userId: number | null, record: ExamRecord): void 
   localStorage.setItem(storageKey(userId), JSON.stringify(history))
 }
 
+/** 将后端返回的考试记录转换为前端 ExamRecord 并覆盖更新本地离线缓存快照 */
+export function mapApiExamRecord(raw: any): ExamRecord {
+  const rawTs = raw?.timestamp
+  const ts = typeof rawTs === 'number' ? rawTs : (rawTs ? new Date(rawTs).getTime() : 0)
+  return {
+    id: String(raw?.id ?? ''),
+    timestamp: Number.isFinite(ts) ? ts : 0,
+    difficulty: (raw?.difficulty === 'easy' || raw?.difficulty === 'hard' ? raw.difficulty : 'medium'),
+    courses: Array.isArray(raw?.courses) ? raw.courses : [],
+    totalQuestions: Number(raw?.total_questions ?? raw?.totalQuestions ?? 0),
+    correctCount: Number(raw?.correct_count ?? raw?.correctCount ?? 0),
+    examScore: Math.round(Number(raw?.exam_score ?? raw?.examScore ?? 0)),
+    postureScore: Math.round(Number(raw?.posture_score ?? raw?.postureScore ?? 0)),
+    compositeScore: Math.round(Number(raw?.composite_score ?? raw?.compositeScore ?? 0)),
+    dimensionScores: raw?.dimension_scores ?? raw?.dimensionScores ?? {},
+  }
+}
+
+export function replaceExamHistoryCache(userId: number | null, records: ExamRecord[]): void {
+  try {
+    localStorage.setItem(storageKey(userId), JSON.stringify(records))
+  } catch {
+    // 忽略本地配额异常（后端仍为单源真相）
+  }
+}
+
 export function getExamHistory(userId: number | null): ExamRecord[] {
   try {
     const data = localStorage.getItem(storageKey(userId))

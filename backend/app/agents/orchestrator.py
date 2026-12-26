@@ -228,66 +228,110 @@ class AgentOrchestrator:
             "data": result
         }
 
-    async def _handle_resource_request(
+    async def generate_verified_resource(
         self,
         user_id: int,
-        message: str,
-        context: dict,
-        intent: dict
+        resource_type: str,
+        topic: str,
+        profile: dict,
+        chapter: str = "",
+        difficulty: str = "medium",
+        adapt_mode: str | None = None,
+        core_points: list[str] | None = None,
     ) -> dict:
-        """处理资源生成请求 - 注入画像 + 知识库检索"""
-        profile = context.get("profile", {})
-        # P1-1：质疑列表（低风险类型走完后保持空 list）
+        """统一受控资源生成网关。
+
+        串联：知识库检索(top_k=3) → ResourceAgent 初稿（透传 profile 与 adapt_mode）
+              → DEBATE_TYPES 质疑与答辩修正 → ReviewAgent 终审（打回重试一次）
+              → 收集 trace_scope 轨迹。
+        """
+        active_trace = self._trace_context.get()
+        if active_trace is None:
+            with self.trace_scope() as trace_collector:
+                result = await self._run_verified_resource(
+                    user_id=user_id,
+                    resource_type=resource_type,
+                    topic=topic,
+                    profile=profile,
+                    chapter=chapter,
+                    difficulty=difficulty,
+                    adapt_mode=adapt_mode,
+                    core_points=core_points,
+                    trace_collector=trace_collector,
+                    start_idx=0,
+                )
+            # 无外层 trace_scope 时同步追加到实例默认轨迹，兼容直接调用 orch.get_trace()
+            self.trace.extend(result.get("pipeline") or [])
+            return result
+        start_idx = len(active_trace)
+        return await self._run_verified_resource(
+            user_id=user_id,
+            resource_type=resource_type,
+            topic=topic,
+            profile=profile,
+            chapter=chapter,
+            difficulty=difficulty,
+            adapt_mode=adapt_mode,
+            core_points=core_points,
+            trace_collector=active_trace,
+            start_idx=start_idx,
+        )
+
+    async def _run_verified_resource(
+        self,
+        user_id: int,
+        resource_type: str,
+        topic: str,
+        profile: dict,
+        chapter: str,
+        difficulty: str,
+        adapt_mode: str | None,
+        core_points: list[str] | None,
+        trace_collector: list[dict],
+        start_idx: int,
+    ) -> dict:
         challenges: list[dict] = []
-
-        # 如果上下文中没有画像，先获取
-        if not profile:
-            try:
-                profile_result = await self.profile_agent.process({
-                    "conversation": context.get("conversation", []),
-                    "current_profile": {},
-                })
-                if profile_result.get("status") == "success":
-                    profile = profile_result.get("profile_data", {})
-            except Exception as e:
-                logging.debug("best-effort 跳过: %s", e)
-
-        # 确定资源类型
-        resource_type = self._detect_resource_type(message)
-
-        # 从知识库检索相关内容
-        search_results = kb.search(message, top_k=3)
+        search_results = kb.search(topic, top_k=3)
         kb_context = ""
         if search_results:
             kb_context = "\n\n".join(
                 f"【参考：{r['source']} / {r['section_title']}】\n{r['content']}"
                 for r in search_results
             )
+        kb_sources = [f"{r['source']} / {r['section_title']}" for r in search_results]
 
-        result = await self.resource_agent.process({
+        base_payload = {
             "resource_type": resource_type,
-            "topic": message,
-            "profile": profile,
-            "chapter": context.get("chapter", ""),
-            "difficulty": context.get("difficulty", "medium"),
+            "topic": topic,
+            "profile": profile or {},
+            "chapter": chapter or "",
+            "difficulty": difficulty or "medium",
             "kb_context": kb_context,
-            "core_points": context.get("core_points") or [],
-        })
+            "core_points": core_points or [],
+        }
+        if adapt_mode is not None:
+            base_payload["adapt_mode"] = adapt_mode
 
-        # 协同轨迹：资源生成完成
+        result = await self.resource_agent.process(dict(base_payload))
+
         self._trace(
             "resource", "generate", result.get("status", "error"),
-            f"生成{self._get_resource_type_name(resource_type)}：{message[:40]}",
+            f"生成{self._get_resource_type_name(resource_type)}：{topic[:40]}",
         )
 
-        # 配置错误（缺 key / key 失效）：直接透传 config_error 给前端，
-        # 不再走辩论+审核，避免把模板文案当"生成成功"
+        # 配置错误（缺 key / key 失效）：直接透传，不走辩论与终审
         if result.get("status") == "config_error":
             return {
-                "type": "config_error",
-                "agent": "resource",
-                "response": result.get("message", "LLM 服务未配置，请联系管理员"),
-                "data": result,
+                "status": "config_error",
+                "agent": result.get("agent", "resource"),
+                "content": "",
+                "title": result.get("title") or topic,
+                "resource_type": result.get("resource_type", resource_type),
+                "metadata": result.get("metadata") or {},
+                "review": None,
+                "debate": None,
+                "pipeline": list(trace_collector[start_idx:]),
+                "message": result.get("message", "LLM 服务未配置，请联系管理员"),
             }
 
         # 辩论环节（P0-2）：高风险类型先质疑再答辩，然后才终审
@@ -299,11 +343,10 @@ class AgentOrchestrator:
                 "kb_hits": search_results,
             })
             challenges = debate.get("challenges", [])
-            # 质疑条数上限：按 risk 优先级 high > medium > low 取 top 5，并同步回 debate
-            RISK_ORDER = {"high": 0, "medium": 1, "low": 2}
+            risk_order = {"high": 0, "medium": 1, "low": 2}
             challenges = sorted(
                 challenges,
-                key=lambda c: RISK_ORDER.get(str(c.get("risk", "low")), 9),
+                key=lambda c: risk_order.get(str(c.get("risk", "low")), 9),
             )[:5]
             debate = {**debate, "challenges": challenges}
             critique_status = (
@@ -317,14 +360,8 @@ class AgentOrchestrator:
             )
             if challenges:
                 rebutted = await self.resource_agent.process({
-                    "resource_type": resource_type,
-                    "topic": message,
-                    "profile": profile,
-                    "chapter": context.get("chapter", ""),
-                    "difficulty": context.get("difficulty", "medium"),
-                    "kb_context": kb_context,
+                    **base_payload,
                     "challenges": challenges,
-                    "core_points": context.get("core_points") or [],
                 })
                 self._trace(
                     "resource", "rebut", rebutted.get("status", "error"),
@@ -332,16 +369,15 @@ class AgentOrchestrator:
                 )
                 if rebutted.get("status") == "success" and rebutted.get("content"):
                     result = rebutted
-            # debate 附到结果（低风险类型保持 None）
-            result = {**result, "debate": debate}
 
-        # 审核环节（spec Part 2）：生成成功 + 有内容才走审核；打回重试一次
+        # 审核环节：生成成功 + 有内容才走审核；打回重试一次
+        review = None
         if result.get("status") == "success" and result.get("content"):
             review = await self.review_agent.process({
                 "content": result["content"],
                 "kb_hits": search_results,
-                "profile": profile,
-                "challenges": challenges,  # P1-1：把质疑喂给 review
+                "profile": profile or {},
+                "challenges": challenges,
             })
             if review.get("status") == STATUS_REJECT:
                 reject_reasons = "/".join(review.get("reasons", []) or [""])[:50]
@@ -349,39 +385,91 @@ class AgentOrchestrator:
                     "review", "verify", review.get("status", "error"),
                     f"{review.get('status', '')}：{reject_reasons}",
                 )
-                # 打回：将审核理由喂给 resource_agent.process 重生
                 retried = await self.resource_agent.process({
-                    "resource_type": resource_type,
-                    "topic": message,
-                    "profile": profile,
-                    "chapter": context.get("chapter", ""),
-                    "difficulty": context.get("difficulty", "medium"),
-                    "kb_context": kb_context,
+                    **base_payload,
                     "review_feedback": review.get("reasons", []),
-                    "core_points": context.get("core_points") or [],
                 })
                 self._trace(
                     "resource", "retry", retried.get("status", "error"),
                     f"据审核意见重写：{reject_reasons[:30]}",
                 )
-                # 重试后再审一次，result 替换为重试产物（保留 debate 记录，避免前端质疑徽章丢失）
                 if retried.get("status") == "success" and retried.get("content"):
-                    review2 = await self.review_agent.process({
+                    review = await self.review_agent.process({
                         "content": retried["content"],
                         "kb_hits": search_results,
-                        "profile": profile,
-                        "challenges": challenges,  # P1-1：review2 也吃质疑
+                        "profile": profile or {},
+                        "challenges": challenges,
                     })
-                    review = review2
-                    result = {**retried, "debate": debate} if debate is not None else retried
-            # 协同轨迹：审核完成
+                    result = retried
             reasons_text = "/".join(review.get("reasons", []) or [""])[:50]
             self._trace(
                 "review", "verify", review.get("status", "error"),
                 f"{review.get('status', '')}：{reasons_text}",
             )
-            # 审核结果附到返回 data，供前端展示徽章 + trace 取用
-            result = {**result, "review": review}
+
+        metadata = dict(result.get("metadata") or {})
+        if kb_sources and "kb_sources" not in metadata:
+            metadata["kb_sources"] = kb_sources
+        if adapt_mode is not None and "adapt_mode" not in metadata:
+            metadata["adapt_mode"] = adapt_mode
+
+        response = {
+            "status": result.get("status", "error"),
+            "agent": result.get("agent", "resource"),
+            "content": result.get("content", ""),
+            "title": result.get("title") or topic,
+            "resource_type": result.get("resource_type", resource_type),
+            "metadata": metadata,
+            "review": review,
+            "debate": debate,
+            "pipeline": list(trace_collector[start_idx:]),
+        }
+        if "message" in result:
+            response["message"] = result["message"]
+        return response
+
+    async def _handle_resource_request(
+        self,
+        user_id: int,
+        message: str,
+        context: dict,
+        intent: dict
+    ) -> dict:
+        """处理资源生成请求 - 复用统一受控生成网关"""
+        profile = context.get("profile", {})
+
+        # 如果上下文中没有画像，先获取
+        if not profile:
+            try:
+                profile_result = await self.profile_agent.process({
+                    "conversation": context.get("conversation", []),
+                    "current_profile": {},
+                })
+                if profile_result.get("status") == "success":
+                    profile = profile_result.get("profile_data", {})
+            except Exception as e:
+                logging.debug("best-effort 跳过: %s", e)
+
+        resource_type = self._detect_resource_type(message)
+
+        result = await self.generate_verified_resource(
+            user_id=user_id,
+            resource_type=resource_type,
+            topic=message,
+            profile=profile,
+            chapter=context.get("chapter", ""),
+            difficulty=context.get("difficulty", "medium"),
+            adapt_mode=context.get("adapt_mode"),
+            core_points=context.get("core_points") or [],
+        )
+
+        if result.get("status") == "config_error":
+            return {
+                "type": "config_error",
+                "agent": "resource",
+                "response": result.get("message", "LLM 服务未配置，请联系管理员"),
+                "data": result,
+            }
 
         return {
             "type": "resource_generated",
