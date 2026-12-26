@@ -9,12 +9,14 @@ from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+import app.db as db_mod
 from app.db import get_db
 from app.models.user import User
 from app.models.chat import ChatSession, ChatMessage
 from app.models.profile import StudentProfile, ProfileDimension
 from app.models.resource import LearningResource
 from app.core.security import get_current_user
+from app.core.rate_limit import check_llm_rate_limit
 from app.agents.orchestrator import orchestrator
 from app.services.knowledge_base import kb
 from app.services.learning_stats import collect_learning_data
@@ -191,10 +193,10 @@ async def _load_recent_messages(session_id: int, db: AsyncSession, limit: int = 
 async def send_message(
     req: SendMessageRequest,
     current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
+    _rate_limit: None = Depends(check_llm_rate_limit),
 ):
-    """发送消息（SSE流式响应）"""
-    # 输入安全检查
+    """发送消息（SSE流式响应 — 三段式短事务：流式推理期间不持有任何数据库连接）"""
+    # 输入安全检查（零 DB 连接）
     ok_input, _ = check(req.message)
     if not ok_input:
         async def reject():
@@ -202,32 +204,34 @@ async def send_message(
             yield "data: [DONE]\n\n"
         return StreamingResponse(reject(), media_type="text/event-stream")
 
-    session = await _get_or_create_session(current_user.id, req.session_id, req.message, db)
+    user_id = current_user.id
 
-    # 保存用户消息
-    user_msg = ChatMessage(session_id=session.id, role="user", content=req.message)
-    db.add(user_msg)
+    # 阶段 A（前置短事务）：创建/加载会话、落库 user_msg、读取画像与历史后立即释放连接
+    async with db_mod.async_session() as db:
+        session = await _get_or_create_session(user_id, req.session_id, req.message, db)
+        session_id = session.id
+        db.add(ChatMessage(session_id=session_id, role="user", content=req.message))
 
-    # 构建上下文
-    context = await _build_orchestrator_context(current_user.id, db)
-    recent = await _load_recent_messages(session.id, db)
-    context["conversation"] = recent
-    if req.context:
-        context.update(req.context)
+        context = await _build_orchestrator_context(user_id, db)
+        recent = await _load_recent_messages(session_id, db)
+        context["conversation"] = recent
+        if req.context:
+            context.update(req.context)
+        await db.commit()
 
+    # 阶段 B（无 DB 连接的纯异步推理期） + 阶段 C（后置短事务一次性落库）
     async def generate():
-        # 先发session信息
-        yield f"data: {json.dumps({'type': 'session', 'session_id': session.id}, ensure_ascii=False)}\n\n"
+        yield f"data: {json.dumps({'type': 'session', 'session_id': session_id}, ensure_ascii=False)}\n\n"
 
         full_content = ""
         agent_name = "orchestrator"
-        extra_data = None  # 保存到数据库的附加数据
+        extra_data = None
+        pending_resource: dict | None = None
+        pending_profile_data: dict | None = None
 
         try:
-            # 统一调用handle_message获取完整结果（含type、data等结构化字段）
-            # 请求级 trace：并发时每条 SSE 轨迹只收集本请求事件，读取时不再混入其他请求。
             with orchestrator.trace_scope() as trace_collector:
-                result = await orchestrator.handle_message(current_user.id, req.message, context)
+                result = await orchestrator.handle_message(user_id, req.message, context)
                 request_pipeline = list(trace_collector)
             full_content = result.get("response", "处理完成")
             agent_name = result.get("agent", "orchestrator")
@@ -237,35 +241,31 @@ async def send_message(
             if not ok_out:
                 full_content = BLOCK_MSG
 
-            # 学习问题走流式：逐chunk发送
             if result.get("type") == "answer":
                 chunk_size = 20
                 for i in range(0, len(full_content), chunk_size):
                     chunk = full_content[i:i+chunk_size]
                     yield f"data: {json.dumps({'type': 'chunk', 'content': chunk, 'agent': agent_name}, ensure_ascii=False)}\n\n"
             else:
-                # 非流式：一次性返回
                 msg_data = {'type': 'message', 'content': full_content, 'agent': agent_name}
-                # 如果是路径规划，附带结构化数据供前端保存
                 if result.get("type") == "path_generated" and result.get("data"):
                     msg_data['path_data'] = result["data"]
                     extra_data = {"path_data": result["data"]}
-                # 如果是资源生成，附带资源内容并保存到数据库
                 if result.get("type") == "resource_generated" and result.get("data"):
                     rd = result["data"]
                     resource = {
-                        "id": f"res_{session.id}_{int(__import__('time').time())}",
+                        "id": f"res_{session_id}_{int(__import__('time').time())}",
                         "type": rd.get("resource_type", "document"),
                         "title": req.message[:50],
                         "content": rd.get("content", ""),
-                        "metadata": rd.get("metadata") or {},            # 难度档位等元信息（前端徽章）
-                        "review": rd.get("review"),                       # 终审裁决（前端渲染徽章）
-                        "debate": rd.get("debate"),                       # 辩论记录（质疑条数等）
+                        "metadata": rd.get("metadata") or {},
+                        "review": rd.get("review"),
+                        "debate": rd.get("debate"),
                         "pipeline": request_pipeline,
                     }
                     msg_data['resource'] = resource
                     extra_data = {"resource": resource}
-                    # 保存到资源表（同步写入审核/辩论/轨迹元数据）
+
                     res_extra = dict(rd.get("metadata") or {})
                     if rd.get("review") is not None:
                         res_extra["review"] = rd["review"]
@@ -273,17 +273,14 @@ async def send_message(
                         res_extra["debate"] = rd["debate"]
                     if request_pipeline:
                         res_extra["pipeline"] = request_pipeline
-                    db.add(LearningResource(
-                        user_id=current_user.id,
-                        resource_type=rd.get("resource_type", "document"),
-                        title=req.message[:50],
-                        content=rd.get("content", ""),
-                        extra_data=res_extra,
-                    ))
-                # 如果是画像更新，自动保存到数据库
+                    pending_resource = {
+                        "resource_type": rd.get("resource_type", "document"),
+                        "title": req.message[:50],
+                        "content": rd.get("content", ""),
+                        "extra_data": res_extra,
+                    }
                 if result.get("type") == "profile_update" and result.get("data"):
-                    profile_data = result["data"].get("profile_data", {})
-                    await _save_profile_dimensions(current_user.id, profile_data, db)
+                    pending_profile_data = result["data"].get("profile_data", {})
                     msg_data['profile_updated'] = True
                 yield f"data: {json.dumps(msg_data, ensure_ascii=False)}\n\n"
         except Exception as e:
@@ -292,15 +289,26 @@ async def send_message(
             full_content = error_msg
             yield f"data: {json.dumps({'type': 'message', 'content': error_msg, 'agent': 'system'}, ensure_ascii=False)}\n\n"
 
-        # 保存AI回复（含附加数据）
-        assistant_msg = ChatMessage(
-            session_id=session.id,
-            role="assistant",
-            content=full_content,
-            agent=agent_name,
-            extra_data=extra_data,
-        )
-        db.add(assistant_msg)
+        # 阶段 C（后置短事务）：推理结束后新开毫秒级事务落库 AI 回复、资源与画像
+        async with db_mod.async_session() as db:
+            if pending_resource is not None:
+                db.add(LearningResource(
+                    user_id=user_id,
+                    resource_type=pending_resource["resource_type"],
+                    title=pending_resource["title"],
+                    content=pending_resource["content"],
+                    extra_data=pending_resource["extra_data"],
+                ))
+            if pending_profile_data is not None:
+                await _save_profile_dimensions(user_id, pending_profile_data, db)
+            db.add(ChatMessage(
+                session_id=session_id,
+                role="assistant",
+                content=full_content,
+                agent=agent_name,
+                extra_data=extra_data,
+            ))
+            await db.commit()
 
         yield "data: [DONE]\n\n"
 

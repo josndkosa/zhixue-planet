@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 
 from app.agents.orchestrator import AgentOrchestrator
 from app.api.admin import router as admin_router
@@ -65,10 +65,11 @@ async def api_test_client(*, include_chat: bool = False) -> AsyncIterator:
     app.dependency_overrides[get_db] = override_get_db
 
     try:
-        async with AsyncClient(
-            transport=ASGITransport(app=app), base_url="http://test"
-        ) as client:
-            yield client, session_factory
+        with patch("app.db.async_session", session_factory):
+            async with AsyncClient(
+                transport=ASGITransport(app=app), base_url="http://test"
+            ) as client:
+                yield client, session_factory
     finally:
         await engine.dispose()
 

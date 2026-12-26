@@ -14,6 +14,7 @@ from app.models.profile import StudentProfile, ProfileDimension
 from app.models.course import Course, CourseLesson
 from app.models.exam import ExamQuestion, ExamRecord
 from app.core.security import get_current_user
+from app.core.rate_limit import check_llm_rate_limit
 from app.agents.orchestrator import orchestrator
 from app.services.learning_stats import collect_learning_data
 from app.core.safety import check, BLOCK_MSG
@@ -358,6 +359,7 @@ async def get_activity_summary(
 async def generate_learning_path(
     request: PathGenerateRequest,
     current_user: User = Depends(get_current_user),
+    _rate_limit: None = Depends(check_llm_rate_limit),
     db: AsyncSession = Depends(get_db),
 ):
     """生成学习路径"""
@@ -505,6 +507,7 @@ async def delete_learning_path(
 @router.post("/report/evaluate")
 async def evaluate_learning_effect(
     current_user: User = Depends(get_current_user),
+    _rate_limit: None = Depends(check_llm_rate_limit),
     db: AsyncSession = Depends(get_db),
 ):
     """基于真实学习行为与测验成绩生成学习效果评估"""

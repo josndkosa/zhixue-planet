@@ -10,6 +10,7 @@ from app.models.user import User
 from app.models.resource import LearningResource
 from app.models.profile import StudentProfile, ProfileDimension
 from app.core.security import get_current_user
+from app.core.rate_limit import check_llm_rate_limit
 from app.agents.orchestrator import orchestrator
 from app.services.knowledge_base import kb
 from app.core.safety import check, BLOCK_MSG
@@ -54,6 +55,7 @@ async def _load_user_profile(user_id: int, db: AsyncSession) -> dict:
 async def generate_resource(
     request: ResourceGenerateRequest,
     current_user: User = Depends(get_current_user),
+    _rate_limit: None = Depends(check_llm_rate_limit),
     db: AsyncSession = Depends(get_db),
 ):
     """生成学习资源（统一受控网关：画像 + RAG + 辩论 + 终审）"""

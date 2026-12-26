@@ -1,30 +1,61 @@
-"""数据库迁移 - 处理已有数据库的列添加"""
+"""数据库迁移 - 兼容 SQLite 与 PostgreSQL 双方言的增量列检测与补齐"""
 from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.db import async_session
 
 
-async def run_migrations():
-    """为已有数据库添加新列和表"""
-    async with async_session() as session:
-        # 检查 users 表是否有 is_admin 列
-        result = await session.execute(text("PRAGMA table_info(users)"))
-        columns = {row[1] for row in result.fetchall()}
+async def get_table_columns(session: AsyncSession, table_name: str, dialect_name: str | None = None) -> set[str]:
+    """根据数据库方言查询指定表已存在的列名集合。"""
+    dialect = dialect_name
+    if not dialect:
+        bind = session.get_bind()
+        dialect = bind.dialect.name if bind is not None else "sqlite"
 
-        if "is_admin" not in columns:
-            await session.execute(text("ALTER TABLE users ADD COLUMN is_admin BOOLEAN DEFAULT 0"))
-            print("[OK] 已添加 users.is_admin 列")
+    if dialect == "postgresql":
+        result = await session.execute(
+            text(
+                "SELECT column_name FROM information_schema.columns "
+                "WHERE table_schema = current_schema() AND table_name = :table_name"
+            ),
+            {"table_name": table_name},
+        )
+        return {row[0] for row in result.fetchall()}
 
-        if "is_active" not in columns:
-            await session.execute(text("ALTER TABLE users ADD COLUMN is_active BOOLEAN DEFAULT 1"))
-            print("[OK] 已添加 users.is_active 列")
+    # 默认 SQLite 方言
+    result = await session.execute(text(f"PRAGMA table_info({table_name})"))
+    return {row[1] for row in result.fetchall()}
 
-        if "avatar_url" not in columns:
-            await session.execute(text("ALTER TABLE users ADD COLUMN avatar_url VARCHAR(500)"))
-            print("[OK] 已添加 users.avatar_url 列")
 
-        # 设置 admin 用户为管理员
+def build_add_column_sql(table_name: str, column_name: str, dialect_name: str) -> str:
+    """生成方言兼容的 ALTER TABLE ADD COLUMN 语句。"""
+    if column_name == "is_admin":
+        col_def = "BOOLEAN DEFAULT FALSE" if dialect_name == "postgresql" else "BOOLEAN DEFAULT 0"
+    elif column_name == "is_active":
+        col_def = "BOOLEAN DEFAULT TRUE" if dialect_name == "postgresql" else "BOOLEAN DEFAULT 1"
+    elif column_name == "avatar_url":
+        col_def = "VARCHAR(500)"
+    else:
+        raise ValueError(f"Unsupported migration column: {table_name}.{column_name}")
+    return f"ALTER TABLE {table_name} ADD COLUMN {column_name} {col_def}"
+
+
+async def run_migrations(session_factory=None):
+    """为已有数据库添加新列（兼容 SQLite 与 PostgreSQL）。"""
+    factory = session_factory or async_session
+    async with factory() as session:
+        bind = session.get_bind()
+        dialect = bind.dialect.name if bind is not None else "sqlite"
+        columns = await get_table_columns(session, "users", dialect_name=dialect)
+
+        for col_name in ("is_admin", "is_active", "avatar_url"):
+            if col_name not in columns:
+                await session.execute(text(build_add_column_sql("users", col_name, dialect)))
+                print(f"[OK] 已添加 users.{col_name} 列")
+
+        admin_flag = "TRUE" if dialect == "postgresql" else "1"
         await session.execute(
-            text("UPDATE users SET is_admin = 1 WHERE username = 'admin'")
+            text(f"UPDATE users SET is_admin = {admin_flag} WHERE username = 'admin'")
         )
 
         await session.commit()

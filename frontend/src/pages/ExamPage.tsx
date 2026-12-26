@@ -5,7 +5,9 @@ import allQuestions from '../data/exam-questions.json'
 import { saveExamRecord } from '../utils/examHistory'
 import { getCourseColor } from '../utils/courseColors'
 import { useStore } from '../store/useStore'
-import { EXAM_POSTURE_API } from '../config'
+import { POSTURE_PRIVACY_NOTE } from '../config'
+import { browserPosture } from '../services/browserPosture'
+import type { PostureResult } from '../services/postureGeometry'
 import { examAPI, resourceAPI, learningAPI } from '../services/api'
 import ResourceCard from '../components/Resources/ResourceCard'
 import AgentPipeline from '../components/Chat/AgentPipeline'
@@ -76,7 +78,11 @@ export default function ExamPage() {
   const [postureAvailable, setPostureAvailable] = useState(false)
   const [postureError, setPostureError] = useState<string | null>(null)
   const [postureStartFailed, setPostureStartFailed] = useState(false)
+  const [postureStartError, setPostureStartError] = useState<string | null>(null)
+  const [postureLive, setPostureLive] = useState<PostureResult | null>(null)
+  const [showPosturePreview, setShowPosturePreview] = useState(false)
   const [fetchingPosture, setFetchingPosture] = useState(false)
+  const posturePreviewRef = useRef<HTMLVideoElement | null>(null)
   type GeneratedAdaptResource = {
     id?: string
     type: 'document' | 'mind_map' | 'exercises' | 'reading_material' | 'video_script' | 'code_case' | 'html_animation' | 'lab_guide' | 'quiz'
@@ -98,6 +104,22 @@ export default function ExamPage() {
   const resultScoresRef = useRef<HTMLDivElement>(null)
   // 考试开始时间，用于 report 里"学习时长"统计
   const examStartRef = useRef<number>(0)
+
+  // 离开考试页时释放浏览器摄像头资源
+  useEffect(() => {
+    return () => {
+      browserPosture.stop()
+    }
+  }, [])
+
+  // 预览开关变化时绑定或解绑本地 <video> 元素
+  useEffect(() => {
+    if (showPosturePreview && phase === 'quiz') {
+      browserPosture.attachPreview(posturePreviewRef.current)
+    } else {
+      browserPosture.attachPreview(null)
+    }
+  }, [showPosturePreview, phase])
 
   // 优先从后端数据库加载课程列表，异常时回退内置静态映射
   useEffect(() => {
@@ -200,14 +222,29 @@ export default function ExamPage() {
     setShortAnswerInput('')
     examStartRef.current = Date.now()
     setPhase('quiz')
-    // 通知坐姿检测脚本启动摄像头（失败时同步提示，不假装已启动）
+    // 启动纯浏览器本地 MediaPipe 坐姿检测（绝不请求后端 5050 或上传视频帧）
     setPostureStartFailed(false)
-    fetch(`${EXAM_POSTURE_API}/start`)
-      .then(res => (res.ok ? res.json() : null))
-      .then(data => {
-        if (data && data.ok === false) setPostureStartFailed(true)
+    setPostureStartError(null)
+    setPostureLive(null)
+    browserPosture
+      .start({
+        checkIntervalMs: 2500,
+        onUpdate: (res) => setPostureLive(res),
+        onError: (errCode) => {
+          setPostureStartFailed(true)
+          setPostureStartError(errCode)
+        },
       })
-      .catch(() => {})
+      .then((res) => {
+        if (!res.ok) {
+          setPostureStartFailed(true)
+          setPostureStartError(res.error || 'camera_open_failed')
+        }
+      })
+      .catch(() => {
+        setPostureStartFailed(true)
+        setPostureStartError('camera_open_failed')
+      })
   }
 
   const submitAnswer = (value: unknown) => {
@@ -229,34 +266,20 @@ export default function ExamPage() {
 
   const finishExam = async () => {
     setFetchingPosture(true)
-    let pScore = 0
-    let available = false
-    let err: string | null = null
-    try {
-      const res = await fetch(`${EXAM_POSTURE_API}/score`)
-      if (res.ok) {
-        const data = await res.json()
-        // 仅 available=true 时 score 可信；否则视为坐姿检测不可用，绝不 fallback 假分
-        available = data?.available === true && typeof data?.score === 'number'
-        if (available) {
-          pScore = data.score
-        } else {
-          err = data?.error || 'camera_not_started'
-        }
-      } else {
-        err = 'posture_service_unavailable'
-      }
-    } catch {
-      err = 'posture_service_unavailable'
-    }
+    const data = browserPosture.getScore()
+    // 数据诚实原则：仅 available=true 且存在有效检测帧时计入综合分，绝不伪造默认分
+    const available = data.available === true && typeof data.score === 'number'
+    const pScore = available && data.score !== null ? data.score : 0
+    const err = available ? null : (data.error || postureStartError || 'no_valid_posture_frames')
+
+    browserPosture.stop()
+    setShowPosturePreview(false)
     setPostureScore(pScore)
     setPostureAvailable(available)
     setPostureError(err)
     saveResult(pScore, available)
     setFetchingPosture(false)
     setPhase('result')
-    // 通知坐姿检测脚本关闭摄像头
-    fetch(`${EXAM_POSTURE_API}/stop`).catch(() => {})
   }
 
   const saveResult = (pScore: number, postureAvailable: boolean) => {
@@ -392,7 +415,11 @@ export default function ExamPage() {
     setAnswers({})
     setShowAnswer(false)
     setShortAnswerInput('')
+    browserPosture.stop()
     setPostureStartFailed(false)
+    setPostureStartError(null)
+    setPostureLive(null)
+    setShowPosturePreview(false)
   }
 
   // 计算结果
@@ -403,11 +430,17 @@ export default function ExamPage() {
     ? Math.round(examScore * 0.7 + postureScore * 0.3)
     : examScore
 
-  const postureErrorText =
-    postureError === 'camera_not_started' ? '摄像头未启动'
-    : postureError === 'camera_open_failed' ? '摄像头打开失败'
-    : postureError === 'posture_service_unavailable' ? '坐姿检测服务未连接'
-    : (postureError || '坐姿检测不可用')
+  const mapPostureError = (code: string | null) =>
+    code === 'camera_permission_denied' ? '未授予摄像头权限'
+    : code === 'camera_not_found' ? '未检测到摄像头设备'
+    : code === 'camera_unsupported' ? '当前浏览器不支持摄像头采集'
+    : code === 'model_load_failed' ? '坐姿模型加载失败'
+    : code === 'no_valid_posture_frames' ? '未检测到有效坐姿帧'
+    : code === 'camera_not_started' ? '摄像头未启动'
+    : code === 'camera_open_failed' ? '摄像头打开失败'
+    : (code || '坐姿检测不可用')
+
+  const postureErrorText = mapPostureError(postureError)
 
   const dimensionScores: Record<string, { correct: number; total: number }> = {}
   questions.forEach(q => {
@@ -513,20 +546,61 @@ export default function ExamPage() {
       {/* 答题 */}
       {phase === 'quiz' && currentQ && (
         <div className="animate-fade-in">
-          {/* 坐姿检测提示 */}
+          {/* 浏览器本地坐姿检测状态条（隐私声明 + 可选预览开关） */}
           {postureStartFailed ? (
             <div className="mb-4 p-3 rounded-lg flex items-center gap-3" style={{ background: 'var(--color-tint-peach)', border: '1px solid var(--color-border-light)' }}>
               <Camera size={18} style={{ color: 'var(--color-warning-text)' }} />
               <p className="text-xs" style={{ color: 'var(--color-warning-text)' }}>
-                坐姿检测不可用（摄像头打开失败），本次考试坐姿分将不计入综合分
+                坐姿检测不可用（{mapPostureError(postureStartError)}），本次考试坐姿分将显示 N/A 且不计入综合分。
               </p>
             </div>
           ) : (
-            <div className="mb-4 p-3 rounded-lg flex items-center gap-3" style={{ background: 'var(--color-tint-sky)', border: '1px solid var(--color-border-light)' }}>
-              <Camera size={18} style={{ color: 'var(--color-primary)' }} />
-              <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
-                摄像头已启动，答题过程中请保持端正坐姿，结束后自动评分
-              </p>
+            <div className="mb-4 p-3 rounded-lg" style={{ background: 'var(--color-tint-sky)', border: '1px solid var(--color-border-light)' }}>
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Camera size={18} style={{ color: 'var(--color-primary)' }} />
+                  <div className="text-xs leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+                    <span className="font-medium" style={{ color: 'var(--color-text)' }}>
+                      {postureLive?.available && postureLive.score !== null
+                        ? `本地坐姿实时分：${postureLive.score}（已采样 ${postureLive.checks} 帧）`
+                        : '浏览器本地坐姿监测已就绪，答题中自动采样评分'}
+                    </span>
+                    <span className="ml-2 opacity-80">· {POSTURE_PRIVACY_NOTE}</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowPosturePreview((v) => !v)}
+                  className="text-xs px-2.5 py-1 rounded-md shrink-0 font-medium"
+                  style={{
+                    background: 'var(--color-bg)',
+                    color: 'var(--color-primary)',
+                    border: '1px solid var(--color-border-light)',
+                  }}
+                >
+                  {showPosturePreview ? '隐藏预览' : '显示本地预览'}
+                </button>
+              </div>
+              {showPosturePreview && (
+                <div className="mt-2 flex items-start gap-3">
+                  <video
+                    ref={posturePreviewRef}
+                    muted
+                    playsInline
+                    autoPlay
+                    className="w-40 h-28 object-cover rounded-lg border border-[var(--color-border)]"
+                    style={{ transform: 'scaleX(-1)', background: '#0f172a' }}
+                  />
+                  <div className="text-[11px] space-y-1" style={{ color: 'var(--color-text-muted)' }}>
+                    <p>{POSTURE_PRIVACY_NOTE}</p>
+                    {postureLive?.latestIssues && postureLive.latestIssues.length > 0 && (
+                      <p style={{ color: 'var(--color-warning-text)' }}>
+                        当前提示：{postureLive.latestIssues.join('、')}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
