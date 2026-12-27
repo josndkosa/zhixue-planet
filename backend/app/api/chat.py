@@ -48,6 +48,8 @@ class HintRequest(BaseModel):
     level: Optional[int] = 0
     # 掌握度 ∈ [0,1]：提供则走 generate_hints_adaptive（与 level 同时提供时优先 mastery）
     mastery: Optional[float] = None
+    # Round 4：可选指定检索领域
+    domain_id: Optional[str] = None
 
 
 async def _save_profile_dimensions(user_id: int, profile_data: dict, db: AsyncSession):
@@ -416,7 +418,7 @@ async def get_hint(
     if not ok:
         raise HTTPException(status_code=400, detail=BLOCK_MSG)
 
-    search_results = kb.search(req.question, top_k=3)
+    search_results = kb.search(req.question, top_k=3, domain_id=req.domain_id or None)
     kb_context = ""
     if search_results:
         kb_context = "\n\n".join(

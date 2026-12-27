@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { Plus, Edit2, Trash2, ChevronDown, ChevronRight } from 'lucide-react'
+import { Plus, Edit2, Trash2, ChevronDown, ChevronRight, Database } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { adminAPI } from '../../services/api'
 import AdminModal from '../../components/Admin/AdminModal'
 
@@ -13,6 +14,7 @@ interface CourseItem {
 }
 
 export default function CoursesPage() {
+  const navigate = useNavigate()
   const [courses, setCourses] = useState<CourseItem[]>([])
   const [loading, setLoading] = useState(true)
   const [expandedId, setExpandedId] = useState<string | null>(null)
@@ -83,6 +85,14 @@ export default function CoursesPage() {
           <h1 className="text-2xl font-semibold" style={{ color: 'var(--color-text)' }}>课程管理</h1>
           <p className="text-sm mt-1" style={{ color: 'var(--color-text-secondary)' }}>管理课程和课时内容</p>
         </div>
+        <button
+          onClick={() => navigate('/admin/knowledge-base')}
+          className="flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors"
+          style={{ background: 'var(--color-tint-lavender)', color: 'var(--color-primary)', border: '1px solid var(--color-primary)30' }}
+        >
+          <Database size={16} />
+          自助知识库构建工作台
+        </button>
       </div>
 
       <div className="space-y-3">

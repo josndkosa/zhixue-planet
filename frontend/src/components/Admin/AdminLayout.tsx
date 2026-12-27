@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { BarChart3, Users, HelpCircle, BookOpen, ChevronLeft, Menu, ArrowLeft, Shield, MessageSquare, Brain, Sparkles } from 'lucide-react'
+import { BarChart3, Users, HelpCircle, BookOpen, ChevronLeft, Menu, ArrowLeft, Shield, MessageSquare, Brain, Sparkles, Database } from 'lucide-react'
 import { useStore } from '../../store/useStore'
 
 const navItems = [
@@ -10,6 +10,7 @@ const navItems = [
   { path: '/admin/profiles', label: '学习画像', icon: Brain },
   { path: '/admin/questions', label: '题库管理', icon: HelpCircle },
   { path: '/admin/courses', label: '课程管理', icon: BookOpen },
+  { path: '/admin/knowledge-base', label: '知识库引擎', icon: Database },
   { path: '/admin/resources', label: '资源管理', icon: Sparkles },
 ]
 

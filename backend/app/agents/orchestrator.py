@@ -166,10 +166,16 @@ class AgentOrchestrator:
             result = await self.handle_message(user_id, message, context)
             yield result.get("response", "处理完成")
 
+    def _kb_search(self, query: str, top_k: int = 3, domain_id: str | None = None) -> list[dict]:
+        """兼容旧单测 mock 的多领域知识库检索辅助函数。"""
+        if domain_id:
+            return kb.search(query, top_k=top_k, domain_id=domain_id)
+        return kb.search(query, top_k=top_k)
+
     async def stream_learning_answer(self, message: str, context: dict | None = None) -> AsyncGenerator[str, None]:
-        """TutorAgent 真流式答疑（注入知识库检索切片）。"""
+        """TutorAgent 真流式答疑（注入知识库检索切片，支持多领域隔离）。"""
         context = context or {}
-        search_results = kb.search(message, top_k=3)
+        search_results = self._kb_search(message, top_k=3, domain_id=context.get("domain_id") or None)
         kb_context = ""
         if search_results:
             kb_context = "\n\n".join(
@@ -277,6 +283,7 @@ class AgentOrchestrator:
         difficulty: str = "medium",
         adapt_mode: str | None = None,
         core_points: list[str] | None = None,
+        domain_id: str | None = None,
     ) -> dict:
         """统一受控资源生成网关。
 
@@ -296,6 +303,7 @@ class AgentOrchestrator:
                     difficulty=difficulty,
                     adapt_mode=adapt_mode,
                     core_points=core_points,
+                    domain_id=domain_id,
                     trace_collector=trace_collector,
                     start_idx=0,
                 )
@@ -312,6 +320,7 @@ class AgentOrchestrator:
             difficulty=difficulty,
             adapt_mode=adapt_mode,
             core_points=core_points,
+            domain_id=domain_id,
             trace_collector=active_trace,
             start_idx=start_idx,
         )
@@ -373,12 +382,13 @@ class AgentOrchestrator:
         core_points: list[str] | None,
         trace_collector: list[dict],
         start_idx: int,
+        domain_id: str | None = None,
     ) -> dict:
         challenges: list[dict] = []
         revisions: list[dict] = []
         pedagogy_res: dict | None = None
 
-        search_results = kb.search(topic, top_k=3)
+        search_results = self._kb_search(topic, top_k=3, domain_id=domain_id)
         kb_context = ""
         if search_results:
             kb_context = "\n\n".join(
@@ -643,6 +653,7 @@ class AgentOrchestrator:
             difficulty=context.get("difficulty", "medium"),
             adapt_mode=context.get("adapt_mode"),
             core_points=context.get("core_points") or [],
+            domain_id=context.get("domain_id") or None,
         )
 
         if result.get("status") == "config_error":
@@ -669,7 +680,7 @@ class AgentOrchestrator:
         """处理学习问题 - 注入知识库检索（有 on_chunk 时直通 TutorAgent 真流式）"""
         profile = context.get("profile", {})
 
-        search_results = kb.search(message, top_k=3)
+        search_results = self._kb_search(message, top_k=3, domain_id=context.get("domain_id") or None)
         kb_context = ""
         if search_results:
             kb_context = "\n\n".join(
@@ -747,8 +758,12 @@ class AgentOrchestrator:
             resource_types = first_step.get("resource_types", ["document"])
             resource_type = resource_types[0] if resource_types else "document"
 
-            # 从知识库检索相关内容
-            search_results = kb.search(message + " " + step_title, top_k=2)
+            # 从知识库检索相关内容（透传领域过滤）
+            search_results = self._kb_search(
+                message + " " + step_title,
+                top_k=2,
+                domain_id=context.get("domain_id") or None,
+            )
             kb_context = ""
             if search_results:
                 kb_context = "\n\n".join(

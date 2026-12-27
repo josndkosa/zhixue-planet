@@ -88,10 +88,11 @@ export const chatAPI = {
     api.delete(`/chat/sessions/${sessionId}`),
 
   // Batch 2.2：逐层解锁 —— level=1/2/3 按需取单层；mastery ∈ [0,1] 触发自适应
-  getHint: (question: string, options?: { level?: number; mastery?: number }) => {
+  getHint: (question: string, options?: { level?: number; mastery?: number; domain_id?: string }) => {
     const body: Record<string, unknown> = { question }
     if (options?.level != null) body.level = options.level
     if (options?.mastery != null) body.mastery = options.mastery
+    if (options?.domain_id) body.domain_id = options.domain_id
     return api.post('/chat/hint', body)
   },
 
@@ -163,6 +164,9 @@ export const learningAPI = {
 
   getCourses: () =>
     api.get('/learning/courses'),
+
+  getDomains: () =>
+    api.get('/learning/domains'),
 
   getLesson: (courseId: string, lessonId: string) =>
     api.get(`/learning/courses/${encodeURIComponent(courseId)}/lessons/${encodeURIComponent(lessonId)}`),
@@ -317,6 +321,37 @@ export const adminAPI = {
   // 学习画像管理
   getProfiles: () =>
     api.get('/admin/profiles'),
+
+  // Round 4：自助知识库引擎
+  getKBDomains: () =>
+    api.get('/admin/kb/domains'),
+  createKBDomain: (data: { domain_id: string; course_name: string; description?: string }) =>
+    api.post('/admin/kb/domains', data),
+  uploadKBDocument: (domainId: string, file: File, options?: { chapter_title?: string; replace_existing?: boolean }) => {
+    const form = new FormData()
+    form.append('file', file)
+    if (options?.chapter_title) form.append('chapter_title', options.chapter_title)
+    if (options?.replace_existing) form.append('replace_existing', 'true')
+    return api.post(`/admin/kb/domains/${encodeURIComponent(domainId)}/upload`, form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+  },
+  getKBChunks: (domainId: string) =>
+    api.get(`/admin/kb/domains/${encodeURIComponent(domainId)}/chunks`),
+  updateKBChunk: (domainId: string, chunkId: string, data: { chapter_title?: string; section_title?: string; content?: string }) =>
+    api.put(`/admin/kb/domains/${encodeURIComponent(domainId)}/chunks/${encodeURIComponent(chunkId)}`, data),
+  deleteKBChunk: (domainId: string, chunkId: string) =>
+    api.delete(`/admin/kb/domains/${encodeURIComponent(domainId)}/chunks/${encodeURIComponent(chunkId)}`),
+  extractKBMeta: (domainId: string, data: { generate_quiz?: boolean; quiz_count?: number; save_quiz_to_bank?: boolean }) =>
+    api.post(`/admin/kb/domains/${encodeURIComponent(domainId)}/extract-meta`, data),
+  publishKBDomain: (domainId: string, allowBad = false) =>
+    api.post(`/admin/kb/domains/${encodeURIComponent(domainId)}/publish`, { allow_bad: allowBad }),
+  unpublishKBDomain: (domainId: string) =>
+    api.post(`/admin/kb/domains/${encodeURIComponent(domainId)}/unpublish`),
+  reindexKBDomain: (domainId: string) =>
+    api.post(`/admin/kb/domains/${encodeURIComponent(domainId)}/reindex`),
+  searchTestKB: (data: { query: string; domain_id?: string; top_k?: number }) =>
+    api.post('/admin/kb/search-test', data),
 }
 
 export default api

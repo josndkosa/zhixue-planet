@@ -1,0 +1,28 @@
+{
+  "domain_id": "industrial_iot",
+  "course_name": "工业互联网与设备预测性维护实训",
+  "description": "面向智能制造与设备运维工程师的跨学科垂直工程课程，涵盖工业数据采集与边缘协议、旋转机械振动特征工程、异常检测与 RUL 预测性维护建模闭环。",
+  "status": "published",
+  "updated_at": "2026-12-27T00:00:00Z",
+  "chapters": [
+    {
+      "id": "chapter_1",
+      "title": "工业数据采集与边缘协议",
+      "file": "chapters/chapter_1.md",
+      "topics": ["Modbus TCP", "OPC UA", "MQTT", "采样定理", "断网续传"]
+    },
+    {
+      "id": "chapter_2",
+      "title": "设备振动分析与故障特征工程",
+      "file": "chapters/chapter_2.md",
+      "topics": ["时域指标", "FFT 频谱", "包络解调", "轴承故障频率", "滑窗防泄露"]
+    },
+    {
+      "id": "chapter_3",
+      "title": "预测性维护建模与运维闭环",
+      "file": "chapters/chapter_3.md",
+      "topics": ["Isolation Forest", "RUL 预测", "时序交叉验证", "告警分级", "CMMS 联动"]
+    }
+  ],
+  "total_chapters": 3
+}

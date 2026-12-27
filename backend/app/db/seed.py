@@ -613,3 +613,73 @@ async def seed_demo_learners():
 
         await session.commit()
     print(f"[OK] 典型学习者演示种子已就绪: {', '.join(seeded_users)}")
+
+
+INDUSTRIAL_IOT_QUESTIONS = [
+    {"id": "iiot-c1", "course_id": "industrial-iot", "course_name": "工业互联网与预测性维护", "dimension": "工业协议", "type": "choice", "difficulty": "easy", "question": "以下哪种工业协议原生内置 X.509 证书双向认证与信息模型地址空间？", "options": ["Modbus RTU", "Modbus TCP", "OPC UA", "RS-485"], "answer": 2},
+    {"id": "iiot-c2", "course_id": "industrial-iot", "course_name": "工业互联网与预测性维护", "dimension": "工业协议", "type": "choice", "difficulty": "medium", "question": "边缘网关通过 MQTT 上报关键告警事件时，为确保至少送达一次通常选择哪种 QoS？", "options": ["QoS 0", "QoS 1", "QoS -1", "广播模式"], "answer": 1},
+    {"id": "iiot-c3", "course_id": "industrial-iot", "course_name": "工业互联网与预测性维护", "dimension": "工业协议", "type": "choice", "difficulty": "easy", "question": "监测最高关注频率为 4kHz 的轴承振动信号时，工程推荐采样率应满足什么要求？", "options": ["低于 2kHz", "等于 4kHz", "高于 8kHz（工程常取 10.24kHz 以上）", "100Hz 即可"], "answer": 2},
+    {"id": "iiot-t1", "course_id": "industrial-iot", "course_name": "工业互联网与预测性维护", "dimension": "工业协议", "type": "truefalse", "difficulty": "medium", "question": "工业边缘 AI 采集网关默认应具备向 PLC 直接下发启停写指令的权限。", "answer": False},
+    {"id": "iiot-s1", "course_id": "industrial-iot", "course_name": "工业互联网与预测性维护", "dimension": "工业协议", "type": "shortanswer", "difficulty": "hard", "question": "请简述工业边缘网关实现断网续传与幂等写入的关键机制。", "keywords": ["环形缓冲", "WAL", "SQLite", "PUBACK", "唯一键", "device_id", "timestamp"], "sample_answer": "通过本地环形缓冲（SQLite/WAL）缓存未收到 PUBACK 的数据并设磁盘水位上限；以 (device_id, metric_name, timestamp_ns) 为联合唯一键写入时序库实现幂等去重，保留高优先级告警。"},
+
+    {"id": "iiot-c4", "course_id": "industrial-iot", "course_name": "工业互联网与预测性维护", "dimension": "振动特征", "type": "choice", "difficulty": "easy", "question": "高斯正态分布信号的峭度（Kurtosis）理论值约为多少？", "options": ["0", "1", "3", "10"], "answer": 2},
+    {"id": "iiot-c5", "course_id": "industrial-iot", "course_name": "工业互联网与预测性维护", "dimension": "振动特征", "type": "choice", "difficulty": "medium", "question": "滚动轴承早期微点蚀冲击刚出现时，哪一项时域指标往往最先明显升高？", "options": ["均值", "峭度/峰值因子", "采样周期", "数据行数"], "answer": 1},
+    {"id": "iiot-c6", "course_id": "industrial-iot", "course_name": "工业互联网与预测性维护", "dimension": "振动特征", "type": "choice", "difficulty": "hard", "question": "对振动信号提取微弱轴承冲击故障频率（BPFO/BPFI）最常用的解调方法是？", "options": ["均值滤波", "带通滤波 + 希尔伯特变换包络解调", "直接删除高频", "仅做直流偏置"], "answer": 1},
+    {"id": "iiot-t2", "course_id": "industrial-iot", "course_name": "工业互联网与预测性维护", "dimension": "振动特征", "type": "truefalse", "difficulty": "hard", "question": "使用重叠滑窗切片后的振动数据可以直接用随机 train_test_split 划分训练集和测试集。", "answer": False},
+    {"id": "iiot-s2", "course_id": "industrial-iot", "course_name": "工业互联网与预测性维护", "dimension": "振动特征", "type": "shortanswer", "difficulty": "hard", "question": "说明为什么 FFT 分析前常需加汉宁窗，以及多工况设备应如何进行特征归一化。", "keywords": ["频谱泄漏", "汉宁窗", "负载", "转速", "分桶", "归一化"], "sample_answer": "非整周期截断会产生频谱泄漏，加汉宁窗可抑制旁瓣泄漏；多工况（不同转速/负载）下正常振动能量差异大，需按转速或负载分桶归一化避免升负荷误报。"},
+
+    {"id": "iiot-c7", "course_id": "industrial-iot", "course_name": "工业互联网与预测性维护", "dimension": "预测性维护", "type": "choice", "difficulty": "easy", "question": "当工厂故障标签极度稀缺时，通常优先采用哪种建模策略？", "options": ["放弃监测", "无监督异常检测（如孤立森林/自编码器）", "只用人工抄表", "随机森林多分类"], "answer": 1},
+    {"id": "iiot-c8", "course_id": "industrial-iot", "course_name": "工业互联网与预测性维护", "dimension": "预测性维护", "type": "choice", "difficulty": "medium", "question": "预测性维护中剩余使用寿命（RUL）预测通常更惧怕哪类误差？", "options": ["早报（低估 RUL）", "晚报（高估 RUL）", "单位换算", "小数点保留"], "answer": 1},
+    {"id": "iiot-c9", "course_id": "industrial-iot", "course_name": "工业互联网与预测性维护", "dimension": "预测性维护", "type": "choice", "difficulty": "hard", "question": "设备预警模型上线产线初期，最稳妥的灰度验证方式是什么？", "options": ["直接联动自动硬停机", "Shadow Mode 影子模式并行观察", "关闭所有传统报警", "删除历史数据"], "answer": 1},
+    {"id": "iiot-t3", "course_id": "industrial-iot", "course_name": "工业互联网与预测性维护", "dimension": "预测性维护", "type": "truefalse", "difficulty": "medium", "question": "预警（Warning）级别告警可联动 CMMS 创建排查工单，而紧急停机仍需人工复核与安全联锁。", "answer": True},
+    {"id": "iiot-s3", "course_id": "industrial-iot", "course_name": "工业互联网与预测性维护", "dimension": "预测性维护", "type": "shortanswer", "difficulty": "hard", "question": "简述预测性维护告警分级（黄/橙/红）与运维反馈回流闭环的设计要点。", "keywords": ["注意", "预警", "紧急", "CMMS", "工单", "影子模式", "漂移"], "sample_answer": "黄色注意纳入例行点检，橙色预警联动 CMMS 创建排查工单核查备件，红色紧急须工程师复核后人工降载停机；每次检修后回填真实故障模式并监控特征漂移（PSI/KS）。"},
+]
+
+
+async def seed_industrial_iot():
+    """幂等注入跨学科示例课程「工业互联网与设备预测性维护实训」及 15 道配套考题。"""
+    from pathlib import Path
+
+    kb_dir = Path(__file__).resolve().parents[2] / "knowledge_base" / "industrial_iot"
+    async with async_session() as session:
+        course = await session.scalar(select(Course).where(Course.id == "industrial-iot"))
+        if not course:
+            session.add(Course(
+                id="industrial-iot",
+                title="工业互联网与设备预测性维护实训",
+                description="跨学科工程实训课程：工业数据采集协议、振动分析与故障特征工程、预测性维护建模与运维闭环。",
+            ))
+            await session.flush()
+
+        lessons_meta = [
+            ("iiot-ch1", "工业数据采集与边缘协议", "chapter_1.md", "30分钟", "入门", "文档", 0),
+            ("iiot-ch2", "设备振动分析与故障特征工程", "chapter_2.md", "40分钟", "中级", "文档", 1),
+            ("iiot-ch3", "预测性维护建模与运维闭环", "chapter_3.md", "45分钟", "高级", "文档", 2),
+        ]
+        for lid, title, fname, duration, level, ltype, sort_order in lessons_meta:
+            existing_lesson = await session.scalar(select(CourseLesson).where(CourseLesson.id == lid))
+            if not existing_lesson:
+                fpath = kb_dir / "chapters" / fname
+                content = fpath.read_text(encoding="utf-8") if fpath.exists() else f"# {title}"
+                session.add(CourseLesson(
+                    id=lid,
+                    course_id="industrial-iot",
+                    title=title,
+                    description=f"《工业互联网与设备预测性维护实训》{title}",
+                    source="智学星球内置工程知识库",
+                    duration=duration,
+                    level=level,
+                    type=ltype,
+                    content=content,
+                    sort_order=sort_order,
+                ))
+
+        added_q = 0
+        for q in INDUSTRIAL_IOT_QUESTIONS:
+            exists = await session.scalar(select(ExamQuestion).where(ExamQuestion.id == q["id"]))
+            if not exists:
+                session.add(ExamQuestion(**q))
+                added_q += 1
+
+        await session.commit()
+    print(f"[OK] 工业互联网跨学科课程与考题种子已就绪 (新增考题: {added_q})")

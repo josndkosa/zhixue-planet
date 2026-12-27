@@ -31,6 +31,7 @@ class ResourceGenerateRequest(BaseModel):
     difficulty: Optional[str] = "medium"
     adapt_mode: Optional[str] = None  # P0-5：动态迭代模式 degrade/advance
     core_points: Optional[list[str]] = None
+    domain_id: Optional[str] = None  # Round 4：多领域知识库隔离路由
 
 
 async def _load_user_profile(user_id: int, db: AsyncSession) -> dict:
@@ -74,6 +75,7 @@ async def generate_resource(
         difficulty=request.difficulty or "medium",
         adapt_mode=request.adapt_mode,
         core_points=request.core_points,
+        domain_id=request.domain_id,
     )
 
     # 配置错误：明确返回 config_error（前端据此渲染友好提示），不保存空资源

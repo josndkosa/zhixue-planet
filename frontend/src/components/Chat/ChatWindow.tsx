@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { Send, Loader2, Bot, Sparkles, CheckCircle, Lightbulb } from 'lucide-react'
+import { Send, Loader2, Bot, Sparkles, CheckCircle, Lightbulb, Database } from 'lucide-react'
 import { useStore } from '../../store/useStore'
 import { chatAPI, learningAPI } from '../../services/api'
 import MessageBubble from './MessageBubble'
@@ -54,6 +54,21 @@ export default function ChatWindow() {
   const [hintAction, setHintAction] = useState<string | null>(null)
   const [hintLoading, setHintLoading] = useState(false)
 
+  // Round 4：多领域知识库切换器（拉取已发布领域并透传 context.domain_id）
+  const [domains, setDomains] = useState<Array<{ domain_id: string; course_name: string; total_chapters: number }>>([])
+  const [selectedDomain, setSelectedDomain] = useState<string>('')
+
+  useEffect(() => {
+    let active = true
+    learningAPI.getDomains()
+      .then((res) => {
+        if (!active) return
+        setDomains(Array.isArray(res.data?.items) ? res.data.items : [])
+      })
+      .catch(() => { /* 静默回退全部领域 */ })
+    return () => { active = false }
+  }, [])
+
   // 最近一条用户提问（hint 触发对象）
   const lastUserQuestion = [...messages].reverse().find((m) => m.role === 'user')?.content || ''
   const hintUnlocked = hintList.length > 0
@@ -68,6 +83,7 @@ export default function ChatWindow() {
       const res = await chatAPI.getHint(lastUserQuestion, {
         level: nextLevel,
         ...(typeof mastery === 'number' ? { mastery } : {}),
+        ...(selectedDomain ? { domain_id: selectedDomain } : {}),
       })
       const data = res.data || {}
       const newHints = Array.isArray(data.hints) ? data.hints : []
@@ -129,7 +145,11 @@ export default function ChatWindow() {
       let liveSteps: any[] = []
       let revoked = false
 
-      for await (const data of chatAPI.sendMessageStream(currentInput, currentSessionId ?? undefined)) {
+      for await (const data of chatAPI.sendMessageStream(
+        currentInput,
+        currentSessionId ?? undefined,
+        selectedDomain ? { domain_id: selectedDomain } : undefined
+      )) {
         if (data.type === 'session') {
           setCurrentSessionId(data.session_id)
         } else if (data.type === 'pipeline_step' && data.step) {
@@ -398,6 +418,35 @@ export default function ChatWindow() {
 
       {/* Input */}
       <div className="border-t border-[var(--color-border)] p-4" style={{ background: 'var(--color-bg-secondary)' }}>
+        <div className="max-w-3xl mx-auto mb-2 flex items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-1.5 text-xs" style={{ color: 'var(--color-text-secondary)' }}>
+            <Database size={13} style={{ color: 'var(--color-primary)' }} />
+            <span>当前学习领域：</span>
+            <select
+              value={selectedDomain}
+              onChange={(e) => setSelectedDomain(e.target.value)}
+              aria-label="当前学习领域"
+              className="rounded-lg px-2 py-1 text-xs border focus:outline-none"
+              style={{
+                background: 'var(--color-bg)',
+                borderColor: 'var(--color-border-light)',
+                color: 'var(--color-text)',
+              }}
+            >
+              <option value="">全部已发布领域</option>
+              {domains.map((d) => (
+                <option key={d.domain_id} value={d.domain_id}>
+                  {d.course_name}（{d.total_chapters}章）
+                </option>
+              ))}
+            </select>
+          </div>
+          {selectedDomain && (
+            <span className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+              检索与资源生成将仅基于所选领域
+            </span>
+          )}
+        </div>
         <div className="flex items-end gap-3 max-w-3xl mx-auto">
           <div className="flex-1 relative">
             <textarea

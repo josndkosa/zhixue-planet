@@ -19,6 +19,7 @@ import DashboardPage from './pages/Admin/DashboardPage'
 import UsersPage from './pages/Admin/UsersPage'
 import QuestionsPage from './pages/Admin/QuestionsPage'
 import CoursesPage from './pages/Admin/CoursesPage'
+import KnowledgeBasePage from './pages/Admin/KnowledgeBasePage'
 import ChatSessionsPage from './pages/Admin/ChatSessionsPage'
 import ProfilesPage from './pages/Admin/ProfilesPage'
 import ResourcesPage from './pages/Admin/ResourcesPage'
@@ -79,6 +80,7 @@ function AppContent() {
           <Route path="users" element={<UsersPage />} />
           <Route path="questions" element={<QuestionsPage />} />
           <Route path="courses" element={<CoursesPage />} />
+          <Route path="knowledge-base" element={<KnowledgeBasePage />} />
           <Route path="chat-sessions" element={<ChatSessionsPage />} />
           <Route path="profiles" element={<ProfilesPage />} />
           <Route path="resources" element={<ResourcesPage />} />

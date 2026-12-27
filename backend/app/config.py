@@ -20,6 +20,12 @@ LLM_FAST_MODEL = os.getenv("LLM_FAST_MODEL", "").strip()
 LLM_FAST_API_KEY = os.getenv("LLM_FAST_API_KEY", "").strip()
 LLM_FAST_BASE_URL = os.getenv("LLM_FAST_BASE_URL", "").strip()
 
+# Round 4：Embedding 混合检索配置（可选；留空自动无感回退纯 2-gram BM25 检索）
+EMBEDDING_API_KEY = os.getenv("EMBEDDING_API_KEY", "").strip()
+EMBEDDING_BASE_URL = os.getenv("EMBEDDING_BASE_URL", "").strip()
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "").strip()
+KB_RRF_K = int(os.getenv("KB_RRF_K", "60"))
+
 # 数据库配置
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./zhixue_planet.db")
 

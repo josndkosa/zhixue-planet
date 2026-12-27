@@ -606,3 +606,23 @@ async def adaptive_decide(
         "decisions": decisions,
         "summary": summarize(decisions),
     }
+
+
+@router.get("/domains")
+async def list_published_domains():
+    """学生端只读：返回已发布的知识库领域列表（严禁暴露 draft 或 _ 前缀目录）。"""
+    from app.services.knowledge_base import kb
+    domains = kb.list_domains(include_draft=False)
+    return {
+        "items": [
+            {
+                "domain_id": d["domain_id"],
+                "course_name": d["course_name"],
+                "description": d["description"],
+                "total_chapters": d["total_chapters"],
+                "chunk_count": d["chunk_count"],
+                "has_vectors": d["has_vectors"],
+            }
+            for d in domains
+        ]
+    }
