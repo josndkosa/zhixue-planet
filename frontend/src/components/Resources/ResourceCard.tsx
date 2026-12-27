@@ -4,11 +4,23 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneLight, oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
-import { FileText, GitBranch, BookOpen, Video, Code, Lightbulb, ListChecks, GraduationCap, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react'
+import { FileText, GitBranch, BookOpen, Video, Code, Lightbulb, ListChecks, GraduationCap, ChevronDown, ChevronUp, ExternalLink, CheckCircle2, XCircle, Loader2, Sparkles, ArrowDownCircle, ArrowUpCircle, RotateCcw } from 'lucide-react'
 import { getBadgeText, getReviewBadge, getDebateBadge, getDifficultyBadge, type BadgeInfo } from './badgeLogic'
 import { useStore } from '../../store/useStore'
+import { learningAPI, resourceAPI } from '../../services/api'
 
 mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'strict' })
+
+interface InteractiveQuestion {
+  id: string
+  type: 'choice' | 'truefalse'
+  question: string
+  options: string[]
+  answer: number | boolean
+  explanation?: string
+  difficulty_tier?: 'easy' | 'medium' | 'hard'
+  topic?: string
+}
 
 interface Resource {
   id?: string
@@ -19,6 +31,7 @@ interface Resource {
   // Batch 2.1：终审裁决 + 辩论记录（后端 chat.py 已附到 resource 对象）
   review?: { status?: string; reasons?: string[]; evidence?: any[] }
   debate?: { challenges?: { risk: string; quote: string; issue: string }[]; summary?: string }
+  revisions?: any[]
 }
 
 interface ResourceCardProps {
@@ -28,6 +41,8 @@ interface ResourceCardProps {
   // Batch 2.1：允许从外层（MessageBubble）透传，避免依赖 resource 内嵌字段
   review?: any
   debate?: any
+  domainId?: string
+  onQuizComplete?: (scorePct: number, adaptiveAction: 'degrade' | 'consolidate' | 'advance') => void
 }
 
 const resourceIcons: Record<string, any> = {
@@ -414,12 +429,309 @@ function DifficultyIndicator({ difficulty }: { difficulty: 'easy' | 'medium' | '
   )
 }
 
-export default function ResourceCard({ resource, compact = false, initialExpanded = false, review, debate }: ResourceCardProps) {
+function extractInteractiveQuestions(resource: Resource): InteractiveQuestion[] {
+  const metaQs = resource.metadata?.interactive_questions
+  if (Array.isArray(metaQs) && metaQs.length > 0) {
+    return metaQs.filter((q: any) => q && q.question && Array.isArray(q.options) && q.options.length >= 2)
+  }
+  if (resource.type !== 'quiz' && resource.type !== 'exercises') return []
+  // 兜底：从嵌入的 ```json 代码块提取
+  const jsonMatch = resource.content.match(/```json\s*\n([\s\S]*?)```/i)
+  if (jsonMatch) {
+    try {
+      const parsed = JSON.parse(jsonMatch[1].trim())
+      const arr = Array.isArray(parsed) ? parsed : parsed?.questions
+      if (Array.isArray(arr)) {
+        const cleaned = arr
+          .map((q: any, idx: number): InteractiveQuestion | null => {
+            if (!q?.question) return null
+            const opts = Array.isArray(q.options) ? q.options.map(String) : ['正确', '错误']
+            const isTf = String(q.type || '').toLowerCase().includes('true') || String(q.type || '').includes('判断')
+            return {
+              id: String(q.id || `q-${idx + 1}`),
+              type: isTf ? 'truefalse' : 'choice',
+              question: String(q.question),
+              options: isTf ? ['正确', '错误'] : opts,
+              answer: isTf ? Boolean(q.answer === true || String(q.answer).includes('对') || String(q.answer).includes('正确')) : Number(q.answer),
+              explanation: q.explanation ? String(q.explanation) : '',
+              difficulty_tier: q.difficulty_tier || 'medium',
+              topic: q.topic ? String(q.topic) : resource.title,
+            }
+          })
+          .filter((x): x is InteractiveQuestion => x !== null && !Number.isNaN(x.answer))
+        if (cleaned.length > 0) return cleaned
+      }
+    } catch { /* fallback to empty */ }
+  }
+  return []
+}
+
+function InteractiveQuizPanel({
+  resource,
+  questions,
+  domainId,
+  onQuizComplete,
+}: {
+  resource: Resource
+  questions: InteractiveQuestion[]
+  domainId?: string
+  onQuizComplete?: (scorePct: number, adaptiveAction: 'degrade' | 'consolidate' | 'advance') => void
+}) {
+  const userId = useStore((s) => s.userId)
+  const [answers, setAnswers] = useState<Record<string, number | boolean>>({})
+  const [submitted, setSubmitted] = useState(false)
+  const [reported, setReported] = useState(false)
+  const [startTs] = useState(() => Date.now())
+  const [followupLoading, setFollowupLoading] = useState(false)
+  const [followupRes, setFollowupRes] = useState<Resource | null>(null)
+  const [followupErr, setFollowupErr] = useState('')
+
+  const answeredCount = Object.keys(answers).length
+  const isCorrect = (q: InteractiveQuestion) => answers[q.id] === q.answer
+  const correctCount = submitted ? questions.filter(isCorrect).length : 0
+  const scorePct = submitted && questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0
+  const adaptiveAction: 'degrade' | 'consolidate' | 'advance' =
+    scorePct < 60 ? 'degrade' : scorePct >= 85 ? 'advance' : 'consolidate'
+
+  const handleSubmit = async () => {
+    if (answeredCount === 0) return
+    setSubmitted(true)
+    const finalCorrect = questions.filter((q) => answers[q.id] === q.answer).length
+    const finalPct = Math.round((finalCorrect / questions.length) * 100)
+    const action: 'degrade' | 'consolidate' | 'advance' =
+      finalPct < 60 ? 'degrade' : finalPct >= 85 ? 'advance' : 'consolidate'
+    onQuizComplete?.(finalPct, action)
+
+    // 自动上报微测验记录回流掌握度
+    const durationSec = Math.max(5, Math.round((Date.now() - startTs) / 1000))
+    try {
+      await learningAPI.recordExam({
+        action: 'exam_completed',
+        resource_type: resource.type,
+        resource_id: String(resource.id || resource.title).slice(0, 64),
+        duration: durationSec,
+        details: {
+          mode: 'interactive_card_quiz',
+          topic: resource.metadata?.topic || resource.title,
+          score_pct: finalPct,
+          correct_count: finalCorrect,
+          total_count: questions.length,
+          adaptive_action: action,
+        },
+      })
+      setReported(true)
+    } catch { /* 静默 */ }
+  }
+
+  const handleTriggerAdaptive = async (mode: 'degrade' | 'advance') => {
+    if (!userId || followupLoading) return
+    setFollowupLoading(true)
+    setFollowupErr('')
+    try {
+      const topic = String(resource.metadata?.topic || resource.title || '当前知识点')
+      const res = await resourceAPI.generateResource(
+        userId,
+        mode === 'degrade' ? 'document' : 'lab_guide',
+        mode === 'degrade' ? `${topic}（通俗降维重讲）` : `${topic}（进阶工程挑战）`,
+        {
+          difficulty: mode === 'degrade' ? 'easy' : 'hard',
+          adapt_mode: mode,
+          ...(domainId || resource.metadata?.domain_id ? { domain_id: domainId || resource.metadata?.domain_id } : {}),
+        },
+      )
+      const data = res.data || {}
+      if (data.status === 'config_error' || !data.content) {
+        setFollowupErr(data.message || '生成失败，请检查模型配置')
+        return
+      }
+      setFollowupRes({
+        id: data.id ? String(data.id) : undefined,
+        type: data.resource_type || (mode === 'degrade' ? 'document' : 'lab_guide'),
+        title: data.title || topic,
+        content: data.content,
+        metadata: data.metadata,
+        review: data.review,
+        debate: data.debate,
+        revisions: data.revisions,
+      })
+    } catch (e: any) {
+      setFollowupErr(e?.response?.data?.detail || '自适应资源生成失败，请稍后重试')
+    } finally {
+      setFollowupLoading(false)
+    }
+  }
+
+  const tierLabel = (tier?: string) =>
+    tier === 'easy' ? { text: '初级', cls: 'status-ok' } : tier === 'hard' ? { text: '高级', cls: 'status-danger' } : { text: '中级', cls: 'status-warn' }
+
+  return (
+    <div className="space-y-3">
+      {questions.map((q, idx) => {
+        const picked = answers[q.id]
+        const right = submitted && picked === q.answer
+        const wrong = submitted && picked !== undefined && picked !== q.answer
+        const tier = tierLabel(q.difficulty_tier)
+        return (
+          <div
+            key={q.id}
+            className="rounded-xl p-3.5 border transition-colors"
+            style={{
+              background: 'var(--color-bg)',
+              borderColor: submitted ? (right ? 'var(--color-success)' : wrong ? 'var(--color-danger)' : 'var(--color-border)') : 'var(--color-border)',
+            }}
+          >
+            <div className="flex items-start justify-between gap-2 mb-2.5">
+              <p className="text-sm font-medium leading-relaxed" style={{ color: 'var(--color-text)' }}>
+                {idx + 1}. {q.question}
+              </p>
+              <span className={`text-[11px] px-2 py-0.5 rounded-full shrink-0 ${tier.cls}`}>{tier.text}</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {q.options.map((opt, optIdx) => {
+                const optionValue = q.type === 'truefalse' ? (optIdx === 0) : optIdx
+                const isSelected = picked === optionValue
+                const isRightOpt = submitted && optionValue === q.answer
+                const isWrongPick = submitted && isSelected && optionValue !== q.answer
+                let bg = 'var(--color-bg-secondary)'
+                let border = 'var(--color-border-light)'
+                let color = 'var(--color-text-secondary)'
+                if (isRightOpt) {
+                  bg = 'var(--color-tint-mint)'; border = 'var(--color-success)'; color = 'var(--color-success)'
+                } else if (isWrongPick) {
+                  bg = 'var(--color-tint-rose)'; border = 'var(--color-danger)'; color = 'var(--color-danger)'
+                } else if (isSelected) {
+                  bg = 'var(--color-tint-lavender)'; border = 'var(--color-primary)'; color = 'var(--color-primary)'
+                }
+                return (
+                  <button
+                    key={optIdx}
+                    type="button"
+                    disabled={submitted}
+                    onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: optionValue }))}
+                    className="text-left text-xs sm:text-sm px-3 py-2 rounded-lg border transition-all flex items-center gap-2 disabled:cursor-default"
+                    style={{ background: bg, borderColor: border, color }}
+                  >
+                    <span className="font-semibold shrink-0">
+                      {q.type === 'truefalse' ? (optIdx === 0 ? '√' : '×') : String.fromCharCode(65 + optIdx)}.
+                    </span>
+                    <span className="flex-1">{opt}</span>
+                    {isRightOpt && <CheckCircle2 size={14} className="shrink-0" />}
+                    {isWrongPick && <XCircle size={14} className="shrink-0" />}
+                  </button>
+                )
+              })}
+            </div>
+            {submitted && (q.explanation || wrong || picked === undefined) && (
+              <div className="mt-2.5 text-xs px-3 py-2 rounded-lg leading-relaxed" style={{ background: 'var(--color-bg-secondary)', color: 'var(--color-text-secondary)' }}>
+                <span className="font-semibold" style={{ color: right ? 'var(--color-success)' : 'var(--color-danger)' }}>
+                  {right ? '回答正确！' : '参考解析：'}
+                </span>
+                {q.explanation || `正确答案为：${q.type === 'truefalse' ? (q.answer ? '正确' : '错误') : String.fromCharCode(65 + Number(q.answer))}`}
+              </div>
+            )}
+          </div>
+        )
+      })}
+
+      {/* 操作与判分反馈栏 */}
+      {!submitted ? (
+        <div className="flex items-center justify-between gap-3 pt-1">
+          <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+            已作答 {answeredCount} / {questions.length} 题
+          </span>
+          <button
+            type="button"
+            disabled={answeredCount === 0}
+            onClick={handleSubmit}
+            className="btn-primary px-4 py-2 text-xs rounded-lg disabled:opacity-40"
+          >
+            提交判分并更新掌握度
+          </button>
+        </div>
+      ) : (
+        <div
+          className="rounded-xl p-4 border space-y-3"
+          style={{
+            background: adaptiveAction === 'degrade' ? 'var(--color-tint-peach)' : adaptiveAction === 'advance' ? 'var(--color-tint-mint)' : 'var(--color-tint-lavender)',
+            borderColor: 'var(--color-border)',
+          }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-sm font-semibold" style={{ color: 'var(--color-text)' }}>
+              本次微测得分：{correctCount} / {questions.length}（{scorePct}%）
+              {reported && (
+                <span className="ml-2 text-[11px] font-normal px-2 py-0.5 rounded-full" style={{ background: 'var(--color-bg)', color: 'var(--color-success)' }}>
+                  已回流更新掌握度
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => { setAnswers({}); setSubmitted(false); setFollowupRes(null); setFollowupErr('') }}
+              className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg border"
+              style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-secondary)', background: 'var(--color-bg)' }}
+            >
+              <RotateCcw size={12} /> 重做
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {adaptiveAction === 'degrade' && (
+              <button
+                type="button"
+                disabled={followupLoading}
+                onClick={() => handleTriggerAdaptive('degrade')}
+                className="inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-lg text-white disabled:opacity-50"
+                style={{ background: 'var(--color-warning)' }}
+              >
+                {followupLoading ? <Loader2 size={14} className="animate-spin" /> : <ArrowDownCircle size={14} />}
+                掌握度偏低：一键生成降维通俗重讲
+              </button>
+            )}
+            {adaptiveAction === 'advance' && (
+              <button
+                type="button"
+                disabled={followupLoading}
+                onClick={() => handleTriggerAdaptive('advance')}
+                className="inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-lg text-white disabled:opacity-50"
+                style={{ background: 'var(--color-success)' }}
+              >
+                {followupLoading ? <Loader2 size={14} className="animate-spin" /> : <ArrowUpCircle size={14} />}
+                掌握扎实：一键生成进阶工程挑战
+              </button>
+            )}
+            {adaptiveAction === 'consolidate' && (
+              <span className="inline-flex items-center gap-1.5 text-xs" style={{ color: 'var(--color-text-secondary)' }}>
+                <Sparkles size={13} style={{ color: 'var(--color-primary)' }} />
+                基础已掌握，可复盘解析后挑战更高难度题目。
+              </span>
+            )}
+          </div>
+          {followupErr && <p className="text-xs" style={{ color: 'var(--color-danger)' }}>{followupErr}</p>}
+        </div>
+      )}
+
+      {followupRes && (
+        <div className="pt-2">
+          <p className="text-xs font-medium mb-2" style={{ color: 'var(--color-primary)' }}>
+            已为你动态生成自适应配套资源（已通过受控网关与辩论终审）：
+          </p>
+          <ResourceCard resource={followupRes} initialExpanded domainId={domainId} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default function ResourceCard({ resource, compact = false, initialExpanded = false, review, debate, domainId, onQuizComplete }: ResourceCardProps) {
   const darkMode = useStore((s) => s.darkMode)
   const [expanded, setExpanded] = useState(initialExpanded)
   // 2026-08-22：质疑详情改为徽章点击后展开的可折叠面板，与 ResourceCard 整体 expanded 解耦
   // 用户折叠 ResourceCard 再展开后，质疑面板状态保留
   const [showChallenges, setShowChallenges] = useState(false)
+  const interactiveQuestions = extractInteractiveQuestions(resource)
+  const hasInteractiveQuiz = interactiveQuestions.length > 0
+  const [viewMode, setViewMode] = useState<'interactive' | 'raw'>(hasInteractiveQuiz ? 'interactive' : 'raw')
   const Icon = resourceIcons[resource.type] || FileText
   const { color, tint } = resourceColors[resource.type] || resourceColors.document
   // Batch 2.1：顶层 prop 优先，回落 resource 内嵌字段；低风险类型 debate 为 undefined → 无徽章
@@ -509,8 +821,45 @@ export default function ResourceCard({ resource, compact = false, initialExpande
             </div>
           )}
           {showChallenges && challengeCount > 0 && <ChallengeDetails challenges={debateData.challenges} />}
+          {hasInteractiveQuiz && (
+            <div className="flex items-center gap-2 mt-3">
+              <button
+                type="button"
+                onClick={() => setViewMode('interactive')}
+                className="text-xs px-3 py-1 rounded-full font-medium transition-colors"
+                style={{
+                  background: viewMode === 'interactive' ? 'var(--color-primary)' : 'var(--color-bg)',
+                  color: viewMode === 'interactive' ? '#fff' : 'var(--color-text-secondary)',
+                  border: '1px solid var(--color-border)',
+                }}
+              >
+                互动答题模式（{interactiveQuestions.length} 题）
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('raw')}
+                className="text-xs px-3 py-1 rounded-full font-medium transition-colors"
+                style={{
+                  background: viewMode === 'raw' ? 'var(--color-primary)' : 'var(--color-bg)',
+                  color: viewMode === 'raw' ? '#fff' : 'var(--color-text-secondary)',
+                  border: '1px solid var(--color-border)',
+                }}
+              >
+                查看完整原文
+              </button>
+            </div>
+          )}
           <div className="mt-4">
-            {renderContent(resource, darkMode)}
+            {hasInteractiveQuiz && viewMode === 'interactive' ? (
+              <InteractiveQuizPanel
+                resource={resource}
+                questions={interactiveQuestions}
+                domainId={domainId}
+                onQuizComplete={onQuizComplete}
+              />
+            ) : (
+              renderContent(resource, darkMode)
+            )}
           </div>
           <div className="mt-4 flex items-center gap-2">
             <button className="btn-ghost text-xs" onClick={() => openInNewWindow(resource)}>

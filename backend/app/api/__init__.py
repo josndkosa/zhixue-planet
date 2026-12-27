@@ -3,6 +3,7 @@ from fastapi import APIRouter
 
 from app.api.auth import router as auth_router
 from app.api.chat import router as chat_router
+from app.api.arena import router as arena_router
 from app.api.profile import router as profile_router
 from app.api.resources import router as resources_router
 from app.api.learning import router as learning_router
@@ -13,6 +14,7 @@ api_router = APIRouter(prefix="/api")
 
 api_router.include_router(auth_router, prefix="/auth", tags=["认证"])
 api_router.include_router(chat_router, prefix="/chat", tags=["对话"])
+api_router.include_router(arena_router, prefix="/chat", tags=["双画像对比实验室"])
 api_router.include_router(profile_router, prefix="/profile", tags=["画像"])
 api_router.include_router(resources_router, prefix="/resources", tags=["资源"])
 api_router.include_router(learning_router, prefix="/learning", tags=["学习"])

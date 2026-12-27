@@ -111,6 +111,9 @@ export const profileAPI = {
   getDimensions: (userId: number) =>
     api.get(`/profile/${userId}/dimensions`),
 
+  calibrate: (dimensions: Record<string, string>, summary?: string) =>
+    api.put('/profile/calibrate', { dimensions, ...(summary !== undefined ? { summary } : {}) }),
+
   uploadAvatar: (file: File) => {
     const form = new FormData()
     form.append('file', file)
@@ -352,6 +355,72 @@ export const adminAPI = {
     api.post(`/admin/kb/domains/${encodeURIComponent(domainId)}/reindex`),
   searchTestKB: (data: { query: string; domain_id?: string; top_k?: number }) =>
     api.post('/admin/kb/search-test', data),
+}
+
+export const arenaAPI = {
+  getGallery: () =>
+    api.get('/chat/arena-gallery'),
+
+  compareStream: async function*(payload: {
+    topic: string
+    domain_id?: string
+    resource_type: string
+    left_profile: {
+      label: string
+      summary: string
+      dimensions: Record<string, string>
+      difficulty?: string
+      adapt_mode?: string | null
+    }
+    right_profile: {
+      label: string
+      summary: string
+      dimensions: Record<string, string>
+      difficulty?: string
+      adapt_mode?: string | null
+    }
+  }) {
+    const token = localStorage.getItem('token')
+    const response = await fetch('/api/chat/arena-compare', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(payload),
+    })
+
+    if (!response.ok) {
+      let detail = `HTTP ${response.status}`
+      try {
+        const err = await response.json()
+        if (err?.detail) detail = String(err.detail)
+      } catch { /* ignore */ }
+      throw new Error(detail)
+    }
+    if (!response.body) throw new Error('No response body')
+
+    const reader = response.body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ''
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      const lines = buffer.split('\n')
+      buffer = lines.pop() || ''
+      for (const line of lines) {
+        const trimmed = line.trim()
+        if (trimmed.startsWith('data: ')) {
+          const data = trimmed.slice(6)
+          if (data === '[DONE]') return
+          try {
+            yield JSON.parse(data)
+          } catch { /* ignore */ }
+        }
+      }
+    }
+  },
 }
 
 export default api

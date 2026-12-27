@@ -68,6 +68,50 @@ export default function ProfilePage() {
 
   // 画像维度
   const [profileDimensions, setProfileDimensions] = useState<Array<{ dimension_type: string; value: string; confidence: number; evidence?: string }>>([])
+  const [calibrateOpen, setCalibrateOpen] = useState(false)
+  const [calibrateSaving, setCalibrateSaving] = useState(false)
+  const [calibrateMsg, setCalibrateMsg] = useState('')
+  const [calibrateForm, setCalibrateForm] = useState({
+    knowledge_level: '',
+    learning_preference: '',
+    learning_pace: '',
+    interest_areas: '',
+  })
+
+  const openCalibrateModal = () => {
+    const pick = (k: string) => profileDimensions.find((d) => d.dimension_type === k)?.value || ''
+    setCalibrateForm({
+      knowledge_level: pick('knowledge_level'),
+      learning_preference: pick('learning_preference'),
+      learning_pace: pick('learning_pace'),
+      interest_areas: pick('interest_areas'),
+    })
+    setCalibrateMsg('')
+    setCalibrateOpen(true)
+  }
+
+  const handleSaveCalibrate = async () => {
+    setCalibrateSaving(true)
+    setCalibrateMsg('')
+    try {
+      const res = await profileAPI.calibrate(calibrateForm)
+      if (res.data?.dimensions) setProfileDimensions(res.data.dimensions)
+      setCalibrateOpen(false)
+    } catch (e: any) {
+      setCalibrateMsg(e?.response?.data?.detail || '保存失败，请至少填写一项')
+    } finally {
+      setCalibrateSaving(false)
+    }
+  }
+
+  const evidenceLabel = (ev?: string) => {
+    if (!ev) return '系统推断'
+    if (ev.includes('手动校准')) return '用户手动校准'
+    if (ev.includes('entrance-test') || ev.includes('入学')) return '来自入学摸底'
+    if (ev.includes('exam') || ev.includes('考试')) return '考试回流'
+    if (ev.includes('对话') || ev.includes('chat')) return '对话抽取'
+    return ev
+  }
 
   // 设置状态（localStorage 持久化）
   const [notifications, setNotifications] = useState(() => localStorage.getItem('notif_push') !== 'false')
@@ -427,17 +471,29 @@ export default function ProfilePage() {
 
           {/* 学习画像雷达图 */}
           <div className="card p-6">
-            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
-              <Brain size={18} style={{ color: 'var(--color-chart-1)' }} />
-              学习画像
-            </h3>
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <h3 className="text-lg font-semibold flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
+                <Brain size={18} style={{ color: 'var(--color-chart-1)' }} />
+                学习画像
+              </h3>
+              <button
+                type="button"
+                onClick={openCalibrateModal}
+                className="text-xs px-3 py-1.5 rounded-lg font-medium border transition-colors"
+                style={{ borderColor: 'var(--color-primary)', color: 'var(--color-primary)', background: 'var(--color-tint-lavender)' }}
+              >
+                手动校准画像
+              </button>
+            </div>
             {profileDimensions.length > 0 ? (() => {
               const radarData = Object.entries(profileDimensionLabels).map(([key, label]) => {
                 const dim = profileDimensions.find(d => d.dimension_type === key)
                 return {
+                  key,
                   dimension: label,
                   score: dim ? Math.round(dim.confidence * 100) : 0,
                   value: dim?.value || '未评估',
+                  evidence: evidenceLabel(dim?.evidence),
                   fullMark: 100,
                 }
               })
@@ -466,14 +522,22 @@ export default function ProfilePage() {
                       </RadarChart>
                     </ResponsiveContainer>
                   </div>
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     {radarData.map(item => (
-                      <div key={item.dimension} className="flex items-center gap-3">
-                        <span className="text-xs w-16 shrink-0" style={{ color: 'var(--color-text-secondary)' }}>{item.dimension}</span>
-                        <div className="flex-1 h-1.5 rounded-full" style={{ background: 'var(--color-border)' }}>
-                          <div className="h-full rounded-full transition-all duration-500" style={{ width: `${item.score}%`, background: 'var(--color-primary)' }} />
+                      <div key={item.dimension} className="space-y-1">
+                        <div className="flex items-center gap-3">
+                          <span className="text-xs w-16 shrink-0" style={{ color: 'var(--color-text-secondary)' }}>{item.dimension}</span>
+                          <div className="flex-1 h-1.5 rounded-full" style={{ background: 'var(--color-border)' }}>
+                            <div className="h-full rounded-full transition-all duration-500" style={{ width: `${item.score}%`, background: 'var(--color-primary)' }} />
+                          </div>
+                          <span className="text-xs font-medium w-10 text-right" style={{ color: 'var(--color-text-muted)' }}>{item.score}%</span>
                         </div>
-                        <span className="text-xs truncate max-w-[120px]" style={{ color: 'var(--color-text-muted)' }} title={item.value}>{item.value}</span>
+                        <div className="flex items-center justify-between pl-[76px] text-[11px] gap-2">
+                          <span className="truncate" style={{ color: 'var(--color-text)' }} title={item.value}>{item.value}</span>
+                          <span className="px-1.5 py-0.5 rounded-full shrink-0" style={{ background: item.evidence === '用户手动校准' ? 'var(--color-tint-mint)' : 'var(--color-bg-secondary)', color: item.evidence === '用户手动校准' ? 'var(--color-success)' : 'var(--color-text-muted)' }}>
+                            {item.evidence}
+                          </span>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -783,6 +847,79 @@ export default function ProfilePage() {
                 <p className="text-sm leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>{item.a}</p>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* 手动校准画像弹窗 */}
+      {calibrateOpen && (
+        <div className="fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4" onClick={() => setCalibrateOpen(false)}>
+          <div
+            className="w-full max-w-lg rounded-2xl p-6 border space-y-4"
+            style={{ background: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-semibold" style={{ color: 'var(--color-text)' }}>
+                手动校准学习画像
+              </h3>
+              <button type="button" onClick={() => setCalibrateOpen(false)} style={{ color: 'var(--color-text-muted)' }}>
+                <X size={18} />
+              </button>
+            </div>
+            <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
+              保存后将记录来源为「用户手动校准」（置信度 100%），并立即影响后续所有智能体的讲义难度、案例深度与出题风格。
+            </p>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>知识水平</label>
+                <input
+                  value={calibrateForm.knowledge_level}
+                  onChange={(e) => setCalibrateForm({ ...calibrateForm, knowledge_level: e.target.value })}
+                  placeholder="例如：零基础入门 / 中级偏高 / 工程进阶"
+                  className="input w-full text-sm"
+                  style={{ background: 'var(--color-bg-secondary)', color: 'var(--color-text)' }}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>学习偏好</label>
+                <input
+                  value={calibrateForm.learning_preference}
+                  onChange={(e) => setCalibrateForm({ ...calibrateForm, learning_preference: e.target.value })}
+                  placeholder="例如：生活类比 + 分步图解 / 代码实操 + 底层推导"
+                  className="input w-full text-sm"
+                  style={{ background: 'var(--color-bg-secondary)', color: 'var(--color-text)' }}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>学习节奏</label>
+                <input
+                  value={calibrateForm.learning_pace}
+                  onChange={(e) => setCalibrateForm({ ...calibrateForm, learning_pace: e.target.value })}
+                  placeholder="例如：慢速循序 / 适中 / 快速突破"
+                  className="input w-full text-sm"
+                  style={{ background: 'var(--color-bg-secondary)', color: 'var(--color-text)' }}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>兴趣方向</label>
+                <input
+                  value={calibrateForm.interest_areas}
+                  onChange={(e) => setCalibrateForm({ ...calibrateForm, interest_areas: e.target.value })}
+                  placeholder="例如：RAG 工程、工业预测性维护、强化学习"
+                  className="input w-full text-sm"
+                  style={{ background: 'var(--color-bg-secondary)', color: 'var(--color-text)' }}
+                />
+              </div>
+            </div>
+            {calibrateMsg && <p className="text-xs" style={{ color: 'var(--color-danger)' }}>{calibrateMsg}</p>}
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setCalibrateOpen(false)} className="btn-ghost text-xs px-4 py-2">取消</button>
+              <button type="button" onClick={handleSaveCalibrate} disabled={calibrateSaving} className="btn-primary text-xs px-5 py-2 flex items-center gap-1.5">
+                {calibrateSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+                保存校准
+              </button>
+            </div>
           </div>
         </div>
       )}

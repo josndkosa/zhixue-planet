@@ -29,6 +29,92 @@ class ProfileUpdateRequest(BaseModel):
     evidence: Optional[str] = None
 
 
+class ProfileCalibrateRequest(BaseModel):
+    dimensions: dict[str, str] = Field(default_factory=dict)
+    summary: Optional[str] = None
+
+
+ALLOWED_CALIBRATE_DIMENSIONS = {
+    "knowledge_level",
+    "cognitive_style",
+    "learning_preference",
+    "error_patterns",
+    "learning_pace",
+    "interest_areas",
+    "strength_weakness",
+    "motivation_type",
+}
+
+
+@router.put("/calibrate")
+async def calibrate_profile(
+    request: ProfileCalibrateRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """用户手动校准学习画像维度（记录 evidence='用户手动校准'，立即作用于后续生成）。"""
+    uid = current_user.id
+    valid_updates = {
+        k: str(v).strip()
+        for k, v in (request.dimensions or {}).items()
+        if k in ALLOWED_CALIBRATE_DIMENSIONS and str(v).strip()
+    }
+    if not valid_updates and not (request.summary or "").strip():
+        raise HTTPException(status_code=400, detail="请至少提供一个有效的画像校准维度")
+
+    result = await db.execute(select(StudentProfile).where(StudentProfile.user_id == uid))
+    profile = result.scalar_one_or_none()
+    if not profile:
+        profile = StudentProfile(user_id=uid, summary=(request.summary or "").strip())
+        db.add(profile)
+        await db.flush()
+        await db.refresh(profile)
+    elif (request.summary or "").strip():
+        profile.summary = request.summary.strip()
+
+    for dim_type, val in valid_updates.items():
+        dim_res = await db.execute(
+            select(ProfileDimension).where(
+                ProfileDimension.profile_id == profile.id,
+                ProfileDimension.dimension_type == dim_type,
+            )
+        )
+        dim = dim_res.scalar_one_or_none()
+        if dim:
+            dim.value = val
+            dim.confidence = 1.0
+            dim.evidence = "用户手动校准"
+        else:
+            db.add(ProfileDimension(
+                profile_id=profile.id,
+                dimension_type=dim_type,
+                value=val,
+                confidence=1.0,
+                evidence="用户手动校准",
+            ))
+
+    await db.flush()
+    all_dims_res = await db.execute(
+        select(ProfileDimension).where(ProfileDimension.profile_id == profile.id)
+    )
+    all_dims = [
+        {
+            "dimension_type": d.dimension_type,
+            "value": d.value,
+            "confidence": d.confidence,
+            "evidence": d.evidence,
+        }
+        for d in all_dims_res.scalars().all()
+    ]
+    return {
+        "status": "calibrated",
+        "user_id": uid,
+        "updated_dimensions": list(valid_updates.keys()),
+        "summary": profile.summary,
+        "dimensions": all_dims,
+    }
+
+
 @router.get("/{user_id}")
 async def get_profile(
     user_id: int,

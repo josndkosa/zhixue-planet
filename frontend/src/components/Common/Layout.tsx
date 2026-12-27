@@ -13,6 +13,8 @@ import {
   BarChart3,
   FileText,
   LogOut,
+  FolderKanban,
+  SplitSquareHorizontal,
 } from 'lucide-react'
 import { useStore } from '../../store/useStore'
 
@@ -25,6 +27,8 @@ const navItems = [
   { path: '/chat',      label: '对话学习',   icon: MessageSquare },
   { path: '/learning',  label: '学习中心',   icon: BookOpen },
   { path: '/plan',      label: '学习规划',   icon: Map },
+  { path: '/resources', label: '资源中心',   icon: FolderKanban },
+  { path: '/arena',     label: '双画像实验室', icon: SplitSquareHorizontal },
   { path: '/exam',      label: '考试中心',   icon: ClipboardCheck },
   { path: '/report',    label: '学情报告',   icon: FileText },
   { path: '/profile',   label: '个人中心',   icon: User },

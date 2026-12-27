@@ -1,7 +1,10 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Map, Plus, ChevronDown, ChevronRight, Check, Clock, Target, BookOpen, Trash2 } from 'lucide-react'
-import { learningAPI } from '../services/api'
+import { Map, Plus, ChevronDown, ChevronRight, Check, Clock, Target, BookOpen, Trash2, Sparkles, Loader2, ExternalLink } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { learningAPI, resourceAPI } from '../services/api'
 import { useStore } from '../store/useStore'
+import ResourceCard from '../components/Resources/ResourceCard'
+import AgentPipeline from '../components/Chat/AgentPipeline'
 
 interface PathStep {
   id: string
@@ -41,23 +44,58 @@ export default function PlanPage() {
   const [generating, setGenerating] = useState(false)
 
   const [expandedPath, setExpandedPath] = useState<number | null>(null)
+  const [userResources, setUserResources] = useState<any[]>([])
+  const [stepGenKey, setStepGenKey] = useState<string>('')
+  const [stepGenModal, setStepGenModal] = useState<any | null>(null)
 
   const loadData = useCallback(async () => {
     if (!userId) return
     setLoading(true)
     try {
-      const [pathRes, reportRes] = await Promise.all([
+      const [pathRes, reportRes, resListRes] = await Promise.all([
         learningAPI.getPath(userId),
         learningAPI.getReport(userId),
+        resourceAPI.getResources(userId).catch(() => ({ data: { resources: [] } })),
       ])
       setPaths(pathRes.data.paths || [])
       setReport(reportRes.data.report || null)
+      setUserResources(resListRes.data?.resources || [])
     } catch {
       setError('加载学习规划失败，请刷新重试')
     } finally {
       setLoading(false)
     }
   }, [userId])
+
+  const handleGenerateStepResource = async (step: PathStep, rType: 'document' | 'lab_guide' | 'quiz') => {
+    if (!userId || stepGenKey) return
+    const key = `${step.id}:${rType}`
+    setStepGenKey(key)
+    setError('')
+    try {
+      const res = await resourceAPI.generateResource(userId, rType, step.title, {
+        chapter: step.title,
+      })
+      const data = res.data || {}
+      if (data.status === 'config_error' || !data.content) {
+        setError(data.message || '资源生成失败，请检查模型配置')
+        return
+      }
+      setStepGenModal(data)
+      setUserResources((prev) => [{
+        id: data.id,
+        resource_type: data.resource_type,
+        title: data.title,
+        content: data.content,
+        chapter: step.title,
+        extra_data: data.extra_data || { review: data.review, debate: data.debate, revisions: data.revisions, pipeline: data.pipeline },
+      }, ...prev])
+    } catch (e: any) {
+      setError(e?.response?.data?.detail || '生成本节资源失败，请稍后重试')
+    } finally {
+      setStepGenKey('')
+    }
+  }
 
   useEffect(() => { loadData() }, [loadData])
 
@@ -343,73 +381,153 @@ export default function PlanPage() {
                     {path.steps.map((step, idx) => {
                       const prevDone = idx === 0 || path.steps[idx - 1].completed
                       const canClick = step.completed || prevDone
+                      const linkedRes = userResources.filter((r) =>
+                        (r.chapter && r.chapter.includes(step.title)) || (r.title && r.title.includes(step.title))
+                      ).slice(0, 2)
                       return (
-                      <button
+                      <div
                         key={step.id}
-                        onClick={() => canClick && handleToggleStep(path.id, step.id, step.completed)}
-                        disabled={!canClick}
-                        className="w-full flex items-start gap-3 p-3 rounded-lg text-left transition-colors disabled:cursor-not-allowed"
+                        className="p-3 rounded-lg transition-colors space-y-2"
                         style={{
                           background: step.completed ? 'var(--color-tint-mint)' : 'transparent',
                           border: '1px solid var(--color-border)',
-                          opacity: canClick ? 1 : 0.4,
+                          opacity: canClick ? 1 : 0.6,
                         }}
                       >
-                        <div
-                          className="w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5"
-                          style={{
-                            background: step.completed ? 'var(--color-success)' : 'transparent',
-                            border: step.completed
-                              ? 'none'
-                              : '1.5px solid var(--color-border)',
-                          }}
-                        >
-                          {step.completed && <Check size={12} color="#fff" />}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
-                              {idx + 1}.
-                            </span>
-                            <span
-                              className="text-sm font-medium"
-                              style={{
-                                color: 'var(--color-text)',
-                                textDecoration: step.completed ? 'line-through' : 'none',
-                                opacity: step.completed ? 0.6 : 1,
-                              }}
-                            >
-                              {step.title}
-                            </span>
+                        <div className="flex items-start gap-3">
+                          <button
+                            type="button"
+                            onClick={() => canClick && handleToggleStep(path.id, step.id, step.completed)}
+                            disabled={!canClick}
+                            className="w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 disabled:cursor-not-allowed"
+                            style={{
+                              background: step.completed ? 'var(--color-success)' : 'transparent',
+                              border: step.completed ? 'none' : '1.5px solid var(--color-border)',
+                            }}
+                            aria-label={step.completed ? '取消完成' : '标记完成'}
+                          >
+                            {step.completed && <Check size={12} color="#fff" />}
+                          </button>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
+                                {idx + 1}.
+                              </span>
+                              <span
+                                className="text-sm font-medium"
+                                style={{
+                                  color: 'var(--color-text)',
+                                  textDecoration: step.completed ? 'line-through' : 'none',
+                                  opacity: step.completed ? 0.6 : 1,
+                                }}
+                              >
+                                {step.title}
+                              </span>
+                            </div>
+                            {step.description && (
+                              <p
+                                className="text-xs mt-1"
+                                style={{
+                                  color: 'var(--color-text-muted)',
+                                  opacity: step.completed ? 0.5 : 1,
+                                }}
+                              >
+                                {step.description}
+                              </p>
+                            )}
                           </div>
-                          {step.description && (
-                            <p
-                              className="text-xs mt-1"
-                              style={{
-                                color: 'var(--color-text-muted)',
-                                opacity: step.completed ? 0.5 : 1,
-                              }}
+                          {step.estimatedTime && (
+                            <span
+                              className="text-xs flex items-center gap-1 shrink-0"
+                              style={{ color: 'var(--color-text-muted)' }}
                             >
-                              {step.description}
-                            </p>
+                              <Clock size={12} />
+                              {step.estimatedTime}
+                            </span>
                           )}
                         </div>
-                        {step.estimatedTime && (
-                          <span
-                            className="text-xs flex items-center gap-1 shrink-0"
-                            style={{ color: 'var(--color-text-muted)' }}
-                          >
-                            <Clock size={12} />
-                            {step.estimatedTime}
-                          </span>
-                        )}
-                      </button>
+                        {/* 步骤挂接：一键生成定制资源 + 已关联资源直达 */}
+                        <div className="flex flex-wrap items-center gap-2 pl-8">
+                          {([
+                            { type: 'document' as const, label: '生成讲义' },
+                            { type: 'lab_guide' as const, label: '生成实操' },
+                            { type: 'quiz' as const, label: '生成微测' },
+                          ]).map((btn) => {
+                            const busy = stepGenKey === `${step.id}:${btn.type}`
+                            return (
+                              <button
+                                key={btn.type}
+                                type="button"
+                                disabled={!!stepGenKey}
+                                onClick={() => handleGenerateStepResource(step, btn.type)}
+                                className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full transition-colors disabled:opacity-40"
+                                style={{ background: 'var(--color-tint-lavender)', color: 'var(--color-primary)' }}
+                              >
+                                {busy ? <Loader2 size={11} className="animate-spin" /> : <Sparkles size={11} />}
+                                {btn.label}
+                              </button>
+                            )
+                          })}
+                          {linkedRes.map((r) => (
+                            <Link
+                              key={r.id}
+                              to="/resources"
+                              className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border"
+                              style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-secondary)' }}
+                            >
+                              <ExternalLink size={10} />
+                              已生成：{r.title.slice(0, 14)}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
                     )})}
                   </div>
                 )}
               </div>
             )
           })}
+        </div>
+      )}
+
+      {/* 本节生成资源预览弹窗 */}
+      {stepGenModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={() => setStepGenModal(null)}>
+          <div
+            className="w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-2xl p-5 border space-y-4"
+            style={{ background: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-semibold" style={{ color: 'var(--color-text)' }}>
+                本节定制学习资源（已沉淀至资源中心）
+              </h3>
+              <button onClick={() => setStepGenModal(null)} className="text-xs underline" style={{ color: 'var(--color-text-muted)' }}>关闭</button>
+            </div>
+            <ResourceCard
+              resource={{
+                id: stepGenModal.id ? String(stepGenModal.id) : undefined,
+                type: stepGenModal.resource_type,
+                title: stepGenModal.title,
+                content: stepGenModal.content,
+                metadata: stepGenModal.metadata,
+                review: stepGenModal.review,
+                debate: stepGenModal.debate,
+                revisions: stepGenModal.revisions,
+              }}
+              initialExpanded
+              review={stepGenModal.review}
+              debate={stepGenModal.debate}
+            />
+            {(stepGenModal.pipeline?.length > 0 || stepGenModal.revisions?.length > 0) && (
+              <AgentPipeline
+                pipeline={stepGenModal.pipeline || []}
+                review={stepGenModal.review}
+                revisions={stepGenModal.revisions}
+                challenges={stepGenModal.debate?.challenges}
+              />
+            )}
+          </div>
         </div>
       )}
     </div>

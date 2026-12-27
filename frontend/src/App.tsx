@@ -5,6 +5,8 @@ import AdminLayout from './components/Admin/AdminLayout'
 import HomePage from './pages/HomePage'
 import ChatPage from './pages/ChatPage'
 import PlanPage from './pages/PlanPage'
+import StudentResourcesPage from './pages/ResourcesPage'
+import ArenaPage from './pages/ArenaPage'
 import LearningCenter from './pages/LearningCenter'
 import LessonDetail from './pages/LessonDetail'
 import ExamPage from './pages/ExamPage'
@@ -95,6 +97,8 @@ function AppContent() {
         <Route path="/dashboard" element={<RequireAuth><StudentDashboardPage /></RequireAuth>} />
         <Route path="/chat" element={<RequireAuth><ChatPage /></RequireAuth>} />
         <Route path="/plan" element={<RequireAuth><PlanPage /></RequireAuth>} />
+        <Route path="/resources" element={<RequireAuth><StudentResourcesPage /></RequireAuth>} />
+        <Route path="/arena" element={<ArenaPage />} />
         <Route path="/learning" element={<RequireAuth><LearningCenter /></RequireAuth>} />
         <Route path="/learning/:courseId/:lessonId" element={<RequireAuth><LessonDetail /></RequireAuth>} />
         <Route path="/exam" element={<RequireAuth><ExamPage /></RequireAuth>} />

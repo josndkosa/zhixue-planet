@@ -1,8 +1,188 @@
 """资源生成智能体"""
+import json
 import re
 from app.agents.base import BaseAgent
 from app.services.xinghuo import ConfigError, XinghuoService
 from app.services.adaptive import quiz_level_for_mastery
+
+
+def parse_interactive_questions(content: str, default_topic: str = "") -> list[dict]:
+    """从 quiz / exercises 文本中稳健提取标准化互动题目数组。
+
+    兼容三种 LLM 输出形态：
+    1. 嵌入的 ```json [...] ``` 或 ```json {"questions": [...]} ``` 结构化块；
+    2. Markdown 分阶测试题格式（**题型：**、**题目：**、A./B./C./D.、**答案：**、**解析：**）；
+    3. 练习题 Markdown 格式（**1. 问题**、A. 选项、**答案：B**、**解析：**）。
+    """
+    if not content:
+        return []
+
+    def _norm_tier(raw: str) -> str:
+        s = (raw or "").strip().lower()
+        if any(k in s for k in ("初级", "入门", "easy", "beginner")):
+            return "easy"
+        if any(k in s for k in ("高级", "进阶", "困难", "hard", "advanced")):
+            return "hard"
+        return "medium"
+
+    def _norm_answer(ans, qtype: str, options: list[str]):
+        if qtype == "truefalse":
+            if isinstance(ans, bool):
+                return ans
+            s = str(ans or "").strip().lower()
+            if any(k in s for k in ("true", "对", "正确", "√", "是")):
+                return True
+            if any(k in s for k in ("false", "错", "错误", "×", "否")):
+                return False
+            return None
+        # choice
+        if isinstance(ans, int) and 0 <= ans < max(1, len(options)):
+            return ans
+        s = str(ans or "").strip().upper()
+        m = re.search(r"\b([A-D])\b", s)
+        if m:
+            idx = ord(m.group(1)) - ord("A")
+            if idx < max(1, len(options)):
+                return idx
+        # 处理无空格如 "B." 或 "B、xxx"
+        m2 = re.match(r"([A-D])[\.、:：\s\)]?", s)
+        if m2:
+            idx = ord(m2.group(1)) - ord("A")
+            if idx < max(1, len(options)):
+                return idx
+        return None
+
+    # 1) 优先尝试解析 JSON 代码块
+    for json_match in re.finditer(r"```json\s*\n([\s\S]*?)```", content, re.IGNORECASE):
+        raw_json = json_match.group(1).strip()
+        try:
+            parsed = json.loads(raw_json)
+            arr = parsed.get("questions") if isinstance(parsed, dict) else parsed
+            if not isinstance(arr, list):
+                continue
+            normalized = []
+            for idx, item in enumerate(arr, start=1):
+                if not isinstance(item, dict):
+                    continue
+                q_text = str(item.get("question") or "").strip()
+                if not q_text:
+                    continue
+                options = [str(o).strip() for o in (item.get("options") or []) if str(o).strip()]
+                raw_type = str(item.get("type") or ("choice" if len(options) >= 2 else "truefalse")).lower()
+                qtype = "truefalse" if ("true" in raw_type or "判断" in raw_type) else "choice"
+                if qtype == "truefalse" and not options:
+                    options = ["正确", "错误"]
+                ans = _norm_answer(item.get("answer"), qtype, options)
+                if ans is None or (qtype == "choice" and len(options) < 2):
+                    continue
+                normalized.append({
+                    "id": str(item.get("id") or f"q-{idx}"),
+                    "type": qtype,
+                    "question": q_text,
+                    "options": options,
+                    "answer": ans,
+                    "explanation": str(item.get("explanation") or "").strip(),
+                    "difficulty_tier": _norm_tier(str(item.get("difficulty_tier") or item.get("difficulty") or "")),
+                    "topic": str(item.get("topic") or default_topic).strip(),
+                })
+            if normalized:
+                return normalized
+        except Exception:
+            continue
+
+    # 2) Markdown 规则解析（按难度章节记录当前 tier）
+    results: list[dict] = []
+    current_tier = "medium"
+    clean_text = content.replace("\r\n", "\n")
+
+    # 逐块按标题/题号切分（若含 **题型：** 且不紧跟 **数字.** 题干，则也支持切分）
+    blocks = re.split(
+        r"(?=^#{2,3}\s+|^\*\*\d+[\.、]|\n(?:\d+[\.、]\s+\S)|(?<!\n)\n\*\*题型[：:]\*\*)",
+        clean_text,
+        flags=re.MULTILINE,
+    )
+    merged_blocks: list[str] = []
+    for raw_b in blocks:
+        s = raw_b.strip()
+        if not s:
+            continue
+        # 若上一段是只有题干没有答案的 "**2. xxx**" 行，将紧跟的 "**题型：**..." 并回同一题块
+        if (
+            merged_blocks
+            and s.startswith("**题型")
+            and "答案" not in merged_blocks[-1]
+            and re.match(r"^(?:\*\*)?\d+[\.、]", merged_blocks[-1])
+        ):
+            merged_blocks[-1] = merged_blocks[-1] + "\n" + s
+        else:
+            merged_blocks.append(s)
+    blocks = merged_blocks
+    for block in blocks:
+        b = block.strip()
+        if not b:
+            continue
+        heading_m = re.match(r"^#{2,3}\s+([^\n]+)", b)
+        if heading_m:
+            h = heading_m.group(1)
+            if any(k in h for k in ("初级", "入门", "基础")):
+                current_tier = "easy"
+            elif any(k in h for k in ("中级", "进阶中")):
+                current_tier = "medium"
+            elif any(k in h for k in ("高级", "进阶", "挑战", "困难")):
+                current_tier = "hard"
+            # 移除标题行后继续检查块内是否紧跟题目
+            b = b[heading_m.end():].strip()
+            if not b:
+                continue
+
+        # 提取题干
+        q_text = ""
+        qm = re.search(r"\*\*题目[：:]\*\*\s*(.+)", b)
+        if qm:
+            q_text = qm.group(1).strip()
+        else:
+            qm2 = re.match(r"^(?:\*\*)?\d+[\.、]\s*(.+?)(?:\*\*)?(?:\n|$)", b)
+            if qm2:
+                q_text = qm2.group(1).strip().strip("*")
+        if not q_text:
+            continue
+
+        # 提取选项 A./B./C./D.
+        options: list[str] = []
+        for om in re.finditer(r"^\s*(?:[-*]\s*)?([A-D])[\.、:：\)]\s*(.+)$", b, re.MULTILINE):
+            options.append(om.group(2).strip())
+
+        # 提取答案与解析
+        am = re.search(r"\*\*答案[：:]\s*([^\*\n]+)\*\*|\*\*答案[：:]\*\*\s*([^\n]+)|答案[：:]\s*([^\n]+)", b)
+        raw_ans = next((g for g in am.groups() if g), "").strip() if am else ""
+        if not raw_ans:
+            continue
+        em = re.search(r"\*\*解析[：:]\*\*\s*([\s\S]+?)(?:\n---|\Z)|解析[：:]\s*([\s\S]+?)(?:\n---|\Z)", b)
+        explanation = next((g for g in em.groups() if g), "").strip() if em else ""
+
+        is_tf = (
+            bool(re.search(r"题型[：:]\s*(?:\*\*)?\s*判断", b))
+            or (not options and any(k in raw_ans for k in ("正确", "错误", "对", "错", "True", "False", "√", "×")))
+        )
+        qtype = "truefalse" if is_tf else "choice"
+        if qtype == "truefalse":
+            options = ["正确", "错误"]
+        ans = _norm_answer(raw_ans, qtype, options)
+        if ans is None or (qtype == "choice" and len(options) < 2):
+            continue
+
+        results.append({
+            "id": f"q-{len(results) + 1}",
+            "type": qtype,
+            "question": q_text,
+            "options": options[:4],
+            "answer": ans,
+            "explanation": explanation,
+            "difficulty_tier": current_tier,
+            "topic": default_topic,
+        })
+
+    return results
 
 
 def _locate_unique_span(content: str, quote: str) -> tuple[int, int] | None:
@@ -209,16 +389,22 @@ class ResourceAgent(BaseAgent):
                 "message": "LLM 服务未配置，请联系管理员",
             }
 
+        metadata = {
+            "topic": topic,
+            "chapter": chapter,
+            "difficulty": difficulty,
+        }
+        if resource_type in ("quiz", "exercises"):
+            interactive_qs = parse_interactive_questions(content, default_topic=topic)
+            if interactive_qs:
+                metadata["interactive_questions"] = interactive_qs
+
         return {
             "status": "success",
             "agent": self.name,
             "resource_type": resource_type,
             "content": content,
-            "metadata": {
-                "topic": topic,
-                "chapter": chapter,
-                "difficulty": difficulty,
-            },
+            "metadata": metadata,
         }
 
     async def apply_surgical_patches(
@@ -603,6 +789,12 @@ D. 选项D
 {tier_rule}
 
 - 内容末尾用"## 参考来源"列出知识库引用的来源（含来源名称），没有引用则不编造
+- 在文档末尾额外附一段 ```json 代码块，包含可交互客观题（仅单选/判断，供页面内直接作答判分），格式如下：
+```json
+[
+  {{"type": "choice", "question": "题干", "options": ["选项A", "选项B", "选项C", "选项D"], "answer": 0, "explanation": "解析", "difficulty_tier": "easy", "topic": "{topic}"}}
+]
+```
 
 学生背景：{self._format_profile(profile)}""", kb_context, coverage_block)
         return await self._call_llm(prompt)

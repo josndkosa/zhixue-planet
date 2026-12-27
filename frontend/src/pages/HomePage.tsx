@@ -55,9 +55,9 @@ const aiTutorFeatures = [
 ]
 
 const steps = [
-  { icon: BookOpen, title: '课程学习', desc: '浏览 8 门 AI 课程，涵盖基础理论到前沿技术' },
-  { icon: Brain, title: 'AI 智能辅导', desc: '学习过程中随时向 AI 导师提问，获得即时答疑' },
-  { icon: ClipboardCheck, title: '考试测评', desc: '通过考试检验成果，结合坐姿检测给出综合评分' },
+  { icon: BookOpen, title: '初稿生成', desc: '基于 8 维画像与多领域混合检索切片，按难度与风格生成个性化资源初稿' },
+  { icon: Brain, title: '并行双维质疑', desc: '事实核查与学情审查并发执行，逐句比对知识库出处锁定潜在风险点' },
+  { icon: ClipboardCheck, title: '局部补丁与硬规则放行', desc: '仅输出句子级替换补丁，Python 确定性校验放行，端到端真实耗时 12~18s' },
 ]
 
 /* ========== Components ========== */
@@ -98,6 +98,7 @@ function NavBar() {
           >
             {darkMode ? <Sun size={16} /> : <Moon size={16} />}
           </button>
+          <Link to="/arena" className="btn-ghost-nav">双画像实验室</Link>
           <Link to="/login" className="btn-ghost-nav">登录</Link>
           <Link to="/login" className="btn-primary" style={{ padding: '8px 20px', fontSize: '14px' }}>开始学习</Link>
         </div>
@@ -385,34 +386,34 @@ export default function HomePage() {
               ref={heroSubRef}
               className="mb-3 font-medium"
               style={{
-                fontSize: 'clamp(1.25rem, 2.5vw, 1.75rem)',
+                fontSize: 'clamp(1.15rem, 2.3vw, 1.6rem)',
                 color: 'var(--color-text-secondary)',
-                maxWidth: '560px',
+                maxWidth: '580px',
               }}
             >
-              AI 驱动的个性化学习平台
+              并行多智能体对抗消幻觉 · 自助领域知识建库 · 8 维画像一人一策
             </p>
             <p
               ref={heroDescRef}
               className="mb-10"
               style={{
                 color: 'var(--color-text-secondary)',
-                fontSize: '19px',
-                lineHeight: 1.6,
-                maxWidth: '480px',
+                fontSize: '18px',
+                lineHeight: 1.65,
+                maxWidth: '520px',
               }}
             >
-              8 门 AI 课程、智能导师实时答疑、坐姿检测考试系统，让每个学生都有专属的学习节奏。
+              以「生成 → 并行质疑 → 局部补丁修正 → Python 硬规则放行」压降真实延迟至 12~18s，搭配 20 字前瞻安全流式风控、自助 MD/DOCX/PDF 质检建库与浏览器端隐私坐姿评测。
             </p>
             <div ref={heroBtnsRef} className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
               <Link to="/login" className="btn-primary">
-                进入学习
+                开始个性化学习
                 <ArrowRight size={16} />
               </Link>
-              <a href="#courses" className="link-arrow">
-                了解课程
+              <Link to="/arena" className="link-arrow">
+                双画像实时对比实验室
                 <ChevronRight size={18} />
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -467,10 +468,10 @@ export default function HomePage() {
                 textWrap: 'balance',
               }}
             >
-              三步开启智能学习
+              并行补丁对抗 · 可追溯防幻觉闭环
             </h2>
-            <p style={{ color: 'var(--color-text-inverse-secondary)', fontSize: '17px', maxWidth: '400px', margin: '0 auto' }}>
-              从对话到测评，AI 全程陪伴你的学习旅程
+            <p style={{ color: 'var(--color-text-inverse-secondary)', fontSize: '17px', maxWidth: '480px', margin: '0 auto' }}>
+              不靠动画遮掩延迟，用双维并行审查与句子级补丁替换兼顾速度与事实可靠性
             </p>
           </div>
 
@@ -688,10 +689,16 @@ export default function HomePage() {
           <p className="mb-8" style={{ color: 'var(--color-text-inverse)', fontSize: '17px', maxWidth: '400px', margin: '0 auto 2rem' }}>
             让 AI 为你量身定制学习方案，高效掌握人工智能知识
           </p>
-          <Link to="/login" className="btn-inverse">
-            立即开始
-            <ArrowRight size={16} />
-          </Link>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link to="/login" className="btn-inverse">
+              开始个性化学习
+              <ArrowRight size={16} />
+            </Link>
+            <Link to="/arena" className="inline-flex items-center gap-1.5 text-sm font-medium px-5 py-3 rounded-full border" style={{ borderColor: 'rgba(255,255,255,0.28)', color: 'var(--color-text-inverse)' }}>
+              进入双画像对比实验室
+              <ChevronRight size={16} />
+            </Link>
+          </div>
         </div>
       </section>
 
