@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional
 
 from app.db import get_db
@@ -14,7 +14,7 @@ from app.models.profile import StudentProfile, ProfileDimension
 from app.models.course import Course, CourseLesson
 from app.models.exam import ExamQuestion, ExamRecord
 from app.core.security import get_current_user
-from app.core.rate_limit import check_llm_rate_limit
+from app.core.rate_limit import check_llm_rate_limit, check_sandbox_rate_limit
 from app.agents.orchestrator import orchestrator
 from app.services.learning_stats import collect_learning_data
 from app.core.safety import check, BLOCK_MSG
@@ -606,6 +606,25 @@ async def adaptive_decide(
         "decisions": decisions,
         "summary": summarize(decisions),
     }
+
+
+class SandboxRunRequest(BaseModel):
+    code: str = Field(..., max_length=20000)
+    timeout: Optional[int] = Field(default=None, ge=1, le=10)
+
+
+@router.post("/sandbox/run")
+async def run_code_in_sandbox(
+    req: SandboxRunRequest,
+    _current_user: User = Depends(get_current_user),
+    _rate_limit: None = Depends(check_sandbox_rate_limit),
+):
+    """在禁网只读限额 Docker 容器沙箱中安全执行 Python（CPU torch / sklearn / numpy）。
+
+    若 Docker 沙箱未启动，严格返回 status="sandbox_unavailable"，绝不在宿主机裸跑。
+    """
+    from app.services.code_sandbox import code_sandbox
+    return await code_sandbox.run(req.code, timeout=req.timeout)
 
 
 @router.get("/domains")

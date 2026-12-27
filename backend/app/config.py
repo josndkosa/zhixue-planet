@@ -26,6 +26,18 @@ EMBEDDING_BASE_URL = os.getenv("EMBEDDING_BASE_URL", "").strip()
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "").strip()
 KB_RRF_K = int(os.getenv("KB_RRF_K", "60"))
 
+# Round 7：后端禁网限额隔离容器代码沙箱配置
+SANDBOX_MODE = os.getenv("SANDBOX_MODE", "docker_run").strip().lower()  # docker_run | container_exec
+SANDBOX_DOCKER_BIN = os.getenv("SANDBOX_DOCKER_BIN", "docker").strip()
+SANDBOX_IMAGE = os.getenv("SANDBOX_IMAGE", "zhixue-sandbox:latest").strip()
+SANDBOX_CONTAINER_NAME = os.getenv("SANDBOX_CONTAINER_NAME", "").strip()
+SANDBOX_TIMEOUT_SECONDS = int(os.getenv("SANDBOX_TIMEOUT_SECONDS", "5"))
+SANDBOX_MEMORY_LIMIT = os.getenv("SANDBOX_MEMORY_LIMIT", "512m").strip()
+SANDBOX_CPUS = os.getenv("SANDBOX_CPUS", "0.5").strip()
+SANDBOX_PIDS_LIMIT = int(os.getenv("SANDBOX_PIDS_LIMIT", "32"))
+SANDBOX_MAX_OUTPUT_BYTES = int(os.getenv("SANDBOX_MAX_OUTPUT_BYTES", "16384"))
+SANDBOX_RATE_LIMIT_PER_MINUTE = int(os.getenv("SANDBOX_RATE_LIMIT_PER_MINUTE", "10"))
+
 # 数据库配置
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./zhixue_planet.db")
 

@@ -2,8 +2,10 @@ import { Bot, User, Copy, Check, BookmarkPlus, Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import ResourceCard from '../Resources/ResourceCard'
+import InteractivePythonBlock from '../Resources/InteractivePythonBlock'
 import AgentPipeline from './AgentPipeline'
 import { learningAPI } from '../../services/api'
+import { useStore } from '../../store/useStore'
 
 interface PathData {
   title: string
@@ -69,6 +71,7 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const isUser = message.role === 'user'
+  const darkMode = useStore((s) => s.darkMode)
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(message.content)
@@ -141,7 +144,42 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
             border: message.safetyRevoked ? '1px solid var(--color-danger)' : undefined,
           }}
         >
-          <ReactMarkdown>{message.content}</ReactMarkdown>
+          <ReactMarkdown
+            components={
+              isUser
+                ? undefined
+                : {
+                    pre: ({ children }) => <>{children}</>,
+                    code: ({ className, children, ...props }: any) => {
+                      const match = /language-([\w-]+)/.exec(className || '')
+                      const rawCode = String(children).replace(/\n$/, '')
+                      const isBlock = Boolean(match) || rawCode.includes('\n')
+                      if (!isBlock) {
+                        return (
+                          <code
+                            className="px-1 py-0.5 rounded text-xs"
+                            style={{ background: 'var(--color-tint-lavender)', color: 'var(--color-primary)', fontFamily: 'JetBrains Mono, Consolas, monospace' }}
+                            {...props}
+                          >
+                            {children}
+                          </code>
+                        )
+                      }
+                      const language = match ? match[1] : 'text'
+                      return (
+                        <InteractivePythonBlock
+                          initialCode={rawCode}
+                          language={language}
+                          darkMode={darkMode}
+                          runnable={true}
+                        />
+                      )
+                    },
+                  }
+            }
+          >
+            {message.content}
+          </ReactMarkdown>
 
           <button
             onClick={handleCopy}

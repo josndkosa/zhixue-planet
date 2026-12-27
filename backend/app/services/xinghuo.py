@@ -1,6 +1,7 @@
 """DeepSeek 大模型服务"""
 import asyncio
 import json
+import time
 from typing import AsyncGenerator, Optional
 
 import aiohttp
@@ -17,6 +18,7 @@ from app.config import (
     LLM_FAST_API_KEY,
     LLM_FAST_BASE_URL,
 )
+from app.services.observability import observability
 
 
 class Message(BaseModel):
@@ -184,6 +186,7 @@ class XinghuoService:
         }
 
         timeout = aiohttp.ClientTimeout(total=90, sock_connect=15, sock_read=90)
+        t0 = time.perf_counter()
         try:
             async with aiohttp.ClientSession(timeout=timeout) as session:
                 async with session.post(api_url, headers=headers, json=data) as response:
@@ -191,17 +194,49 @@ class XinghuoService:
                         result = await response.json()
                         # 正常返回前重置 fallback 标志
                         self._last_was_fallback = False
+                        usage = result.get("usage") or {}
+                        observability.record_llm_call(
+                            tier=tier,
+                            model=resolved_model,
+                            duration_ms=(time.perf_counter() - t0) * 1000,
+                            prompt_tokens=usage.get("prompt_tokens", 0),
+                            completion_tokens=usage.get("completion_tokens", 0),
+                            total_tokens=usage.get("total_tokens", 0),
+                            status="ok",
+                        )
                         return result.get("choices", [{}])[0].get("message", {}).get("content", "")
                     else:
                         error = await response.text()
                         raise Exception(f"DeepSeek API调用失败: {response.status} - {error}")
         except asyncio.TimeoutError as e:
+            observability.record_llm_call(
+                tier=tier,
+                model=resolved_model,
+                duration_ms=(time.perf_counter() - t0) * 1000,
+                status="timeout",
+                error="timeout",
+            )
             raise TimeoutError("DeepSeek API 响应超时，请稍后重试") from e
         except Exception as e:
             err_str = str(e)
             if any(k in err_str for k in ["401", "403", "invalid_api_key", "authentication"]):
+                observability.record_llm_call(
+                    tier=tier,
+                    model=resolved_model,
+                    duration_ms=(time.perf_counter() - t0) * 1000,
+                    status="fallback",
+                    error=err_str,
+                    was_fallback=True,
+                )
                 # 已配置但 key 失效：向后兼容降级，且标记 fallback 供上层识别
                 return self._fallback_response(messages)
+            observability.record_llm_call(
+                tier=tier,
+                model=resolved_model,
+                duration_ms=(time.perf_counter() - t0) * 1000,
+                status="error",
+                error=err_str,
+            )
             raise
 
     async def chat_stream(
@@ -227,9 +262,12 @@ class XinghuoService:
             "temperature": temperature,
             "max_tokens": max_tokens,
             "stream": True,
+            "stream_options": {"include_usage": True},
         }
 
         timeout = aiohttp.ClientTimeout(total=90, sock_connect=15, sock_read=90)
+        t0 = time.perf_counter()
+        stream_usage: dict = {}
         try:
             async with aiohttp.ClientSession(timeout=timeout) as session:
                 async with session.post(api_url, headers=headers, json=data) as response:
@@ -241,22 +279,57 @@ class XinghuoService:
                                 if data_str == "[DONE]":
                                     break
                                 try:
-                                    data = json.loads(data_str)
-                                    content = data.get("choices", [{}])[0].get("delta", {}).get("content", "")
-                                    if content:
-                                        yield content
+                                    chunk_data = json.loads(data_str)
+                                    if chunk_data.get("usage"):
+                                        stream_usage = chunk_data["usage"]
+                                    choices = chunk_data.get("choices") or []
+                                    if choices:
+                                        content = choices[0].get("delta", {}).get("content", "")
+                                        if content:
+                                            yield content
                                 except json.JSONDecodeError:
                                     continue
+                        observability.record_llm_call(
+                            tier=tier,
+                            model=resolved_model,
+                            duration_ms=(time.perf_counter() - t0) * 1000,
+                            prompt_tokens=stream_usage.get("prompt_tokens", 0),
+                            completion_tokens=stream_usage.get("completion_tokens", 0),
+                            total_tokens=stream_usage.get("total_tokens", 0),
+                            status="ok",
+                        )
                     else:
                         error = await response.text()
                         raise Exception(f"DeepSeek API调用失败: {response.status} - {error}")
         except asyncio.TimeoutError as e:
+            observability.record_llm_call(
+                tier=tier,
+                model=resolved_model,
+                duration_ms=(time.perf_counter() - t0) * 1000,
+                status="timeout",
+                error="timeout",
+            )
             raise TimeoutError("DeepSeek API 流式响应超时，请稍后重试") from e
         except Exception as e:
             err_str = str(e)
             if any(k in err_str for k in ["401", "403", "invalid_api_key", "authentication"]):
+                observability.record_llm_call(
+                    tier=tier,
+                    model=resolved_model,
+                    duration_ms=(time.perf_counter() - t0) * 1000,
+                    status="fallback",
+                    error=err_str,
+                    was_fallback=True,
+                )
                 yield self._fallback_response(messages)
             else:
+                observability.record_llm_call(
+                    tier=tier,
+                    model=resolved_model,
+                    duration_ms=(time.perf_counter() - t0) * 1000,
+                    status="error",
+                    error=err_str,
+                )
                 raise
 
     async def extract_profile(

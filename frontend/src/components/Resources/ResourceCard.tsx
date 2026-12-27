@@ -2,8 +2,7 @@ import { useState, useEffect, useRef, useId } from 'react'
 import mermaid from 'mermaid'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
-import { oneLight, oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
+import InteractivePythonBlock from './InteractivePythonBlock'
 import { FileText, GitBranch, BookOpen, Video, Code, Lightbulb, ListChecks, GraduationCap, ChevronDown, ChevronUp, ExternalLink, CheckCircle2, XCircle, Loader2, Sparkles, ArrowDownCircle, ArrowUpCircle, RotateCcw } from 'lucide-react'
 import { getBadgeText, getReviewBadge, getDebateBadge, getDifficultyBadge, type BadgeInfo } from './badgeLogic'
 import { useStore } from '../../store/useStore'
@@ -240,28 +239,12 @@ function MarkdownContent({ content, darkMode, maxHeightClass = 'max-h-96' }: { c
             }
             const language = match ? match[1] : 'text'
             return (
-              <div className="my-3 rounded-xl overflow-hidden border border-[var(--color-border)]">
-                <div
-                  className="flex items-center justify-between px-3 py-1 text-[11px] border-b border-[var(--color-border)]"
-                  style={{ background: darkMode ? '#1e1e26' : 'var(--color-bg)', color: 'var(--color-text-muted)' }}
-                >
-                  <span className="uppercase tracking-wide font-mono">{language}</span>
-                </div>
-                <SyntaxHighlighter
-                  style={darkMode ? oneDark : oneLight}
-                  language={language}
-                  PreTag="div"
-                  customStyle={{
-                    margin: 0,
-                    borderRadius: 0,
-                    fontSize: '0.82rem',
-                    lineHeight: 1.55,
-                    background: darkMode ? '#18181f' : '#fafafa',
-                  }}
-                >
-                  {rawCode}
-                </SyntaxHighlighter>
-              </div>
+              <InteractivePythonBlock
+                initialCode={rawCode}
+                language={language}
+                darkMode={darkMode}
+                runnable={true}
+              />
             )
           },
         }}

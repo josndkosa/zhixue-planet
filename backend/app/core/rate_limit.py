@@ -114,3 +114,26 @@ async def check_llm_rate_limit(
 ) -> None:
     """高消耗 LLM 生成接口的 FastAPI 依赖限流器。"""
     rate_limiter.enforce_for_request(request, user=current_user, bucket_prefix="llm")
+
+
+async def check_sandbox_rate_limit(
+    request: Request,
+    current_user: User = Depends(get_current_user),
+) -> None:
+    """代码沙箱执行接口独立严格限流（默认普通用户 10 次/分钟，管理员 60 次/分钟）。"""
+    if not _env_bool("RATE_LIMIT_ENABLED", True):
+        return
+    if getattr(current_user, "is_admin", False):
+        limit = _env_int("SANDBOX_ADMIN_RATE_LIMIT_PER_MINUTE", 60)
+        key = f"sandbox:admin:{current_user.id}"
+    else:
+        limit = _env_int("SANDBOX_RATE_LIMIT_PER_MINUTE", 10)
+        key = f"sandbox:user:{current_user.id}"
+
+    allowed, retry_after = rate_limiter.check(key, limit=limit, window_seconds=60)
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail=f"代码沙箱运行过于频繁（限制 {limit} 次/分钟），请在 {retry_after} 秒后重试。",
+            headers={"Retry-After": str(retry_after)},
+        )

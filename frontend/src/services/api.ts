@@ -177,6 +177,10 @@ export const learningAPI = {
   getDomains: () =>
     api.get('/learning/domains'),
 
+  // Round 7：禁网只读容器代码沙箱运行接口
+  runSandbox: (code: string, timeout = 5) =>
+    api.post('/learning/sandbox/run', { code, timeout }),
+
   getLesson: (courseId: string, lessonId: string) =>
     api.get(`/learning/courses/${encodeURIComponent(courseId)}/lessons/${encodeURIComponent(lessonId)}`),
 
@@ -367,6 +371,10 @@ export const adminAPI = {
     api.get('/admin/evaluation-report'),
   getAuditLogs: (params?: { action?: string; target_type?: string; page?: number; page_size?: number }) =>
     api.get('/admin/audit-logs', { params }),
+
+  // Round 7：全链路五维健康度与多智能体性能/Token 观测
+  getHealthFull: () =>
+    api.get('/health/full'),
 }
 
 export const arenaAPI = {

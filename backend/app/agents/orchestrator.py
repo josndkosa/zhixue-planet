@@ -16,6 +16,7 @@ from app.agents.review_agent import ReviewAgent, STATUS_REJECT
 from app.agents.challenge_agent import ChallengeAgent
 from app.services.xinghuo import xinghuo_service, Message
 from app.services.knowledge_base import kb
+from app.services.observability import observability
 from app.core.safety import check as safety_check
 
 
@@ -496,6 +497,7 @@ class AgentOrchestrator:
                     patch_ms = int((time.perf_counter() - t_patch) * 1000)
 
                     if patch_res.get("ok") and patch_res.get("content"):
+                        observability.record_patch_attempt(succeeded=True)
                         result = {**result, "content": patch_res["content"]}
                         revisions = list(patch_res.get("revisions") or [])
                         patched_ok = True
@@ -535,6 +537,7 @@ class AgentOrchestrator:
 
                 # 回退路径：高危 > 3 或补丁无法唯一定位 → 全文重写，随后走 ReviewAgent 终审
                 if not patched_ok:
+                    observability.record_patch_attempt(succeeded=False)
                     t_rebut = time.perf_counter()
                     rebutted = await self.resource_agent.process({
                         **base_payload,
