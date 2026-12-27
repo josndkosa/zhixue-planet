@@ -58,4 +58,23 @@ async def run_migrations(session_factory=None):
             text(f"UPDATE users SET is_admin = {admin_flag} WHERE username = 'admin'")
         )
 
+        # Round 6：确保已有数据库补齐 admin_audit_logs 审计表（双方言兼容）
+        id_col = "SERIAL PRIMARY KEY" if dialect == "postgresql" else "INTEGER PRIMARY KEY AUTOINCREMENT"
+        await session.execute(
+            text(
+                f"""
+                CREATE TABLE IF NOT EXISTS admin_audit_logs (
+                    id {id_col},
+                    admin_id INTEGER NOT NULL,
+                    admin_username VARCHAR(100) NOT NULL,
+                    action VARCHAR(80) NOT NULL,
+                    target_type VARCHAR(80) NOT NULL,
+                    target_id VARCHAR(120) NOT NULL DEFAULT '',
+                    summary TEXT NOT NULL DEFAULT '',
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                )
+                """
+            )
+        )
+
         await session.commit()

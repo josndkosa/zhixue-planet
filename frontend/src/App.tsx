@@ -25,6 +25,8 @@ import KnowledgeBasePage from './pages/Admin/KnowledgeBasePage'
 import ChatSessionsPage from './pages/Admin/ChatSessionsPage'
 import ProfilesPage from './pages/Admin/ProfilesPage'
 import ResourcesPage from './pages/Admin/ResourcesPage'
+import EvaluationPage from './pages/Admin/EvaluationPage'
+import AuditLogsPage from './pages/Admin/AuditLogsPage'
 import { useStore } from './store/useStore'
 import { authAPI } from './services/api'
 import ErrorBoundary from './components/Common/ErrorBoundary'
@@ -86,6 +88,8 @@ function AppContent() {
           <Route path="chat-sessions" element={<ChatSessionsPage />} />
           <Route path="profiles" element={<ProfilesPage />} />
           <Route path="resources" element={<ResourcesPage />} />
+          <Route path="evaluation" element={<EvaluationPage />} />
+          <Route path="audit-logs" element={<AuditLogsPage />} />
         </Route>
       </Routes>
     )

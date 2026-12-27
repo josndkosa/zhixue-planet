@@ -125,6 +125,45 @@ export default function ProfilePage() {
   const [passwordMsg, setPasswordMsg] = useState('')
   const [passwordLoading, setPasswordLoading] = useState(false)
 
+  // 数据导出与自助注销（Round 6 P1-3）
+  const [exporting, setExporting] = useState(false)
+  const [deactivateOpen, setDeactivateOpen] = useState(false)
+  const [deactivatePwd, setDeactivatePwd] = useState('')
+  const [deactivateErr, setDeactivateErr] = useState('')
+  const [deactivating, setDeactivating] = useState(false)
+
+  const handleExportMyData = async () => {
+    setExporting(true)
+    try {
+      const res = await profileAPI.exportMyData()
+      const blob = new Blob([res.data], { type: 'application/json;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `zhixue_data_${username || 'user'}.json`
+      a.click()
+      URL.revokeObjectURL(url)
+    } finally {
+      setExporting(false)
+    }
+  }
+
+  const handleDeactivateMe = async () => {
+    if (!deactivatePwd) { setDeactivateErr('请输入当前密码确认'); return }
+    setDeactivating(true)
+    setDeactivateErr('')
+    try {
+      await authAPI.deactivateMe(deactivatePwd)
+      setDeactivateOpen(false)
+      logout()
+      navigate('/login', { replace: true })
+    } catch (e: any) {
+      setDeactivateErr(e?.response?.data?.detail || '注销失败，请检查密码')
+    } finally {
+      setDeactivating(false)
+    }
+  }
+
   useEffect(() => {
     if (!userId) { setLoading(false); return }
     const loadData = async () => {
@@ -825,6 +864,45 @@ export default function ProfilePage() {
               )}
             </div>
           </div>
+
+          {/* 数据权利与隐私合规（Round 6 P1-3） */}
+          <div className="card p-6">
+            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>
+              <Shield size={18} style={{ color: 'var(--color-danger)' }} />
+              数据权利与账号注销
+            </h3>
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-border-light)' }}>
+                <div>
+                  <p className="text-sm font-medium" style={{ color: 'var(--color-text)' }}>导出我的学情数据（JSON）</p>
+                  <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>打包下载本人画像、学习路径、资源、考试与对话记录（不含密码凭证）</p>
+                </div>
+                <button
+                  type="button"
+                  disabled={exporting}
+                  onClick={handleExportMyData}
+                  className="text-xs px-4 py-2 rounded-lg font-medium border transition-colors"
+                  style={{ borderColor: 'var(--color-primary)', color: 'var(--color-primary)', background: 'var(--color-tint-lavender)' }}
+                >
+                  {exporting ? '打包中...' : '导出 JSON'}
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg" style={{ background: 'var(--color-bg)', border: '1px solid var(--color-danger)40' }}>
+                <div>
+                  <p className="text-sm font-medium" style={{ color: 'var(--color-danger)' }}>注销并彻底清除个人数据</p>
+                  <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>级联删除画像、对话、路径、资源与考试记录（系统内置演示账号受保护不可注销）</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setDeactivateOpen(true); setDeactivatePwd(''); setDeactivateErr('') }}
+                  className="text-xs px-4 py-2 rounded-lg font-medium text-white"
+                  style={{ background: 'var(--color-danger)' }}
+                >
+                  注销账号
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
@@ -918,6 +996,32 @@ export default function ProfilePage() {
               <button type="button" onClick={handleSaveCalibrate} disabled={calibrateSaving} className="btn-primary text-xs px-5 py-2 flex items-center gap-1.5">
                 {calibrateSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
                 保存校准
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* 自助注销确认弹窗 */}
+      {deactivateOpen && (
+        <div className="fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4" onClick={() => setDeactivateOpen(false)}>
+          <div className="w-full max-w-md rounded-2xl p-6 border space-y-4" style={{ background: 'var(--color-bg)', borderColor: 'var(--color-border)' }} onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-base font-semibold" style={{ color: 'var(--color-danger)' }}>确认注销账号并清除全部数据？</h3>
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+              此操作不可撤销。请输入当前登录密码以确认永久清除你的 8 维画像、学习路径、资源、对话与考试记录。
+            </p>
+            <input
+              type="password"
+              value={deactivatePwd}
+              onChange={(e) => setDeactivatePwd(e.target.value)}
+              placeholder="输入当前密码确认"
+              className="input w-full text-sm"
+              style={{ background: 'var(--color-bg-secondary)', color: 'var(--color-text)' }}
+            />
+            {deactivateErr && <p className="text-xs" style={{ color: 'var(--color-danger)' }}>{deactivateErr}</p>}
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setDeactivateOpen(false)} className="btn-ghost text-xs px-4 py-2">取消</button>
+              <button type="button" disabled={deactivating} onClick={handleDeactivateMe} className="text-xs px-4 py-2 rounded-lg text-white font-medium disabled:opacity-50" style={{ background: 'var(--color-danger)' }}>
+                {deactivating ? '清除中...' : '确认彻底注销'}
               </button>
             </div>
           </div>

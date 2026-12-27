@@ -115,6 +115,142 @@ async def calibrate_profile(
     }
 
 
+@router.get("/export-my-data")
+async def export_my_data(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """导出当前用户个人学情数据（JSON 下载，严格排除密码哈希等敏感凭证）。"""
+    import json
+    from datetime import datetime, timezone
+    from fastapi.responses import Response
+    from app.models.chat import ChatMessage, ChatSession
+    from app.models.exam import ExamRecord
+    from app.models.learning import LearningPath, LearningRecord
+    from app.models.resource import LearningResource
+
+    uid = current_user.id
+
+    profile = await db.scalar(select(StudentProfile).where(StudentProfile.user_id == uid))
+    dims = []
+    if profile:
+        dim_rows = (await db.execute(select(ProfileDimension).where(ProfileDimension.profile_id == profile.id))).scalars().all()
+        dims = [
+            {
+                "dimension_type": d.dimension_type,
+                "value": d.value,
+                "confidence": d.confidence,
+                "evidence": d.evidence,
+            }
+            for d in dim_rows
+        ]
+
+    paths = (await db.execute(select(LearningPath).where(LearningPath.user_id == uid))).scalars().all()
+    records = (await db.execute(select(LearningRecord).where(LearningRecord.user_id == uid))).scalars().all()
+    resources = (await db.execute(select(LearningResource).where(LearningResource.user_id == uid))).scalars().all()
+    exams = (await db.execute(select(ExamRecord).where(ExamRecord.user_id == uid))).scalars().all()
+    sessions = (await db.execute(select(ChatSession).where(ChatSession.user_id == uid))).scalars().all()
+
+    exported_sessions = []
+    for s in sessions:
+        msgs = (
+            await db.execute(
+                select(ChatMessage).where(ChatMessage.session_id == s.id).order_by(ChatMessage.created_at)
+            )
+        ).scalars().all()
+        exported_sessions.append({
+            "id": s.id,
+            "title": s.title,
+            "created_at": s.created_at.isoformat() if s.created_at else None,
+            "messages": [
+                {
+                    "role": m.role,
+                    "agent": m.agent,
+                    "content": m.content,
+                    "created_at": m.created_at.isoformat() if m.created_at else None,
+                }
+                for m in msgs
+            ],
+        })
+
+    payload = {
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "schema_version": "1.0",
+        "user": {
+            "id": current_user.id,
+            "username": current_user.username,
+            "email": current_user.email,
+            "major": current_user.major,
+            "grade": current_user.grade,
+            "created_at": current_user.created_at.isoformat() if current_user.created_at else None,
+        },
+        "profile": {
+            "summary": profile.summary if profile else "",
+            "dimensions": dims,
+        },
+        "learning_paths": [
+            {
+                "id": p.id,
+                "title": p.title,
+                "description": p.description,
+                "status": p.status,
+                "progress": p.progress,
+                "steps": p.steps,
+                "created_at": p.created_at.isoformat() if p.created_at else None,
+            }
+            for p in paths
+        ],
+        "learning_records": [
+            {
+                "id": r.id,
+                "action": r.action,
+                "resource_type": r.resource_type,
+                "duration": r.duration,
+                "details": r.details,
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+            }
+            for r in records
+        ],
+        "resources": [
+            {
+                "id": r.id,
+                "resource_type": r.resource_type,
+                "title": r.title,
+                "content": r.content,
+                "chapter": r.chapter,
+                "difficulty": r.difficulty,
+                "extra_data": r.extra_data,
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+            }
+            for r in resources
+        ],
+        "exam_records": [
+            {
+                "id": e.id,
+                "difficulty": e.difficulty,
+                "courses": e.courses,
+                "total_questions": e.total_questions,
+                "correct_count": e.correct_count,
+                "exam_score": e.exam_score,
+                "posture_score": e.posture_score,
+                "composite_score": e.composite_score,
+                "dimension_scores": e.dimension_scores,
+                "timestamp": e.timestamp.isoformat() if e.timestamp else None,
+            }
+            for e in exams
+        ],
+        "chat_sessions": exported_sessions,
+    }
+
+    raw = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
+    safe_name = "".join(ch for ch in current_user.username if ch.isalnum() or ch in ("_", "-")) or f"user_{uid}"
+    return Response(
+        content=raw,
+        media_type="application/json; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="zhixue_data_{safe_name}.json"'},
+    )
+
+
 @router.get("/{user_id}")
 async def get_profile(
     user_id: int,

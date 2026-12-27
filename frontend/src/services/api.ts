@@ -32,6 +32,9 @@ export const authAPI = {
 
   changePassword: (oldPassword: string, newPassword: string) =>
     api.post('/auth/change-password', { old_password: oldPassword, new_password: newPassword }),
+
+  deactivateMe: (password: string) =>
+    api.delete('/auth/deactivate-me', { data: { password } }),
 }
 
 // 对话API
@@ -113,6 +116,9 @@ export const profileAPI = {
 
   calibrate: (dimensions: Record<string, string>, summary?: string) =>
     api.put('/profile/calibrate', { dimensions, ...(summary !== undefined ? { summary } : {}) }),
+
+  exportMyData: () =>
+    api.get('/profile/export-my-data', { responseType: 'blob' }),
 
   uploadAvatar: (file: File) => {
     const form = new FormData()
@@ -355,6 +361,12 @@ export const adminAPI = {
     api.post(`/admin/kb/domains/${encodeURIComponent(domainId)}/reindex`),
   searchTestKB: (data: { query: string; domain_id?: string; top_k?: number }) =>
     api.post('/admin/kb/search-test', data),
+
+  // Round 6：评测消融实证与操作审计日志
+  getEvaluationReport: () =>
+    api.get('/admin/evaluation-report'),
+  getAuditLogs: (params?: { action?: string; target_type?: string; page?: number; page_size?: number }) =>
+    api.get('/admin/audit-logs', { params }),
 }
 
 export const arenaAPI = {

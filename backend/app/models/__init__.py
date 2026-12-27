@@ -6,6 +6,7 @@ from app.models.learning import LearningPath, LearningRecord
 from app.models.chat import ChatSession, ChatMessage
 from app.models.exam import ExamQuestion, ExamRecord
 from app.models.course import Course, CourseLesson
+from app.models.audit import AdminAuditLog
 
 __all__ = [
     "User",
@@ -20,4 +21,5 @@ __all__ = [
     "ExamRecord",
     "Course",
     "CourseLesson",
+    "AdminAuditLog",
 ]

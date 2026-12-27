@@ -1,0 +1,2522 @@
+[
+  {
+    "id": "P1_ai_intro_chapter_2_document",
+    "domain_id": "ai_intro",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "搜索算法与启发式搜索",
+    "message": "帮我生成一份「搜索算法与启发式搜索」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "启发式搜索"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_ai_intro_chapter_2_lab_guide",
+    "domain_id": "ai_intro",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "搜索算法与启发式搜索",
+    "message": "帮我生成一份「搜索算法与启发式搜索」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_2",
+    "core_points": [
+      "启发式搜索"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_ai_intro_chapter_2_code_case",
+    "domain_id": "ai_intro",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "搜索算法与启发式搜索",
+    "message": "帮我生成一份「搜索算法与启发式搜索」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_2",
+    "core_points": [
+      "启发式搜索"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_ai_intro_chapter_2_quiz",
+    "domain_id": "ai_intro",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "搜索算法与启发式搜索",
+    "message": "帮我生成一份「搜索算法与启发式搜索」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_2",
+    "core_points": [
+      "启发式搜索"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P2_ai_intro_chapter_2_document",
+    "domain_id": "ai_intro",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "搜索算法与启发式搜索",
+    "message": "帮我生成一份「搜索算法与启发式搜索」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "启发式搜索"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_ai_intro_chapter_2_lab_guide",
+    "domain_id": "ai_intro",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "搜索算法与启发式搜索",
+    "message": "帮我生成一份「搜索算法与启发式搜索」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_2",
+    "core_points": [
+      "启发式搜索"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_ai_intro_chapter_2_code_case",
+    "domain_id": "ai_intro",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "搜索算法与启发式搜索",
+    "message": "帮我生成一份「搜索算法与启发式搜索」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_2",
+    "core_points": [
+      "启发式搜索"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_ai_intro_chapter_2_quiz",
+    "domain_id": "ai_intro",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "搜索算法与启发式搜索",
+    "message": "帮我生成一份「搜索算法与启发式搜索」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_2",
+    "core_points": [
+      "启发式搜索"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P3_ai_intro_chapter_2_document",
+    "domain_id": "ai_intro",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "搜索算法与启发式搜索",
+    "message": "帮我生成一份「搜索算法与启发式搜索」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "启发式搜索"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_ai_intro_chapter_2_lab_guide",
+    "domain_id": "ai_intro",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "搜索算法与启发式搜索",
+    "message": "帮我生成一份「搜索算法与启发式搜索」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_2",
+    "core_points": [
+      "启发式搜索"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_ai_intro_chapter_2_code_case",
+    "domain_id": "ai_intro",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "搜索算法与启发式搜索",
+    "message": "帮我生成一份「搜索算法与启发式搜索」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_2",
+    "core_points": [
+      "启发式搜索"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_ai_intro_chapter_2_quiz",
+    "domain_id": "ai_intro",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "搜索算法与启发式搜索",
+    "message": "帮我生成一份「搜索算法与启发式搜索」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_2",
+    "core_points": [
+      "启发式搜索"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P1_ai_intro_chapter_4_document",
+    "domain_id": "ai_intro",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "机器学习过拟合与模型评估",
+    "message": "帮我生成一份「机器学习过拟合与模型评估」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_4",
+    "core_points": [
+      "过拟合 / 灾难性遗忘",
+      "评估指标"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_ai_intro_chapter_4_lab_guide",
+    "domain_id": "ai_intro",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "机器学习过拟合与模型评估",
+    "message": "帮我生成一份「机器学习过拟合与模型评估」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_4",
+    "core_points": [
+      "过拟合 / 灾难性遗忘",
+      "评估指标"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_ai_intro_chapter_4_code_case",
+    "domain_id": "ai_intro",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "机器学习过拟合与模型评估",
+    "message": "帮我生成一份「机器学习过拟合与模型评估」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_4",
+    "core_points": [
+      "过拟合 / 灾难性遗忘",
+      "评估指标"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_ai_intro_chapter_4_quiz",
+    "domain_id": "ai_intro",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "机器学习过拟合与模型评估",
+    "message": "帮我生成一份「机器学习过拟合与模型评估」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_4",
+    "core_points": [
+      "过拟合 / 灾难性遗忘",
+      "评估指标"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P2_ai_intro_chapter_4_document",
+    "domain_id": "ai_intro",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "机器学习过拟合与模型评估",
+    "message": "帮我生成一份「机器学习过拟合与模型评估」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_4",
+    "core_points": [
+      "过拟合 / 灾难性遗忘",
+      "评估指标"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_ai_intro_chapter_4_lab_guide",
+    "domain_id": "ai_intro",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "机器学习过拟合与模型评估",
+    "message": "帮我生成一份「机器学习过拟合与模型评估」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_4",
+    "core_points": [
+      "过拟合 / 灾难性遗忘",
+      "评估指标"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_ai_intro_chapter_4_code_case",
+    "domain_id": "ai_intro",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "机器学习过拟合与模型评估",
+    "message": "帮我生成一份「机器学习过拟合与模型评估」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_4",
+    "core_points": [
+      "过拟合 / 灾难性遗忘",
+      "评估指标"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_ai_intro_chapter_4_quiz",
+    "domain_id": "ai_intro",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "机器学习过拟合与模型评估",
+    "message": "帮我生成一份「机器学习过拟合与模型评估」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_4",
+    "core_points": [
+      "过拟合 / 灾难性遗忘",
+      "评估指标"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P3_ai_intro_chapter_4_document",
+    "domain_id": "ai_intro",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "机器学习过拟合与模型评估",
+    "message": "帮我生成一份「机器学习过拟合与模型评估」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_4",
+    "core_points": [
+      "过拟合 / 灾难性遗忘",
+      "评估指标"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_ai_intro_chapter_4_lab_guide",
+    "domain_id": "ai_intro",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "机器学习过拟合与模型评估",
+    "message": "帮我生成一份「机器学习过拟合与模型评估」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_4",
+    "core_points": [
+      "过拟合 / 灾难性遗忘",
+      "评估指标"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_ai_intro_chapter_4_code_case",
+    "domain_id": "ai_intro",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "机器学习过拟合与模型评估",
+    "message": "帮我生成一份「机器学习过拟合与模型评估」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_4",
+    "core_points": [
+      "过拟合 / 灾难性遗忘",
+      "评估指标"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_ai_intro_chapter_4_quiz",
+    "domain_id": "ai_intro",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "机器学习过拟合与模型评估",
+    "message": "帮我生成一份「机器学习过拟合与模型评估」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_4",
+    "core_points": [
+      "过拟合 / 灾难性遗忘",
+      "评估指标"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P1_ai_intro_chapter_8_document",
+    "domain_id": "ai_intro",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "深度强化学习与马尔可夫决策",
+    "message": "帮我生成一份「深度强化学习与马尔可夫决策」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_8",
+    "core_points": [
+      "马尔可夫决策过程"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_ai_intro_chapter_8_lab_guide",
+    "domain_id": "ai_intro",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "深度强化学习与马尔可夫决策",
+    "message": "帮我生成一份「深度强化学习与马尔可夫决策」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_8",
+    "core_points": [
+      "马尔可夫决策过程"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_ai_intro_chapter_8_code_case",
+    "domain_id": "ai_intro",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "深度强化学习与马尔可夫决策",
+    "message": "帮我生成一份「深度强化学习与马尔可夫决策」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_8",
+    "core_points": [
+      "马尔可夫决策过程"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_ai_intro_chapter_8_quiz",
+    "domain_id": "ai_intro",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "深度强化学习与马尔可夫决策",
+    "message": "帮我生成一份「深度强化学习与马尔可夫决策」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_8",
+    "core_points": [
+      "马尔可夫决策过程"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P2_ai_intro_chapter_8_document",
+    "domain_id": "ai_intro",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "深度强化学习与马尔可夫决策",
+    "message": "帮我生成一份「深度强化学习与马尔可夫决策」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_8",
+    "core_points": [
+      "马尔可夫决策过程"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_ai_intro_chapter_8_lab_guide",
+    "domain_id": "ai_intro",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "深度强化学习与马尔可夫决策",
+    "message": "帮我生成一份「深度强化学习与马尔可夫决策」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_8",
+    "core_points": [
+      "马尔可夫决策过程"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_ai_intro_chapter_8_code_case",
+    "domain_id": "ai_intro",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "深度强化学习与马尔可夫决策",
+    "message": "帮我生成一份「深度强化学习与马尔可夫决策」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_8",
+    "core_points": [
+      "马尔可夫决策过程"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_ai_intro_chapter_8_quiz",
+    "domain_id": "ai_intro",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "深度强化学习与马尔可夫决策",
+    "message": "帮我生成一份「深度强化学习与马尔可夫决策」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_8",
+    "core_points": [
+      "马尔可夫决策过程"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P3_ai_intro_chapter_8_document",
+    "domain_id": "ai_intro",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "深度强化学习与马尔可夫决策",
+    "message": "帮我生成一份「深度强化学习与马尔可夫决策」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_8",
+    "core_points": [
+      "马尔可夫决策过程"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_ai_intro_chapter_8_lab_guide",
+    "domain_id": "ai_intro",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "深度强化学习与马尔可夫决策",
+    "message": "帮我生成一份「深度强化学习与马尔可夫决策」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_8",
+    "core_points": [
+      "马尔可夫决策过程"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_ai_intro_chapter_8_code_case",
+    "domain_id": "ai_intro",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "深度强化学习与马尔可夫决策",
+    "message": "帮我生成一份「深度强化学习与马尔可夫决策」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_8",
+    "core_points": [
+      "马尔可夫决策过程"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_ai_intro_chapter_8_quiz",
+    "domain_id": "ai_intro",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "深度强化学习与马尔可夫决策",
+    "message": "帮我生成一份「深度强化学习与马尔可夫决策」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_8",
+    "core_points": [
+      "马尔可夫决策过程"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P1_ai_engineering_chapter_1_document",
+    "domain_id": "ai_engineering",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "Prompt 工程结构化模板",
+    "message": "帮我生成一份「Prompt 工程结构化模板」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_1",
+    "core_points": [
+      "system prompt",
+      "few-shot",
+      "温度"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_ai_engineering_chapter_1_lab_guide",
+    "domain_id": "ai_engineering",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "Prompt 工程结构化模板",
+    "message": "帮我生成一份「Prompt 工程结构化模板」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_1",
+    "core_points": [
+      "system prompt",
+      "few-shot",
+      "温度"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_ai_engineering_chapter_1_code_case",
+    "domain_id": "ai_engineering",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "Prompt 工程结构化模板",
+    "message": "帮我生成一份「Prompt 工程结构化模板」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_1",
+    "core_points": [
+      "system prompt",
+      "few-shot",
+      "温度"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_ai_engineering_chapter_1_quiz",
+    "domain_id": "ai_engineering",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "Prompt 工程结构化模板",
+    "message": "帮我生成一份「Prompt 工程结构化模板」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_1",
+    "core_points": [
+      "system prompt",
+      "few-shot",
+      "温度"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P2_ai_engineering_chapter_1_document",
+    "domain_id": "ai_engineering",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "Prompt 工程结构化模板",
+    "message": "帮我生成一份「Prompt 工程结构化模板」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_1",
+    "core_points": [
+      "system prompt",
+      "few-shot",
+      "温度"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_ai_engineering_chapter_1_lab_guide",
+    "domain_id": "ai_engineering",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "Prompt 工程结构化模板",
+    "message": "帮我生成一份「Prompt 工程结构化模板」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_1",
+    "core_points": [
+      "system prompt",
+      "few-shot",
+      "温度"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_ai_engineering_chapter_1_code_case",
+    "domain_id": "ai_engineering",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "Prompt 工程结构化模板",
+    "message": "帮我生成一份「Prompt 工程结构化模板」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_1",
+    "core_points": [
+      "system prompt",
+      "few-shot",
+      "温度"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_ai_engineering_chapter_1_quiz",
+    "domain_id": "ai_engineering",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "Prompt 工程结构化模板",
+    "message": "帮我生成一份「Prompt 工程结构化模板」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_1",
+    "core_points": [
+      "system prompt",
+      "few-shot",
+      "温度"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P3_ai_engineering_chapter_1_document",
+    "domain_id": "ai_engineering",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "Prompt 工程结构化模板",
+    "message": "帮我生成一份「Prompt 工程结构化模板」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_1",
+    "core_points": [
+      "system prompt",
+      "few-shot",
+      "温度"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_ai_engineering_chapter_1_lab_guide",
+    "domain_id": "ai_engineering",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "Prompt 工程结构化模板",
+    "message": "帮我生成一份「Prompt 工程结构化模板」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_1",
+    "core_points": [
+      "system prompt",
+      "few-shot",
+      "温度"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_ai_engineering_chapter_1_code_case",
+    "domain_id": "ai_engineering",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "Prompt 工程结构化模板",
+    "message": "帮我生成一份「Prompt 工程结构化模板」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_1",
+    "core_points": [
+      "system prompt",
+      "few-shot",
+      "温度"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_ai_engineering_chapter_1_quiz",
+    "domain_id": "ai_engineering",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "Prompt 工程结构化模板",
+    "message": "帮我生成一份「Prompt 工程结构化模板」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_1",
+    "core_points": [
+      "system prompt",
+      "few-shot",
+      "温度"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P1_ai_engineering_chapter_2_document",
+    "domain_id": "ai_engineering",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "RAG 检索增强与混合召回",
+    "message": "帮我生成一份「RAG 检索增强与混合召回」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索增强生成",
+      "分块",
+      "重排序"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_ai_engineering_chapter_2_lab_guide",
+    "domain_id": "ai_engineering",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "RAG 检索增强与混合召回",
+    "message": "帮我生成一份「RAG 检索增强与混合召回」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索增强生成",
+      "分块",
+      "重排序"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_ai_engineering_chapter_2_code_case",
+    "domain_id": "ai_engineering",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "RAG 检索增强与混合召回",
+    "message": "帮我生成一份「RAG 检索增强与混合召回」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索增强生成",
+      "分块",
+      "重排序"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_ai_engineering_chapter_2_quiz",
+    "domain_id": "ai_engineering",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "RAG 检索增强与混合召回",
+    "message": "帮我生成一份「RAG 检索增强与混合召回」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索增强生成",
+      "分块",
+      "重排序"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P2_ai_engineering_chapter_2_document",
+    "domain_id": "ai_engineering",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "RAG 检索增强与混合召回",
+    "message": "帮我生成一份「RAG 检索增强与混合召回」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索增强生成",
+      "分块",
+      "重排序"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_ai_engineering_chapter_2_lab_guide",
+    "domain_id": "ai_engineering",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "RAG 检索增强与混合召回",
+    "message": "帮我生成一份「RAG 检索增强与混合召回」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索增强生成",
+      "分块",
+      "重排序"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_ai_engineering_chapter_2_code_case",
+    "domain_id": "ai_engineering",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "RAG 检索增强与混合召回",
+    "message": "帮我生成一份「RAG 检索增强与混合召回」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索增强生成",
+      "分块",
+      "重排序"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_ai_engineering_chapter_2_quiz",
+    "domain_id": "ai_engineering",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "RAG 检索增强与混合召回",
+    "message": "帮我生成一份「RAG 检索增强与混合召回」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索增强生成",
+      "分块",
+      "重排序"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P3_ai_engineering_chapter_2_document",
+    "domain_id": "ai_engineering",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "RAG 检索增强与混合召回",
+    "message": "帮我生成一份「RAG 检索增强与混合召回」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索增强生成",
+      "分块",
+      "重排序"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_ai_engineering_chapter_2_lab_guide",
+    "domain_id": "ai_engineering",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "RAG 检索增强与混合召回",
+    "message": "帮我生成一份「RAG 检索增强与混合召回」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索增强生成",
+      "分块",
+      "重排序"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_ai_engineering_chapter_2_code_case",
+    "domain_id": "ai_engineering",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "RAG 检索增强与混合召回",
+    "message": "帮我生成一份「RAG 检索增强与混合召回」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索增强生成",
+      "分块",
+      "重排序"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_ai_engineering_chapter_2_quiz",
+    "domain_id": "ai_engineering",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "RAG 检索增强与混合召回",
+    "message": "帮我生成一份「RAG 检索增强与混合召回」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_2",
+    "core_points": [
+      "检索增强生成",
+      "分块",
+      "重排序"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P1_ai_engineering_chapter_3_document",
+    "domain_id": "ai_engineering",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "LoRA/QLoRA 模型微调流程",
+    "message": "帮我生成一份「LoRA/QLoRA 模型微调流程」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_3",
+    "core_points": [
+      "LoRA",
+      "QLoRA",
+      "指令微调"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_ai_engineering_chapter_3_lab_guide",
+    "domain_id": "ai_engineering",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "LoRA/QLoRA 模型微调流程",
+    "message": "帮我生成一份「LoRA/QLoRA 模型微调流程」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_3",
+    "core_points": [
+      "LoRA",
+      "QLoRA",
+      "指令微调"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_ai_engineering_chapter_3_code_case",
+    "domain_id": "ai_engineering",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "LoRA/QLoRA 模型微调流程",
+    "message": "帮我生成一份「LoRA/QLoRA 模型微调流程」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_3",
+    "core_points": [
+      "LoRA",
+      "QLoRA",
+      "指令微调"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_ai_engineering_chapter_3_quiz",
+    "domain_id": "ai_engineering",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "LoRA/QLoRA 模型微调流程",
+    "message": "帮我生成一份「LoRA/QLoRA 模型微调流程」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_3",
+    "core_points": [
+      "LoRA",
+      "QLoRA",
+      "指令微调"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P2_ai_engineering_chapter_3_document",
+    "domain_id": "ai_engineering",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "LoRA/QLoRA 模型微调流程",
+    "message": "帮我生成一份「LoRA/QLoRA 模型微调流程」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_3",
+    "core_points": [
+      "LoRA",
+      "QLoRA",
+      "指令微调"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_ai_engineering_chapter_3_lab_guide",
+    "domain_id": "ai_engineering",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "LoRA/QLoRA 模型微调流程",
+    "message": "帮我生成一份「LoRA/QLoRA 模型微调流程」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_3",
+    "core_points": [
+      "LoRA",
+      "QLoRA",
+      "指令微调"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_ai_engineering_chapter_3_code_case",
+    "domain_id": "ai_engineering",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "LoRA/QLoRA 模型微调流程",
+    "message": "帮我生成一份「LoRA/QLoRA 模型微调流程」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_3",
+    "core_points": [
+      "LoRA",
+      "QLoRA",
+      "指令微调"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_ai_engineering_chapter_3_quiz",
+    "domain_id": "ai_engineering",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "LoRA/QLoRA 模型微调流程",
+    "message": "帮我生成一份「LoRA/QLoRA 模型微调流程」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_3",
+    "core_points": [
+      "LoRA",
+      "QLoRA",
+      "指令微调"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P3_ai_engineering_chapter_3_document",
+    "domain_id": "ai_engineering",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "LoRA/QLoRA 模型微调流程",
+    "message": "帮我生成一份「LoRA/QLoRA 模型微调流程」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_3",
+    "core_points": [
+      "LoRA",
+      "QLoRA",
+      "指令微调"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_ai_engineering_chapter_3_lab_guide",
+    "domain_id": "ai_engineering",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "LoRA/QLoRA 模型微调流程",
+    "message": "帮我生成一份「LoRA/QLoRA 模型微调流程」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_3",
+    "core_points": [
+      "LoRA",
+      "QLoRA",
+      "指令微调"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_ai_engineering_chapter_3_code_case",
+    "domain_id": "ai_engineering",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "LoRA/QLoRA 模型微调流程",
+    "message": "帮我生成一份「LoRA/QLoRA 模型微调流程」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_3",
+    "core_points": [
+      "LoRA",
+      "QLoRA",
+      "指令微调"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_ai_engineering_chapter_3_quiz",
+    "domain_id": "ai_engineering",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "LoRA/QLoRA 模型微调流程",
+    "message": "帮我生成一份「LoRA/QLoRA 模型微调流程」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_3",
+    "core_points": [
+      "LoRA",
+      "QLoRA",
+      "指令微调"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P1_industrial_iot_chapter_1_document",
+    "domain_id": "industrial_iot",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "工业协议 Modbus/OPC UA 与断网续传",
+    "message": "帮我生成一份「工业协议 Modbus/OPC UA 与断网续传」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_1",
+    "core_points": [
+      "Modbus TCP",
+      "OPC UA",
+      "断网续传"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_industrial_iot_chapter_1_lab_guide",
+    "domain_id": "industrial_iot",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "工业协议 Modbus/OPC UA 与断网续传",
+    "message": "帮我生成一份「工业协议 Modbus/OPC UA 与断网续传」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_1",
+    "core_points": [
+      "Modbus TCP",
+      "OPC UA",
+      "断网续传"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_industrial_iot_chapter_1_code_case",
+    "domain_id": "industrial_iot",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "工业协议 Modbus/OPC UA 与断网续传",
+    "message": "帮我生成一份「工业协议 Modbus/OPC UA 与断网续传」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_1",
+    "core_points": [
+      "Modbus TCP",
+      "OPC UA",
+      "断网续传"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_industrial_iot_chapter_1_quiz",
+    "domain_id": "industrial_iot",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "工业协议 Modbus/OPC UA 与断网续传",
+    "message": "帮我生成一份「工业协议 Modbus/OPC UA 与断网续传」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_1",
+    "core_points": [
+      "Modbus TCP",
+      "OPC UA",
+      "断网续传"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P2_industrial_iot_chapter_1_document",
+    "domain_id": "industrial_iot",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "工业协议 Modbus/OPC UA 与断网续传",
+    "message": "帮我生成一份「工业协议 Modbus/OPC UA 与断网续传」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_1",
+    "core_points": [
+      "Modbus TCP",
+      "OPC UA",
+      "断网续传"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_industrial_iot_chapter_1_lab_guide",
+    "domain_id": "industrial_iot",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "工业协议 Modbus/OPC UA 与断网续传",
+    "message": "帮我生成一份「工业协议 Modbus/OPC UA 与断网续传」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_1",
+    "core_points": [
+      "Modbus TCP",
+      "OPC UA",
+      "断网续传"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_industrial_iot_chapter_1_code_case",
+    "domain_id": "industrial_iot",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "工业协议 Modbus/OPC UA 与断网续传",
+    "message": "帮我生成一份「工业协议 Modbus/OPC UA 与断网续传」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_1",
+    "core_points": [
+      "Modbus TCP",
+      "OPC UA",
+      "断网续传"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_industrial_iot_chapter_1_quiz",
+    "domain_id": "industrial_iot",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "工业协议 Modbus/OPC UA 与断网续传",
+    "message": "帮我生成一份「工业协议 Modbus/OPC UA 与断网续传」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_1",
+    "core_points": [
+      "Modbus TCP",
+      "OPC UA",
+      "断网续传"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P3_industrial_iot_chapter_1_document",
+    "domain_id": "industrial_iot",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "工业协议 Modbus/OPC UA 与断网续传",
+    "message": "帮我生成一份「工业协议 Modbus/OPC UA 与断网续传」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_1",
+    "core_points": [
+      "Modbus TCP",
+      "OPC UA",
+      "断网续传"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_industrial_iot_chapter_1_lab_guide",
+    "domain_id": "industrial_iot",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "工业协议 Modbus/OPC UA 与断网续传",
+    "message": "帮我生成一份「工业协议 Modbus/OPC UA 与断网续传」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_1",
+    "core_points": [
+      "Modbus TCP",
+      "OPC UA",
+      "断网续传"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_industrial_iot_chapter_1_code_case",
+    "domain_id": "industrial_iot",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "工业协议 Modbus/OPC UA 与断网续传",
+    "message": "帮我生成一份「工业协议 Modbus/OPC UA 与断网续传」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_1",
+    "core_points": [
+      "Modbus TCP",
+      "OPC UA",
+      "断网续传"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_industrial_iot_chapter_1_quiz",
+    "domain_id": "industrial_iot",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "工业协议 Modbus/OPC UA 与断网续传",
+    "message": "帮我生成一份「工业协议 Modbus/OPC UA 与断网续传」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_1",
+    "core_points": [
+      "Modbus TCP",
+      "OPC UA",
+      "断网续传"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P1_industrial_iot_chapter_2_document",
+    "domain_id": "industrial_iot",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "振动信号 FFT 与轴承包络解调",
+    "message": "帮我生成一份「振动信号 FFT 与轴承包络解调」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "峭度",
+      "包络解调",
+      "防数据泄露"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_industrial_iot_chapter_2_lab_guide",
+    "domain_id": "industrial_iot",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "振动信号 FFT 与轴承包络解调",
+    "message": "帮我生成一份「振动信号 FFT 与轴承包络解调」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_2",
+    "core_points": [
+      "峭度",
+      "包络解调",
+      "防数据泄露"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_industrial_iot_chapter_2_code_case",
+    "domain_id": "industrial_iot",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "振动信号 FFT 与轴承包络解调",
+    "message": "帮我生成一份「振动信号 FFT 与轴承包络解调」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_2",
+    "core_points": [
+      "峭度",
+      "包络解调",
+      "防数据泄露"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_industrial_iot_chapter_2_quiz",
+    "domain_id": "industrial_iot",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "振动信号 FFT 与轴承包络解调",
+    "message": "帮我生成一份「振动信号 FFT 与轴承包络解调」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_2",
+    "core_points": [
+      "峭度",
+      "包络解调",
+      "防数据泄露"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P2_industrial_iot_chapter_2_document",
+    "domain_id": "industrial_iot",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "振动信号 FFT 与轴承包络解调",
+    "message": "帮我生成一份「振动信号 FFT 与轴承包络解调」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "峭度",
+      "包络解调",
+      "防数据泄露"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_industrial_iot_chapter_2_lab_guide",
+    "domain_id": "industrial_iot",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "振动信号 FFT 与轴承包络解调",
+    "message": "帮我生成一份「振动信号 FFT 与轴承包络解调」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_2",
+    "core_points": [
+      "峭度",
+      "包络解调",
+      "防数据泄露"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_industrial_iot_chapter_2_code_case",
+    "domain_id": "industrial_iot",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "振动信号 FFT 与轴承包络解调",
+    "message": "帮我生成一份「振动信号 FFT 与轴承包络解调」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_2",
+    "core_points": [
+      "峭度",
+      "包络解调",
+      "防数据泄露"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_industrial_iot_chapter_2_quiz",
+    "domain_id": "industrial_iot",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "振动信号 FFT 与轴承包络解调",
+    "message": "帮我生成一份「振动信号 FFT 与轴承包络解调」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_2",
+    "core_points": [
+      "峭度",
+      "包络解调",
+      "防数据泄露"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P3_industrial_iot_chapter_2_document",
+    "domain_id": "industrial_iot",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "振动信号 FFT 与轴承包络解调",
+    "message": "帮我生成一份「振动信号 FFT 与轴承包络解调」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_2",
+    "core_points": [
+      "峭度",
+      "包络解调",
+      "防数据泄露"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_industrial_iot_chapter_2_lab_guide",
+    "domain_id": "industrial_iot",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "振动信号 FFT 与轴承包络解调",
+    "message": "帮我生成一份「振动信号 FFT 与轴承包络解调」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_2",
+    "core_points": [
+      "峭度",
+      "包络解调",
+      "防数据泄露"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_industrial_iot_chapter_2_code_case",
+    "domain_id": "industrial_iot",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "振动信号 FFT 与轴承包络解调",
+    "message": "帮我生成一份「振动信号 FFT 与轴承包络解调」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_2",
+    "core_points": [
+      "峭度",
+      "包络解调",
+      "防数据泄露"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_industrial_iot_chapter_2_quiz",
+    "domain_id": "industrial_iot",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "振动信号 FFT 与轴承包络解调",
+    "message": "帮我生成一份「振动信号 FFT 与轴承包络解调」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_2",
+    "core_points": [
+      "峭度",
+      "包络解调",
+      "防数据泄露"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P1_industrial_iot_chapter_3_document",
+    "domain_id": "industrial_iot",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "预测性维护 RUL 与告警分级闭环",
+    "message": "帮我生成一份「预测性维护 RUL 与告警分级闭环」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_3",
+    "core_points": [
+      "RUL 预测",
+      "告警分级"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_industrial_iot_chapter_3_lab_guide",
+    "domain_id": "industrial_iot",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "预测性维护 RUL 与告警分级闭环",
+    "message": "帮我生成一份「预测性维护 RUL 与告警分级闭环」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_3",
+    "core_points": [
+      "RUL 预测",
+      "告警分级"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_industrial_iot_chapter_3_code_case",
+    "domain_id": "industrial_iot",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "预测性维护 RUL 与告警分级闭环",
+    "message": "帮我生成一份「预测性维护 RUL 与告警分级闭环」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_3",
+    "core_points": [
+      "RUL 预测",
+      "告警分级"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P1_industrial_iot_chapter_3_quiz",
+    "domain_id": "industrial_iot",
+    "profile_id": "P1",
+    "profile": {
+      "summary": "本科 CS 学生，理论强、代码经验中等、目标就业",
+      "dimensions": {
+        "education": "本科 CS",
+        "experience": "中等",
+        "goal": "就业",
+        "learning_style": "理论+实操结合"
+      }
+    },
+    "topic": "预测性维护 RUL 与告警分级闭环",
+    "message": "帮我生成一份「预测性维护 RUL 与告警分级闭环」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_3",
+    "core_points": [
+      "RUL 预测",
+      "告警分级"
+    ],
+    "expected_difficulty": "中级"
+  },
+  {
+    "id": "P2_industrial_iot_chapter_3_document",
+    "domain_id": "industrial_iot",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "预测性维护 RUL 与告警分级闭环",
+    "message": "帮我生成一份「预测性维护 RUL 与告警分级闭环」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_3",
+    "core_points": [
+      "RUL 预测",
+      "告警分级"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_industrial_iot_chapter_3_lab_guide",
+    "domain_id": "industrial_iot",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "预测性维护 RUL 与告警分级闭环",
+    "message": "帮我生成一份「预测性维护 RUL 与告警分级闭环」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_3",
+    "core_points": [
+      "RUL 预测",
+      "告警分级"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_industrial_iot_chapter_3_code_case",
+    "domain_id": "industrial_iot",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "预测性维护 RUL 与告警分级闭环",
+    "message": "帮我生成一份「预测性维护 RUL 与告警分级闭环」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_3",
+    "core_points": [
+      "RUL 预测",
+      "告警分级"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P2_industrial_iot_chapter_3_quiz",
+    "domain_id": "industrial_iot",
+    "profile_id": "P2",
+    "profile": {
+      "summary": "非 CS 工科零基础学习者，对数学公式易畏难，偏好通俗类比与分步示例",
+      "dimensions": {
+        "education": "非 CS 工科",
+        "experience": "零基础",
+        "goal": "入门认知",
+        "learning_style": "类比+图解"
+      }
+    },
+    "topic": "预测性维护 RUL 与告警分级闭环",
+    "message": "帮我生成一份「预测性维护 RUL 与告警分级闭环」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_3",
+    "core_points": [
+      "RUL 预测",
+      "告警分级"
+    ],
+    "expected_difficulty": "入门"
+  },
+  {
+    "id": "P3_industrial_iot_chapter_3_document",
+    "domain_id": "industrial_iot",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "预测性维护 RUL 与告警分级闭环",
+    "message": "帮我生成一份「预测性维护 RUL 与告警分级闭环」的学习文档，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "document",
+    "chapter": "chapter_3",
+    "core_points": [
+      "RUL 预测",
+      "告警分级"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_industrial_iot_chapter_3_lab_guide",
+    "domain_id": "industrial_iot",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "预测性维护 RUL 与告警分级闭环",
+    "message": "帮我生成一份「预测性维护 RUL 与告警分级闭环」的实操指南，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "lab_guide",
+    "chapter": "chapter_3",
+    "core_points": [
+      "RUL 预测",
+      "告警分级"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_industrial_iot_chapter_3_code_case",
+    "domain_id": "industrial_iot",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "预测性维护 RUL 与告警分级闭环",
+    "message": "帮我生成一份「预测性维护 RUL 与告警分级闭环」的代码案例，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "code_case",
+    "chapter": "chapter_3",
+    "core_points": [
+      "RUL 预测",
+      "告警分级"
+    ],
+    "expected_difficulty": "进阶"
+  },
+  {
+    "id": "P3_industrial_iot_chapter_3_quiz",
+    "domain_id": "industrial_iot",
+    "profile_id": "P3",
+    "profile": {
+      "summary": "在职硕士转岗工程方向，关注选型对比、上线排错与生产可靠性",
+      "dimensions": {
+        "education": "在职硕士",
+        "experience": "工程经验丰富",
+        "goal": "转岗落地",
+        "learning_style": "案例+清单"
+      }
+    },
+    "topic": "预测性维护 RUL 与告警分级闭环",
+    "message": "帮我生成一份「预测性维护 RUL 与告警分级闭环」的分阶测试题，严格依据对应领域知识库内容并标注参考来源。",
+    "resource_type": "quiz",
+    "chapter": "chapter_3",
+    "core_points": [
+      "RUL 预测",
+      "告警分级"
+    ],
+    "expected_difficulty": "进阶"
+  }
+]

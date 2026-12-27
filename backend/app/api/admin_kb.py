@@ -12,6 +12,7 @@ from app.core.security import get_current_admin
 from app.db import get_db
 from app.models.exam import ExamQuestion
 from app.models.user import User
+from app.services.audit import log_admin_action
 from app.services.kb_ingestion import kb_ingestion
 from app.services.knowledge_base import kb
 
@@ -56,10 +57,12 @@ async def list_domains(
 @router.post("/domains")
 async def create_domain(
     req: DomainCreateRequest,
+    db: AsyncSession = Depends(get_db),
     _admin: User = Depends(get_current_admin),
 ):
     try:
         info = kb_ingestion.create_domain(req.domain_id, req.course_name, req.description)
+        await log_admin_action(db, _admin, "kb.domain.create", "kb_domain", info["domain_id"], f"创建草稿领域: {info['course_name']}")
         return {"ok": True, "domain": info}
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -71,6 +74,7 @@ async def upload_document(
     file: UploadFile = File(...),
     chapter_title: Optional[str] = Form(None),
     replace_existing: bool = Form(False),
+    db: AsyncSession = Depends(get_db),
     _admin: User = Depends(get_current_admin),
 ):
     raw_bytes = await file.read()
@@ -85,6 +89,7 @@ async def upload_document(
             chapter_title=chapter_title,
             replace_existing=replace_existing,
         )
+        await log_admin_action(db, _admin, "kb.upload", "kb_domain", domain_id, f"上传解析 {file.filename}（{result['added_chunks']} 条切片）")
         return {"ok": True, **result}
     except FileNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))
@@ -131,10 +136,12 @@ async def update_chunk(
 async def delete_chunk(
     domain_id: str,
     chunk_id: str,
+    db: AsyncSession = Depends(get_db),
     _admin: User = Depends(get_current_admin),
 ):
     try:
         result = kb_ingestion.delete_chunk(domain_id, chunk_id)
+        await log_admin_action(db, _admin, "kb.chunk.delete", "kb_chunk", chunk_id, f"领域 {domain_id} 剔除切片 {chunk_id}")
         return {"ok": True, **result}
     except FileNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))
@@ -193,10 +200,12 @@ async def extract_meta(
 async def publish_domain(
     domain_id: str,
     req: PublishRequest = PublishRequest(),
+    db: AsyncSession = Depends(get_db),
     _admin: User = Depends(get_current_admin),
 ):
     try:
         result = await kb_ingestion.publish_domain(domain_id, allow_bad=req.allow_bad)
+        await log_admin_action(db, _admin, "kb.domain.publish", "kb_domain", domain_id, f"发布领域 {domain_id} 上线（{result['total_chapters']} 章）")
         return {"ok": True, **result}
     except FileNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))
@@ -207,10 +216,12 @@ async def publish_domain(
 @router.post("/domains/{domain_id}/unpublish")
 async def unpublish_domain(
     domain_id: str,
+    db: AsyncSession = Depends(get_db),
     _admin: User = Depends(get_current_admin),
 ):
     try:
         result = kb_ingestion.unpublish_domain(domain_id)
+        await log_admin_action(db, _admin, "kb.domain.unpublish", "kb_domain", domain_id, f"下线领域 {domain_id} 回退为草稿")
         return {"ok": True, **result}
     except FileNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))

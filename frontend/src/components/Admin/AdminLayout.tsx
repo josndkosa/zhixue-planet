@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { BarChart3, Users, HelpCircle, BookOpen, ChevronLeft, Menu, ArrowLeft, Shield, MessageSquare, Brain, Sparkles, Database } from 'lucide-react'
+import { BarChart3, Users, HelpCircle, BookOpen, ChevronLeft, Menu, ArrowLeft, Shield, MessageSquare, Brain, Sparkles, Database, FlaskConical, ScrollText } from 'lucide-react'
 import { useStore } from '../../store/useStore'
 
 const navItems = [
@@ -12,6 +12,8 @@ const navItems = [
   { path: '/admin/courses', label: '课程管理', icon: BookOpen },
   { path: '/admin/knowledge-base', label: '知识库引擎', icon: Database },
   { path: '/admin/resources', label: '资源管理', icon: Sparkles },
+  { path: '/admin/evaluation', label: '评测与消融实证', icon: FlaskConical },
+  { path: '/admin/audit-logs', label: '操作审计日志', icon: ScrollText },
 ]
 
 export default function AdminLayout() {

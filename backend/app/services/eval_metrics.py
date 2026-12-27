@@ -20,6 +20,9 @@
 """
 from __future__ import annotations
 
+import math
+import statistics
+
 # fit_check 项里出现以下关键词之一 → 判不适配（spec §3.2）
 _UNFIT_KEYWORDS = ("不匹配", "超出", "过难", "过浅", "不适合")
 
@@ -100,7 +103,50 @@ TOPIC_KEYWORDS: dict[str, tuple[str, ...]] = {
     # 覆盖率修复补录：评测集 core_points 里出现但词表缺失的条目
     "LoRA": ("lora", "低秩适配", "低秩矩阵", "adapter"),
     "过拟合 / 灾难性遗忘": ("过拟合", "灾难性遗忘", "overfitting", "catastrophic forgetting", "遗忘"),
+    # Round 6 跨领域扩容（ai_intro + industrial_iot）
+    "启发式搜索": ("启发式搜索", "A*", "a*", "估价函数", "heuristic"),
+    "马尔可夫决策过程": ("马尔可夫", "MDP", "状态转移", "奖励", "Q-learning"),
+    "Modbus TCP": ("modbus", "Modbus", "保持寄存器", "只读权限"),
+    "OPC UA": ("opc ua", "OPC UA", "X.509", "信息模型"),
+    "断网续传": ("断网续传", "环形缓冲", "WAL", "Store-and-Forward", "幂等"),
+    "包络解调": ("包络解调", "希尔伯特", "Hilbert", "BPFO", "BPFI"),
+    "峭度": ("峭度", "Kurtosis", "峰值因子", "RMS"),
+    "RUL 预测": ("RUL", "剩余使用寿命", "Wiener", "LightGBM", "非对称"),
+    "告警分级": ("告警分级", "CMMS", "Shadow Mode", "影子模式", "工单"),
+    "防数据泄露": ("防数据泄露", "TimeSeriesSplit", "GroupKFold", "滑窗"),
 }
+
+
+def wilson_ci(k: int, n: int, z: float = 1.959964) -> dict:
+    """Wilson 95% 双侧置信区间（适合小样本/零事件比例估计）。"""
+    if n <= 0:
+        return {"lower": 0.0, "upper": 1.0, "center": 0.0}
+    p = k / n
+    z2 = z * z
+    denom = 1.0 + z2 / n
+    center = (p + z2 / (2.0 * n)) / denom
+    margin = (z / denom) * math.sqrt((p * (1.0 - p) + z2 / (4.0 * n)) / n)
+    return {
+        "lower": round(max(0.0, center - margin), 6),
+        "upper": round(min(1.0, center + margin), 6),
+        "center": round(center, 6),
+    }
+
+
+def rule_of_three_upper(n: int) -> float:
+    """零错误下的 3/n 经验 95% 单侧置信上界（例如 n=54 -> 5.56%, n=96 -> 3.13%, n=108 -> 2.78%）。"""
+    if n <= 0:
+        return 1.0
+    return round(min(1.0, 3.0 / n), 6)
+
+
+def one_sided_95_upper(k: int, n: int) -> float:
+    """95% 单侧置信上界：k=0 时用精确二项式 1 - 0.05^(1/n)；k>0 时取 Wilson 上界。"""
+    if n <= 0:
+        return 1.0
+    if k <= 0:
+        return round(1.0 - (0.05 ** (1.0 / n)), 6)
+    return wilson_ci(k, n, z=1.644854)["upper"]
 
 
 def is_hallucinated(case: dict) -> bool:
@@ -199,13 +245,29 @@ def aggregate_metrics(cases: list[dict]) -> dict:
         }
     n_hallucinated = sum(1 for c in cases if is_hallucinated(c))
     n_unfit = sum(1 for c in cases if not is_fit_matched(c))
+    n_caught = sum(
+        1 for c in cases
+        if (c.get("review") or {}).get("status") in (STATUS_REJECT, STATUS_DEGRADE)
+        or bool((c.get("debate") or {}).get("challenges"))
+    )
     coverages = [compute_coverage(c.get("content", ""), c.get("core_points", [])) for c in cases]
     coverage_rate = sum(coverages) / n_total
+
+    elapsed_vals = [float(c["elapsed_sec"]) for c in cases if isinstance(c.get("elapsed_sec"), (int, float))]
+    token_vals = [int(c["estimated_tokens"]) for c in cases if isinstance(c.get("estimated_tokens"), (int, float))]
+
     return {
         "n_total": n_total,
         "n_hallucinated": n_hallucinated,
         "n_unfit": n_unfit,
+        "n_caught": n_caught,
         "hallucination_rate": n_hallucinated / n_total,
         "adaptation_rate": (n_total - n_unfit) / n_total,
         "coverage_rate": coverage_rate,
+        "ci_95_wilson": wilson_ci(n_hallucinated, n_total),
+        "rule_of_three_upper": rule_of_three_upper(n_total),
+        "one_sided_95_upper": one_sided_95_upper(n_hallucinated, n_total),
+        "avg_elapsed_sec": round(sum(elapsed_vals) / len(elapsed_vals), 2) if elapsed_vals else None,
+        "p50_elapsed_sec": round(statistics.median(elapsed_vals), 2) if elapsed_vals else None,
+        "avg_tokens": round(sum(token_vals) / len(token_vals)) if token_vals else None,
     }
